@@ -1,0 +1,1177 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Secure Checkout | Malawi Market</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark: #063e32;
+            --green: #075c46;
+            --emerald: #087f5b;
+            --gold: #e5a93d;
+            --background: #f4f7f5;
+            --white: #ffffff;
+            --text: #26372f;
+            --muted: #78867e;
+            --border: #e5ece7;
+            --red: #c74646;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* ANNOUNCEMENT */
+
+        .announcement {
+            background: var(--dark);
+            color: white;
+            padding: 10px 15px;
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: .3px;
+        }
+
+        .announcement span {
+            color: var(--gold);
+            font-weight: 800;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: white;
+            padding: 19px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            color: var(--dark);
+            font-size: 25px;
+            font-weight: 900;
+            letter-spacing: -1.2px;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .header-actions a {
+            color: #59675f;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .header-actions a:hover {
+            color: var(--emerald);
+        }
+
+        .account-button {
+            background: var(--green);
+            color: white !important;
+            padding: 11px 17px;
+            border-radius: 5px;
+        }
+
+        .account-button:hover {
+            background: var(--dark);
+        }
+
+        /* NAVIGATION */
+
+        .navigation {
+            background: white;
+            padding: 14px 7%;
+            display: flex;
+            gap: 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navigation a {
+            color: #69776e;
+            font-size: 12px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .navigation a:hover,
+        .navigation a.active {
+            color: var(--emerald);
+        }
+
+        /* MAIN CONTAINER */
+
+        .checkout-container {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 40px 25px 75px;
+        }
+
+        .breadcrumb {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb a {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        /* PAGE HERO */
+
+        .checkout-hero {
+            background: linear-gradient(120deg, var(--dark), var(--green));
+            color: white;
+            border-radius: 10px;
+            padding: 34px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .checkout-hero::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            right: -50px;
+            top: -110px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-label {
+            color: var(--gold);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .checkout-hero h1 {
+            font-size: 31px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .checkout-hero p {
+            color: #d7e7df;
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 600px;
+        }
+
+        /* PROGRESS */
+
+        .checkout-progress {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: white;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            margin-bottom: 30px;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #a0aaa5;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .progress-number {
+            width: 29px;
+            height: 29px;
+            border-radius: 50%;
+            background: #edf1ef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        .progress-step.active {
+            color: var(--green);
+        }
+
+        .progress-step.active .progress-number {
+            background: var(--green);
+            color: white;
+        }
+
+        .progress-line {
+            width: 55px;
+            height: 2px;
+            background: #e5ebe8;
+        }
+
+        /* CHECKOUT GRID */
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1.55fr .85fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .checkout-left {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            min-width: 0;
+        }
+
+        /* CARDS */
+
+        .checkout-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 28px;
+            box-shadow: 0 5px 20px rgba(20,60,45,.025);
+            min-width: 0;
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 9px;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf6f0;
+            color: var(--green);
+            border-radius: 7px;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .checkout-card h2 {
+            color: var(--dark);
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        /* DELIVERY FORM */
+
+        .delivery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 19px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            color: #34473f;
+            font-weight: 700;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce5df;
+            border-radius: 5px;
+            background: white;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            transition: .2s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(8,127,91,.08);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #aab4ae;
+        }
+
+        .form-group textarea {
+            min-height: 105px;
+            resize: vertical;
+        }
+
+        /* PAYMENT METHODS */
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .payment-methods label {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 15px;
+            border: 1px solid #e1e9e4;
+            border-radius: 6px;
+            cursor: pointer;
+            background: white;
+            color: #34473f;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .payment-methods label:hover {
+            border-color: var(--emerald);
+            background: #f7fbf8;
+        }
+
+        .payment-methods label:has(input:checked) {
+            border: 1.5px solid var(--emerald);
+            background: #f0f8f4;
+            color: var(--green);
+        }
+
+        .payment-methods input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--emerald);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .payment-badge {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        /* MOBILE MONEY DETAILS */
+
+        #mobileMoneyDetails {
+            display: none;
+            margin-top: 22px;
+            padding: 20px;
+            background: #f5faf7;
+            border: 1px solid #dcebe2;
+            border-radius: 7px;
+        }
+
+        #mobileMoneyDetails.visible {
+            display: block;
+        }
+
+        .payment-help {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .payment-information {
+            margin-top: 18px;
+            padding: 14px;
+            border-left: 3px solid var(--gold);
+            background: #fffbf2;
+            color: #78643b;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        /* ORDER SUMMARY */
+
+        .checkout-summary {
+            position: sticky;
+            top: 25px;
+        }
+
+        .summary-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .summary-title h2 {
+            font-size: 18px;
+        }
+
+        .summary-title span {
+            font-size: 9px;
+            color: var(--muted);
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        #checkoutItems {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        #checkoutItems > * {
+            font-size: 13px;
+            color: #47574f;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-top: 20px;
+        }
+
+        .summary-total span {
+            color: #66766e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        #checkoutTotal {
+            font-size: 21px;
+            font-weight: 900;
+            color: var(--green);
+            margin: 0;
+            text-align: right;
+        }
+
+        .secure-note {
+            margin-top: 23px;
+            padding: 15px;
+            background: #f2f8f4;
+            border: 1px solid #e1ede4;
+            border-radius: 6px;
+            color: #547361;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .checkout-submit {
+            width: 100%;
+            padding: 16px;
+            margin-top: 22px;
+            background: var(--green);
+            color: white;
+            border: 1px solid var(--green);
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .checkout-submit:hover {
+            background: var(--dark);
+            border-color: var(--dark);
+            transform: translateY(-1px);
+        }
+
+        .checkout-submit:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #checkoutMessage {
+            margin-top: 15px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--red);
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* TRUST INFORMATION */
+
+        .checkout-trust {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 25px;
+        }
+
+        .trust-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 19px 12px;
+            text-align: center;
+        }
+
+        .trust-item span {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 9px;
+        }
+
+        .trust-item h4 {
+            color: var(--dark);
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .trust-item p {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        /* FOOTER */
+
+        .checkout-footer {
+            background: var(--dark);
+            color: #d4e2da;
+            padding: 28px 20px;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.9;
+        }
+
+        .checkout-footer strong {
+            color: var(--gold);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-summary {
+                position: static;
+                grid-row: 1;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .header {
+                flex-direction: column;
+                padding: 19px 15px;
+                gap: 17px;
+            }
+
+            .header-actions {
+                justify-content: center;
+                gap: 16px;
+            }
+
+            .navigation {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 17px;
+                padding: 14px 10px;
+            }
+
+            .navigation a {
+                font-size: 10px;
+            }
+
+            .checkout-container {
+                padding: 27px 15px 50px;
+            }
+
+            .checkout-hero {
+                padding: 27px 21px;
+            }
+
+            .checkout-hero h1 {
+                font-size: 25px;
+            }
+
+            .checkout-card {
+                padding: 20px;
+            }
+
+            .delivery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-progress {
+                padding: 16px 8px;
+                gap: 7px;
+            }
+
+            .progress-step {
+                gap: 5px;
+                font-size: 10px;
+            }
+
+            .progress-number {
+                width: 24px;
+                height: 24px;
+                font-size: 10px;
+            }
+
+            .progress-line {
+                width: 15px;
+            }
+
+            .checkout-trust {
+                grid-template-columns: 1fr;
+            }
+
+            .announcement {
+                font-size: 10px;
+                line-height: 1.6;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ANNOUNCEMENT -->
+
+    <div class="announcement">
+        🇲🇼 <span>Nationwide Shopping Across Malawi</span>
+        — One marketplace. Every shop. Smarter shopping.
+    </div>
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <a href="index.html" class="logo">
+            MALAWI<span>MARKET.</span>
+        </a>
+
+        <div class="header-actions">
+            <a href="shops.html">Discover Shops</a>
+            <a href="compare.html">Compare Prices</a>
+            <a href="customer-dashboard.html" class="account-button">My Account</a>
+        </div>
+
+    </header>
+
+    <!-- NAVIGATION -->
+
+    <nav class="navigation">
+
+        <a href="index.html">Home</a>
+        <a href="shops.html">Discover Shops</a>
+        <a href="compare.html">Compare Prices</a>
+        <a href="wishlist.html">My Wishlist</a>
+        <a href="cart.html">Shopping Cart</a>
+        <a href="checkout.html" class="active">Checkout</a>
+
+    </nav>
+
+    <!-- MAIN -->
+
+    <main class="checkout-container">
+
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            &nbsp; / &nbsp;
+            <a href="cart.html">Shopping Cart</a>
+            &nbsp; / &nbsp;
+            Checkout
+        </div>
+
+        <!-- HERO -->
+
+        <section class="checkout-hero">
+
+            <div class="hero-content">
+
+                <div class="hero-label">
+                    COMPLETE YOUR ORDER
+                </div>
+
+                <h1>Secure Checkout</h1>
+
+                <p>
+                    You're almost there. Enter your delivery details,
+                    choose your preferred payment method and review
+                    your order before placing it.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- PROGRESS -->
+
+        <div class="checkout-progress">
+
+            <div class="progress-step">
+                <div class="progress-number">✓</div>
+                <span>Cart</span>
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step active">
+                <div class="progress-number">2</div>
+                <span>Checkout</span>
+            </div>
+
+            <div class="progress-line"></div>
+
+            <div class="progress-step">
+                <div class="progress-number">3</div>
+                <span>Complete</span>
+            </div>
+
+        </div>
+
+        <!-- CHECKOUT FORM -->
+
+        <form id="checkoutForm">
+
+            <div class="checkout-layout">
+
+                <div class="checkout-left">
+
+                    <!-- DELIVERY INFORMATION -->
+
+                    <section class="checkout-card">
+
+                        <div class="card-heading">
+
+                            <div class="card-icon">📍</div>
+
+                            <h2>Delivery Information</h2>
+
+                        </div>
+
+                        <p class="section-description">
+                            Tell us where your order should be delivered.
+                            Please provide accurate contact and address details.
+                        </p>
+
+                        <div class="delivery-grid">
+
+                            <div class="form-group full-width">
+
+                                <label for="deliveryName">Full Name</label>
+
+                                <input
+                                    type="text"
+                                    id="deliveryName"
+                                    placeholder="Enter your full name"
+                                    autocomplete="name"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="deliveryPhone">Phone Number</label>
+
+                                <input
+                                    type="tel"
+                                    id="deliveryPhone"
+                                    placeholder="e.g. 0991234567"
+                                    autocomplete="tel"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="deliveryRegion">Region</label>
+
+                                <select id="deliveryRegion" required>
+
+                                    <option value="">Select Region</option>
+                                    <option value="Northern Region">Northern Region</option>
+                                    <option value="Central Region">Central Region</option>
+                                    <option value="Southern Region">Southern Region</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group full-width">
+
+                                <label for="deliveryDistrict">District</label>
+
+                                <input
+                                    type="text"
+                                    id="deliveryDistrict"
+                                    placeholder="Enter your district"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="form-group full-width">
+
+                                <label for="deliveryAddress">Delivery Address</label>
+
+                                <textarea
+                                    id="deliveryAddress"
+                                    placeholder="Enter your area, street, house number or nearby landmark"
+                                    required
+                                ></textarea>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- PAYMENT -->
+
+                    <section class="checkout-card">
+
+                        <div class="card-heading">
+
+                            <div class="card-icon">💳</div>
+
+                            <h2>Payment Method</h2>
+
+                        </div>
+
+                        <p class="section-description">
+                            Choose the payment method you would like to use.
+                        </p>
+
+                        <div class="payment-methods">
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="airtel_money"
+                                    required
+                                >
+                                <span>Airtel Money</span>
+                                <span class="payment-badge">Mobile</span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="tnm_mpamba"
+                                >
+                                <span>TNM Mpamba</span>
+                                <span class="payment-badge">Mobile</span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="visa"
+                                >
+                                <span>Visa</span>
+                                <span class="payment-badge">Card</span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="mastercard"
+                                >
+                                <span>Mastercard</span>
+                                <span class="payment-badge">Card</span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="bank_transfer"
+                                >
+                                <span>Bank Transfer</span>
+                                <span class="payment-badge">Bank</span>
+                            </label>
+
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="cash_on_delivery"
+                                >
+                                <span>Cash on Delivery</span>
+                                <span class="payment-badge">Pay later</span>
+                            </label>
+
+                        </div>
+
+                        <!-- MOBILE MONEY DETAILS -->
+
+                        <div id="mobileMoneyDetails">
+
+                            <div class="form-group">
+
+                                <label for="paymentPhone">
+                                    Mobile Money Phone Number
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    id="paymentPhone"
+                                    placeholder="e.g. 0991234567"
+                                    autocomplete="tel"
+                                    inputmode="tel"
+                                >
+
+                                <small class="payment-help">
+                                    Enter the phone number registered with your selected mobile money provider.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="payment-information">
+                            Payment selection does not itself confirm that money has been received.
+                            Any electronic payment must be verified through the appropriate secure payment process.
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <!-- ORDER SUMMARY -->
+
+                <aside class="checkout-card checkout-summary">
+
+                    <div class="summary-title">
+
+                        <h2>Order Summary</h2>
+
+                        <span>YOUR ORDER</span>
+
+                    </div>
+
+                    <div id="checkoutItems"></div>
+
+                    <div class="summary-total">
+
+                        <span>Total Amount</span>
+
+                        <h3 id="checkoutTotal">
+                            Total: MK 0
+                        </h3>
+
+                    </div>
+
+                    <div class="secure-note">
+                        🔒 Your order details will be checked before the order is placed.
+                        Payment confirmation is only accepted after secure provider verification.
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="checkout-submit product-button"
+                    >
+                        Place Order →
+                    </button>
+
+                    <p
+                        id="checkoutMessage"
+                        role="alert"
+                        aria-live="polite"
+                    ></p>
+
+                </aside>
+
+            </div>
+
+        </form>
+
+        <!-- TRUST FEATURES -->
+
+        <section class="checkout-trust">
+
+            <div class="trust-item">
+                <span>🛍️</span>
+                <h4>Easy Shopping</h4>
+                <p>Discover products from businesses across Malawi.</p>
+            </div>
+
+            <div class="trust-item">
+                <span>🔐</span>
+                <h4>Secure Account</h4>
+                <p>Your account is protected by authentication.</p>
+            </div>
+
+            <div class="trust-item">
+                <span>🇲🇼</span>
+                <h4>Made for Malawi</h4>
+                <p>One marketplace connecting shoppers and shops.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="checkout-footer">
+
+        © 2026 <strong>Malawi Market.</strong> All rights reserved.
+
+        <br>
+
+        One marketplace. Every shop. Smarter shopping. 🇲🇼
+
+    </footer>
+
+    <!-- SUPABASE -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- EXISTING MARKETPLACE JAVASCRIPT -->
+
+    <script src="script.js"></script>
+
+    <!-- SUPABASE LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- SUPABASE CONNECTION -->
+<script src="supabase-config.js"></script>
+
+<!-- MALAWI MARKET CHECKOUT SYSTEM -->
+<script src="script.js"></script>
+
+<!-- PAYMENT METHOD CONTROLS -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const paymentOptions = document.querySelectorAll(
+        'input[name="paymentMethod"]'
+    );
+
+    const mobileMoneyDetails =
+        document.getElementById("mobileMoneyDetails");
+
+    const paymentPhone =
+        document.getElementById("paymentPhone");
+
+    function updatePaymentFields() {
+
+        const selected = document.querySelector(
+            'input[name="paymentMethod"]:checked'
+        );
+
+        const method = selected ? selected.value : "";
+
+        const mobileMoneySelected =
+            method === "airtel_money" ||
+            method === "tnm_mpamba";
+
+        if (mobileMoneyDetails && paymentPhone) {
+
+            mobileMoneyDetails.classList.toggle(
+                "visible",
+                mobileMoneySelected
+            );
+
+            paymentPhone.required = mobileMoneySelected;
+
+            if (!mobileMoneySelected) {
+                paymentPhone.value = "";
+            }
+        }
+    }
+
+    paymentOptions.forEach(option => {
+        option.addEventListener(
+            "change",
+            updatePaymentFields
+        );
+    });
+
+    updatePaymentFields();
+
+});
+</script>
+
+</body>
+
+    
+</html>

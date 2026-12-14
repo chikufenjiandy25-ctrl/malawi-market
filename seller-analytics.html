@@ -1,0 +1,1644 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Business Analytics | Malawi Market</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark: #063e32;
+            --green: #075c46;
+            --gold: #e5a93d;
+            --background: #f5f7f6;
+            --white: #ffffff;
+            --text: #172b25;
+            --muted: #75817b;
+            --border: #e7ece9;
+            --success: #13865d;
+            --warning: #d18b22;
+            --danger: #c94c4c;
+            --shadow: 0 5px 22px rgba(0, 0, 0, 0.045);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .topbar {
+            background: var(--dark);
+            color: white;
+            padding: 17px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav a {
+            color: #e3eee9;
+        }
+
+        .nav a:hover {
+            color: var(--gold);
+        }
+
+        .logout {
+            background: var(--gold);
+            color: var(--dark) !important;
+            padding: 9px 15px;
+            border-radius: 5px;
+            border: none;
+            font-weight: 800;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1400px;
+            margin: 32px auto 60px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .page-heading h1 {
+            font-size: 29px;
+            color: var(--dark);
+            margin-bottom: 7px;
+            letter-spacing: -1px;
+        }
+
+        .page-heading p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .refresh-btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 12px 19px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .refresh-btn:hover {
+            background: var(--green);
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: -9px;
+            margin-bottom: 17px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 21px;
+            border-radius: 7px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--dark);
+            overflow-wrap: anywhere;
+        }
+
+        .stat-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 9px;
+            line-height: 1.5;
+        }
+
+        .gold-card {
+            border-top: 3px solid var(--gold);
+        }
+
+        .green-card {
+            border-top: 3px solid var(--success);
+        }
+
+        .blue-card {
+            border-top: 3px solid #4285c5;
+        }
+
+        .orange-card {
+            border-top: 3px solid var(--warning);
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 23px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .panel-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 18px;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+            width: 100%;
+        }
+
+        .small-chart {
+            height: 260px;
+        }
+
+        .earnings-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+        }
+
+        .earning-box {
+            padding: 17px;
+            background: #f8faf9;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .earning-box p {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 9px;
+            line-height: 1.5;
+        }
+
+        .earning-box h3 {
+            color: var(--dark);
+            font-size: 19px;
+            overflow-wrap: anywhere;
+        }
+
+        .earning-box.highlight {
+            background: #f1f8f4;
+            border-color: #d4e9dd;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #fafcfb;
+        }
+
+        td {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-track {
+            height: 7px;
+            background: #edf1ef;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .status-fill {
+            height: 100%;
+            background: var(--green);
+            border-radius: 20px;
+        }
+
+        .product-list,
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-item,
+        .activity-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-item:last-child,
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .product-detail {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .product-sales {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--green);
+            text-align: right;
+        }
+
+        .activity-type {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .activity-date {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            padding: 25px 10px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .engagement-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+        }
+
+        .engagement-box {
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fafcfb;
+        }
+
+        .engagement-box p {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .engagement-box h3 {
+            font-size: 23px;
+            color: var(--dark);
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+        }
+
+        .quick-link {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 19px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--dark);
+            transition: 0.2s;
+        }
+
+        .quick-link:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .quick-link span {
+            display: block;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        .notice {
+            background: #fff8e9;
+            border: 1px solid #f0dfb9;
+            color: #795a20;
+            padding: 13px 16px;
+            border-radius: 5px;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .message {
+            display: none;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+
+        .message.error {
+            display: block;
+            background: #fff0f0;
+            color: #a83232;
+            border: 1px solid #f2d0d0;
+        }
+
+        .message.success {
+            display: block;
+            background: #eef9f2;
+            color: #176b43;
+            border: 1px solid #cde8d7;
+        }
+
+        .loading {
+            color: var(--muted);
+            font-size: 12px;
+            padding: 20px 0;
+        }
+
+        footer {
+            background: var(--dark);
+            color: #dce9e3;
+            padding: 23px 5%;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media(max-width: 1000px) {
+            .stats-grid,
+            .earnings-grid,
+            .engagement-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .panel-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .topbar {
+                padding: 16px 5%;
+            }
+
+            .nav {
+                gap: 13px;
+                font-size: 11px;
+            }
+
+            .container {
+                width: 92%;
+                margin-top: 24px;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .stats-grid,
+            .earnings-grid,
+            .engagement-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .quick-links {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a href="seller-dashboard.html" class="brand">
+        MALAWI <span>MARKET</span>
+    </a>
+
+    <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="seller-dashboard.html">Dashboard</a>
+        <a href="seller-products.html">My Products</a>
+        <a href="seller-shop-settings.html">Shop Settings</a>
+        <a href="seller-analytics.html">Analytics</a>
+        <button class="logout" id="logoutBtn">Logout</button>
+    </nav>
+
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <div>
+            <h1>Business Analytics</h1>
+            <p>Understand your sales, earnings, orders and shop performance.</p>
+        </div>
+
+        <button class="refresh-btn" id="refreshBtn">
+            ↻ Refresh Analytics
+        </button>
+    </div>
+
+    <div id="messageBox" class="message"></div>
+
+    <div class="notice">
+        <strong>Financial reporting:</strong>
+        Earnings and commission figures below come from your recorded
+        commission and payout records. They are not a live bank balance.
+        Commission records are displayed according to their recorded status.
+    </div>
+
+    <!-- BUSINESS PERFORMANCE -->
+
+    <section class="section">
+
+        <h2 class="section-title">Business Performance</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card green-card">
+                <p class="stat-label">Total Orders</p>
+                <h3 class="stat-value" id="totalOrders">0</h3>
+                <p class="stat-note">Orders containing your products</p>
+            </div>
+
+            <div class="stat-card gold-card">
+                <p class="stat-label">Completed Orders</p>
+                <h3 class="stat-value" id="completedOrders">0</h3>
+                <p class="stat-note">Orders with earned commission records</p>
+            </div>
+
+            <div class="stat-card blue-card">
+                <p class="stat-label">Pending Orders</p>
+                <h3 class="stat-value" id="pendingOrders">0</h3>
+                <p class="stat-note">Items awaiting confirmation</p>
+            </div>
+
+            <div class="stat-card orange-card">
+                <p class="stat-label">Processing Orders</p>
+                <h3 class="stat-value" id="processingOrders">0</h3>
+                <p class="stat-note">Items being prepared</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- EARNINGS -->
+
+    <section class="section">
+
+        <h2 class="section-title">Financial Overview</h2>
+        <p class="section-subtitle">Your recorded sales, commissions and payouts.</p>
+
+        <div class="panel">
+
+            <div class="earnings-grid">
+
+                <div class="earning-box highlight">
+                    <p>Total Recorded Sales</p>
+                    <h3 id="totalSales">MK 0</h3>
+                </div>
+
+                <div class="earning-box">
+                    <p>Platform Commission</p>
+                    <h3 id="totalCommission">MK 0</h3>
+                </div>
+
+                <div class="earning-box highlight">
+                    <p>Your Recorded Earnings</p>
+                    <h3 id="sellerEarnings">MK 0</h3>
+                </div>
+
+                <div class="earning-box">
+                    <p>Commission Rate</p>
+                    <h3 id="commissionRate">5%</h3>
+                </div>
+
+                <div class="earning-box">
+                    <p>Pending Commissions</p>
+                    <h3 id="pendingCommissions">MK 0</h3>
+                </div>
+
+                <div class="earning-box">
+                    <p>Earned Commissions</p>
+                    <h3 id="earnedCommissions">MK 0</h3>
+                </div>
+
+                <div class="earning-box">
+                    <p>Reversed Commissions</p>
+                    <h3 id="reversedCommissions">MK 0</h3>
+                </div>
+
+                <div class="earning-box">
+                    <p>Pending Payouts</p>
+                    <h3 id="pendingPayouts">MK 0</h3>
+                </div>
+
+                <div class="earning-box">
+                    <p>Completed Payouts</p>
+                    <h3 id="completedPayouts">MK 0</h3>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- MONTHLY SALES -->
+
+    <section class="section">
+
+        <h2 class="section-title">Monthly Sales Performance</h2>
+        <p class="section-subtitle">Recorded earned commission sales over the last six months.</p>
+
+        <div class="panel">
+
+            <div class="chart-container">
+                <canvas id="monthlySalesChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ORDER ANALYTICS -->
+
+    <section class="section">
+
+        <h2 class="section-title">Order Analytics</h2>
+
+        <div class="panel-grid">
+
+            <div class="panel">
+
+                <h3 class="section-title">Order Status Breakdown</h3>
+
+                <div class="chart-container small-chart">
+                    <canvas id="orderStatusChart"></canvas>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3 class="section-title">Order Progress</h3>
+
+                <div class="status-list" id="orderStatusList">
+                    <p class="loading">Loading order information...</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- TOP PRODUCTS -->
+
+    <section class="section">
+
+        <h2 class="section-title">Best-Selling Products</h2>
+        <p class="section-subtitle">Your top five products by recorded quantity sold.</p>
+
+        <div class="panel">
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity Sold</th>
+                            <th>Recorded Sales</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="topProductsTable">
+                        <tr>
+                            <td colspan="3" class="empty-state">Loading products...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- SHOP ENGAGEMENT -->
+
+    <section class="section">
+
+        <h2 class="section-title">Shop Engagement</h2>
+        <p class="section-subtitle">Understand how customers interact with your shop.</p>
+
+        <div class="engagement-grid">
+
+            <div class="engagement-box">
+                <p>Shop Followers</p>
+                <h3 id="followers">0</h3>
+            </div>
+
+            <div class="engagement-box">
+                <p>Approved Products</p>
+                <h3 id="approvedProducts">0</h3>
+            </div>
+
+            <div class="engagement-box">
+                <p>Shop Views</p>
+                <h3 id="shopViews">0</h3>
+            </div>
+
+            <div class="engagement-box">
+                <p>Product Views</p>
+                <h3 id="productViews">0</h3>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- DAILY PERFORMANCE -->
+
+    <section class="section">
+
+        <h2 class="section-title">Seven-Day Shop Performance</h2>
+        <p class="section-subtitle">Daily shop and product views recorded by Malawi Market.</p>
+
+        <div class="panel">
+
+            <div class="chart-container">
+                <canvas id="dailyViewsChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- RECENT ACTIVITY -->
+
+    <section class="section">
+
+        <h2 class="section-title">Recent Shop Activity</h2>
+
+        <div class="panel">
+
+            <div class="activity-list" id="recentActivity">
+                <p class="loading">Loading recent activity...</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- QUICK LINKS -->
+
+    <section class="section">
+
+        <h2 class="section-title">Grow Your Business</h2>
+
+        <div class="quick-links">
+
+            <a href="seller-products.html" class="quick-link">
+                Manage Products
+                <span>Add, edit and manage your products.</span>
+            </a>
+
+            <a href="seller-shop-settings.html" class="quick-link">
+                Improve Your Shop
+                <span>Update your shop information and branding.</span>
+            </a>
+
+            <a href="seller-dashboard.html" class="quick-link">
+                Manage Orders
+                <span>View your seller dashboard and orders.</span>
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Malawi Market. One marketplace. Every shop. Smarter shopping.
+</footer>
+
+<script>
+
+    // ==========================================
+    // SUPABASE CONFIGURATION
+    // ==========================================
+
+    const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+    const SUPABASE_ANON_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+    const analyticsSupabase = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+    );
+
+
+    // ==========================================
+    // CHART REFERENCES
+    // ==========================================
+
+    let monthlyChart = null;
+    let statusChart = null;
+    let dailyChart = null;
+
+
+    // ==========================================
+    // GENERAL HELPERS
+    // ==========================================
+
+    function formatMoney(value) {
+
+        const amount = Number(value || 0);
+
+        return "MK " + amount.toLocaleString("en-US", {
+            maximumFractionDigits: 2
+        });
+
+    }
+
+
+    function formatNumber(value) {
+
+        return Number(value || 0).toLocaleString("en-US");
+
+    }
+
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, function(character) {
+
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+
+            return entities[character];
+
+        });
+
+    }
+
+
+    function showMessage(message, type = "error") {
+
+        const box = document.getElementById("messageBox");
+
+        box.textContent = message;
+        box.className = "message " + type;
+
+    }
+
+
+    function clearMessage() {
+
+        const box = document.getElementById("messageBox");
+
+        box.textContent = "";
+        box.className = "message";
+
+    }
+
+
+    function getArray(value) {
+
+        return Array.isArray(value) ? value : [];
+
+    }
+
+
+    // ==========================================
+    // AUTHENTICATION
+    // ==========================================
+
+    async function checkSellerSession() {
+
+        const { data, error } = await analyticsSupabase.auth.getSession();
+
+        if (error || !data.session) {
+
+            window.location.href = "seller-login.html";
+            return false;
+
+        }
+
+        return true;
+
+    }
+
+
+    // ==========================================
+    // FINANCIAL SUMMARY
+    // ==========================================
+
+    function displayEarnings(earnings = {}) {
+
+        document.getElementById("totalSales").textContent =
+            formatMoney(earnings.total_sales);
+
+        document.getElementById("totalCommission").textContent =
+            formatMoney(earnings.total_commission);
+
+        document.getElementById("sellerEarnings").textContent =
+            formatMoney(earnings.total_seller_earnings);
+
+        document.getElementById("pendingCommissions").textContent =
+            formatMoney(earnings.pending_commissions);
+
+        document.getElementById("earnedCommissions").textContent =
+            formatMoney(earnings.earned_commissions);
+
+        document.getElementById("reversedCommissions").textContent =
+            formatMoney(earnings.reversed_commissions);
+
+        document.getElementById("pendingPayouts").textContent =
+            formatMoney(earnings.pending_payouts);
+
+        document.getElementById("completedPayouts").textContent =
+            formatMoney(earnings.completed_payouts);
+
+        const rate = Number(earnings.commission_rate ?? 5);
+
+        document.getElementById("commissionRate").textContent =
+            rate.toLocaleString("en-US") + "%";
+
+    }
+
+
+    // ==========================================
+    // ORDER SUMMARY
+    // ==========================================
+
+    function displayOrderSummary(summary = {}) {
+
+        document.getElementById("totalOrders").textContent =
+            formatNumber(summary.total_orders);
+
+        document.getElementById("completedOrders").textContent =
+            formatNumber(summary.completed_orders);
+
+        document.getElementById("pendingOrders").textContent =
+            formatNumber(summary.pending_orders);
+
+        document.getElementById("processingOrders").textContent =
+            formatNumber(summary.processing_orders);
+
+    }
+
+
+    // ==========================================
+    // MONTHLY SALES CHART
+    // ==========================================
+
+    function displayMonthlySales(monthlySales) {
+
+        const rows = getArray(monthlySales);
+
+        const labels = rows.map(row => row.month || "Unknown");
+
+        const sales = rows.map(row => Number(row.sales || 0));
+
+        const sellerEarnings = rows.map(row =>
+            Number(row.seller_earnings || 0)
+        );
+
+        const ctx = document.getElementById("monthlySalesChart");
+
+        if (monthlyChart) {
+            monthlyChart.destroy();
+        }
+
+        monthlyChart = new Chart(ctx, {
+
+            type: "line",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [
+
+                    {
+                        label: "Recorded Sales",
+                        data: sales,
+                        borderColor: "#075c46",
+                        backgroundColor: "rgba(7,92,70,0.08)",
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.35
+                    },
+
+                    {
+                        label: "Seller Earnings",
+                        data: sellerEarnings,
+                        borderColor: "#e5a93d",
+                        backgroundColor: "rgba(229,169,61,0.08)",
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.35
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ": " +
+                                    formatMoney(context.raw);
+                            }
+                        }
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: value => "MK " +
+                                Number(value).toLocaleString("en-US")
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // ORDER STATUS CHART
+    // ==========================================
+
+    function displayOrderStatuses(statuses) {
+
+        const rows = getArray(statuses);
+
+        const labels = rows.map(row =>
+            String(row.status || "unknown")
+                .replaceAll("_", " ")
+                .replace(/\b\w/g, letter => letter.toUpperCase())
+        );
+
+        const values = rows.map(row => Number(row.total || 0));
+
+        const ctx = document.getElementById("orderStatusChart");
+
+        if (statusChart) {
+            statusChart.destroy();
+        }
+
+        statusChart = new Chart(ctx, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    data: values,
+
+                    backgroundColor: [
+                        "#075c46",
+                        "#e5a93d",
+                        "#4285c5",
+                        "#8c69b5",
+                        "#c94c4c",
+                        "#61a68b",
+                        "#89958f"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+
+            }
+
+        });
+
+
+        const list = document.getElementById("orderStatusList");
+
+        if (!rows.length) {
+
+            list.innerHTML =
+                '<div class="empty-state">No order information available yet.</div>';
+
+            return;
+
+        }
+
+        const total = values.reduce((sum, value) => sum + value, 0);
+
+        list.innerHTML = rows.map(row => {
+
+            const value = Number(row.total || 0);
+
+            const percentage = total > 0
+                ? (value / total) * 100
+                : 0;
+
+            const label = escapeHTML(
+                String(row.status || "Unknown")
+                    .replaceAll("_", " ")
+            );
+
+            return `
+
+                <div>
+
+                    <div class="status-row">
+
+                        <span>${label}</span>
+
+                        <span>${formatNumber(value)}</span>
+
+                    </div>
+
+                    <div class="status-track">
+
+                        <div class="status-fill"
+                            style="width:${percentage}%">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+    // ==========================================
+    // BEST-SELLING PRODUCTS
+    // ==========================================
+
+    function displayTopProducts(products) {
+
+        const tbody = document.getElementById("topProductsTable");
+
+        const rows = getArray(products);
+
+        if (!rows.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        No completed product sales recorded yet.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+        tbody.innerHTML = rows.map(product => `
+
+            <tr>
+
+                <td>
+                    <strong>${escapeHTML(product.product_name)}</strong>
+                </td>
+
+                <td>${formatNumber(product.quantity_sold)}</td>
+
+                <td>
+                    <strong>${formatMoney(product.total_sales)}</strong>
+                </td>
+
+            </tr>
+
+        `).join("");
+
+    }
+
+
+    // ==========================================
+    // SHOP ENGAGEMENT SUMMARY
+    // ==========================================
+
+    function displayEngagement(summary = {}) {
+
+        document.getElementById("followers").textContent =
+            formatNumber(summary.followers);
+
+        document.getElementById("approvedProducts").textContent =
+            formatNumber(summary.approved_products);
+
+        document.getElementById("shopViews").textContent =
+            formatNumber(summary.shop_views);
+
+        document.getElementById("productViews").textContent =
+            formatNumber(summary.product_views);
+
+    }
+
+
+    // ==========================================
+    // DAILY SHOP VIEWS
+    // ==========================================
+
+    function displayDailyViews(dailyViews) {
+
+        const rows = getArray(dailyViews);
+
+        const labels = rows.map(row => row.day_label || "");
+
+        const shopViews = rows.map(row =>
+            Number(row.shop_views || 0)
+        );
+
+        const productViews = rows.map(row =>
+            Number(row.product_views || 0)
+        );
+
+        const ctx = document.getElementById("dailyViewsChart");
+
+        if (dailyChart) {
+            dailyChart.destroy();
+        }
+
+        dailyChart = new Chart(ctx, {
+
+            type: "bar",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [
+
+                    {
+                        label: "Shop Views",
+                        data: shopViews,
+                        backgroundColor: "#075c46",
+                        borderRadius: 4
+                    },
+
+                    {
+                        label: "Product Views",
+                        data: productViews,
+                        backgroundColor: "#e5a93d",
+                        borderRadius: 4
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // RECENT SHOP ACTIVITY
+    // ==========================================
+
+    function displayRecentActivity(activities) {
+
+        const container = document.getElementById("recentActivity");
+
+        const rows = getArray(activities);
+
+        if (!rows.length) {
+
+            container.innerHTML = `
+                <div class="empty-state">
+                    No recent shop activity has been recorded yet.
+                </div>
+            `;
+
+            return;
+
+        }
+
+        container.innerHTML = rows.map(activity => {
+
+            const type = String(activity.event_type || "activity")
+                .replaceAll("_", " ");
+
+            const date = activity.created_at
+                ? new Date(activity.created_at).toLocaleString()
+                : "Date unavailable";
+
+            const productName = activity.product_name
+                ? " — " + escapeHTML(activity.product_name)
+                : "";
+
+            return `
+
+                <div class="activity-item">
+
+                    <div>
+
+                        <div class="activity-type">
+                            ${escapeHTML(type)}${productName}
+                        </div>
+
+                        <div class="activity-date">
+                            ${escapeHTML(date)}
+                        </div>
+
+                    </div>
+
+                    <span style="color:#13865d;font-size:11px;font-weight:700;">
+                        Recorded
+                    </span>
+
+                </div>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+    // ==========================================
+    // LOAD BUSINESS ANALYTICS
+    // ==========================================
+
+    async function loadBusinessAnalytics() {
+
+        const { data, error } = await analyticsSupabase.rpc(
+            "seller_get_business_analytics"
+        );
+
+        if (error) {
+
+            console.error("Business analytics error:", error);
+
+            throw new Error(
+                "Business analytics could not load: " + error.message
+            );
+
+        }
+
+        if (!data) {
+
+            throw new Error("No business analytics data was returned.");
+
+        }
+
+        displayOrderSummary(data.summary || {});
+
+        displayEarnings(data.earnings || {});
+
+        displayMonthlySales(data.monthly_sales || []);
+
+        displayOrderStatuses(data.order_statuses || []);
+
+        displayTopProducts(data.top_products || []);
+
+    }
+
+
+    // ==========================================
+    // LOAD EXISTING SHOP ENGAGEMENT ANALYTICS
+    // ==========================================
+
+    async function loadShopEngagement() {
+
+        const { data, error } = await analyticsSupabase.rpc(
+            "seller_get_detailed_analytics"
+        );
+
+        if (error) {
+
+            console.error("Shop engagement analytics error:", error);
+
+            throw new Error(
+                "Shop engagement analytics could not load: " +
+                error.message
+            );
+
+        }
+
+        if (!data) {
+
+            throw new Error("No shop engagement data was returned.");
+
+        }
+
+        displayEngagement(data.summary || {});
+
+        displayDailyViews(data.daily_views || []);
+
+        displayRecentActivity(data.recent_activity || []);
+
+    }
+
+
+    // ==========================================
+    // LOAD EVERYTHING
+    // ==========================================
+
+    async function loadAnalytics() {
+
+        const refreshButton = document.getElementById("refreshBtn");
+
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Loading...";
+
+        clearMessage();
+
+        try {
+
+            const authenticated = await checkSellerSession();
+
+            if (!authenticated) return;
+
+            await Promise.all([
+                loadBusinessAnalytics(),
+                loadShopEngagement()
+            ]);
+
+            showMessage(
+                "Your analytics have been updated successfully.",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error("Analytics loading error:", error);
+
+            showMessage(
+                error.message || "Something went wrong while loading analytics."
+            );
+
+        } finally {
+
+            refreshButton.disabled = false;
+            refreshButton.textContent = "↻ Refresh Analytics";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
+
+    document.getElementById("logoutBtn").addEventListener(
+        "click",
+        async function() {
+
+            const { error } = await analyticsSupabase.auth.signOut();
+
+            if (error) {
+
+                showMessage("Logout failed: " + error.message);
+                return;
+
+            }
+
+            window.location.href = "seller-login.html";
+
+        }
+    );
+
+
+    // ==========================================
+    // REFRESH BUTTON
+    // ==========================================
+
+    document.getElementById("refreshBtn").addEventListener(
+        "click",
+        loadAnalytics
+    );
+
+
+    // ==========================================
+    // START
+    // ==========================================
+
+    document.addEventListener("DOMContentLoaded", loadAnalytics);
+
+</script>
+
+</body>
+</html>

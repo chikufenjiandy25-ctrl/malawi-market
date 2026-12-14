@@ -1,0 +1,1152 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart | Malawi Market</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark: #063e32;
+            --green: #075c46;
+            --emerald: #087f5b;
+            --gold: #e5a93d;
+            --background: #f4f7f5;
+            --white: #ffffff;
+            --text: #24362d;
+            --muted: #78867e;
+            --border: #e5ece7;
+            --red: #c74646;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .announcement {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 10px 15px;
+            font-size: 11px;
+        }
+
+        .announcement span {
+            color: var(--gold);
+            font-weight: 800;
+        }
+
+        .header {
+            background: white;
+            padding: 19px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 900;
+            color: var(--dark);
+            letter-spacing: -1.2px;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .header-actions a {
+            color: #536159;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .account-button {
+            background: var(--green);
+            color: white !important;
+            padding: 11px 17px;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            background: white;
+            padding: 14px 7%;
+            display: flex;
+            gap: 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navigation a {
+            color: #69776e;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .navigation a:hover,
+        .navigation a.active {
+            color: var(--emerald);
+        }
+
+        .cart-container {
+            width: 100%;
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 42px 25px 75px;
+            flex: 1;
+        }
+
+        .breadcrumb {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb a {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .cart-hero {
+            background: linear-gradient(120deg, var(--dark), var(--green));
+            color: white;
+            border-radius: 10px;
+            padding: 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .hero-label {
+            color: var(--gold);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .cart-hero h1 {
+            font-size: 31px;
+            margin-bottom: 11px;
+        }
+
+        .cart-hero p {
+            color: #d7e7df;
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 560px;
+        }
+
+        .hero-icon {
+            font-size: 70px;
+            padding-right: 25px;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1.65fr .85fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .cart-items-section,
+        .cart-summary {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 27px;
+            box-shadow: 0 4px 18px rgba(6,62,50,.025);
+        }
+
+        .cart-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 22px;
+        }
+
+        .cart-section-heading h2,
+        .summary-top h2 {
+            font-size: 18px;
+            color: var(--dark);
+        }
+
+        .selection-label {
+            background: #edf6f0;
+            color: var(--green);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        #cartItems {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .product-card {
+            display: grid;
+            grid-template-columns: 125px 1fr;
+            gap: 20px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .product-card:hover {
+            border-color: #bdd7c7;
+        }
+
+        .product-image {
+            width: 125px;
+            height: 125px;
+            background: #f0f4f1;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 8px;
+        }
+
+        .image-placeholder {
+            font-size: 40px;
+        }
+
+        .product-info h3 {
+            color: var(--dark);
+            font-size: 15px;
+            margin-bottom: 9px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .product-info p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .product-price {
+            color: var(--green) !important;
+            font-size: 16px !important;
+            font-weight: 900;
+        }
+
+        .product-controls {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 13px;
+        }
+
+        .quantity-button {
+            width: 32px;
+            height: 32px;
+            background: #edf6f0;
+            border: 1px solid #d9e9de;
+            border-radius: 5px;
+            color: var(--green);
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .quantity-number {
+            min-width: 22px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .remove-button {
+            background: #fff4f3;
+            border: 1px solid #f1ddda;
+            color: var(--red);
+            padding: 9px 12px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        .quantity-button:hover {
+            background: var(--green);
+            color: white;
+        }
+
+        .remove-button:hover {
+            background: var(--red);
+            color: white;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .empty-cart-icon {
+            width: 85px;
+            height: 85px;
+            background: #edf6f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-size: 38px;
+            margin: 0 auto 20px;
+        }
+
+        .empty-cart h3 {
+            color: var(--dark);
+            font-size: 20px;
+            margin-bottom: 11px;
+        }
+
+        .empty-cart p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+            max-width: 350px;
+            margin: 0 auto 22px;
+        }
+
+        .empty-cart a {
+            display: inline-block;
+            background: var(--green);
+            color: white;
+            padding: 12px 19px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .cart-summary {
+            position: sticky;
+            top: 25px;
+        }
+
+        .summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .summary-icon {
+            width: 40px;
+            height: 40px;
+            background: #edf6f0;
+            color: var(--green);
+            border-radius: 7px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 19px;
+        }
+
+        .summary-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 20px 0;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        #cartTotal {
+            color: var(--green);
+            font-size: 26px;
+            font-weight: 900;
+        }
+
+        .summary-note {
+            background: #f0f7f2;
+            border: 1px solid #e1ede4;
+            border-radius: 7px;
+            padding: 15px;
+            color: #547361;
+            font-size: 11px;
+            line-height: 1.8;
+            margin: 22px 0;
+        }
+
+        .cart-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .cart-action-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .continue-button {
+            color: var(--green);
+            background: white;
+            border: 1px solid #dce8df;
+        }
+
+        .checkout-button {
+            background: var(--green);
+            border: 1px solid var(--green);
+            color: white;
+        }
+
+        .checkout-button.disabled {
+            background: #aab5ae;
+            border-color: #aab5ae;
+            pointer-events: none;
+        }
+
+        .trust-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 27px;
+        }
+
+        .trust-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px 12px;
+            text-align: center;
+        }
+
+        .trust-item span {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .trust-item h4 {
+            color: var(--dark);
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .trust-item p {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: var(--dark);
+            color: #d4e2da;
+            padding: 29px 20px;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.9;
+        }
+
+        footer strong {
+            color: var(--gold);
+        }
+
+        @media(max-width: 950px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-summary {
+                position: static;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .header {
+                flex-direction: column;
+                padding: 19px 15px;
+                gap: 17px;
+            }
+
+            .header-actions {
+                justify-content: center;
+                gap: 17px;
+            }
+
+            .navigation {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 18px;
+                padding: 14px 10px;
+            }
+
+            .navigation a {
+                font-size: 10px;
+            }
+
+            .cart-container {
+                padding: 28px 15px 50px;
+            }
+
+            .cart-hero {
+                padding: 26px 21px;
+            }
+
+            .cart-hero h1 {
+                font-size: 25px;
+            }
+
+            .hero-icon {
+                display: none;
+            }
+
+            .cart-items-section,
+            .cart-summary {
+                padding: 19px;
+            }
+
+            .product-card {
+                grid-template-columns: 90px 1fr;
+                gap: 13px;
+                padding: 13px;
+            }
+
+            .product-image {
+                width: 90px;
+                height: 100px;
+            }
+
+            .trust-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        🇲🇼 <span>Nationwide Shopping Across Malawi</span>
+        — One marketplace. Every shop. Smarter shopping.
+    </div>
+
+    <header class="header">
+
+        <a href="index.html" class="logo">
+            MALAWI<span>MARKET.</span>
+        </a>
+
+        <div class="header-actions">
+            <a href="shops.html">Discover Shops</a>
+            <a href="compare.html">Compare Prices</a>
+            <a href="customer-dashboard.html" class="account-button">My Account</a>
+        </div>
+
+    </header>
+
+    <nav class="navigation">
+        <a href="index.html">Home</a>
+        <a href="shops.html">Discover Shops</a>
+        <a href="compare.html">Compare Prices</a>
+        <a href="wishlist.html">My Wishlist</a>
+        <a href="cart.html" class="active">My Cart</a>
+    </nav>
+
+    <main class="cart-container">
+
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            &nbsp; / &nbsp;
+            Shopping Cart
+        </div>
+
+        <section class="cart-hero">
+
+            <div class="hero-content">
+                <div class="hero-label">YOUR SHOPPING BAG</div>
+
+                <h1>My Shopping Cart</h1>
+
+                <p>
+                    Your selected products, all in one place.
+                    Review your items and quantities before
+                    continuing to checkout.
+                </p>
+            </div>
+
+            <div class="hero-icon">🛒</div>
+
+        </section>
+
+        <div class="cart-layout">
+
+            <section class="cart-items-section">
+
+                <div class="cart-section-heading">
+                    <h2>Shopping Items</h2>
+
+                    <span class="selection-label" id="cartItemCount">
+                        0 ITEMS
+                    </span>
+                </div>
+
+                <div id="cartItems"></div>
+
+            </section>
+
+            <aside class="cart-summary">
+
+                <div class="summary-top">
+                    <h2>Order Summary</h2>
+                    <div class="summary-icon">🛍️</div>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <p class="summary-label">Total Amount</p>
+
+                <h3 id="cartTotal">MK 0</h3>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-note">
+                    🛡️ Review your selected products and quantities
+                    before proceeding.
+
+                    <br><br>
+
+                    Your cart total updates automatically when
+                    you change product quantities.
+                </div>
+
+                <div class="cart-actions">
+
+                    <a href="shops.html"
+                       class="cart-action-button continue-button">
+                        ← Continue Shopping
+                    </a>
+
+                    <a href="checkout.html"
+                       id="checkoutButton"
+                       class="cart-action-button checkout-button disabled"
+                       aria-disabled="true">
+                        Proceed to Checkout →
+                    </a>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+        <section class="trust-section">
+
+            <div class="trust-item">
+                <span>🛍️</span>
+                <h4>Easy Shopping</h4>
+                <p>Discover products from different shops.</p>
+            </div>
+
+            <div class="trust-item">
+                <span>🔐</span>
+                <h4>Protected Account</h4>
+                <p>Your account is protected by authentication.</p>
+            </div>
+
+            <div class="trust-item">
+                <span>🇲🇼</span>
+                <h4>Made for Malawi</h4>
+                <p>Shopping across Malawi in one marketplace.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 <strong>Malawi Market.</strong> All rights reserved.
+        <br>
+        One marketplace. Every shop. Smarter shopping. 🇲🇼
+    </footer>
+
+    <script>
+        // =========================================
+        // MALAWI MARKET SHOPPING CART
+        // Uses the same key as product-details.html
+        // =========================================
+
+        const CART_KEY = "malawiMarketCart";
+
+        const cartItemsContainer =
+            document.getElementById("cartItems");
+
+        const cartTotalElement =
+            document.getElementById("cartTotal");
+
+        const cartItemCount =
+            document.getElementById("cartItemCount");
+
+        const checkoutButton =
+            document.getElementById("checkoutButton");
+
+
+        // =========================================
+        // READ CART FROM LOCAL STORAGE
+        // =========================================
+
+        function getCart() {
+
+            try {
+
+                const savedCart =
+                    localStorage.getItem(CART_KEY);
+
+                if (!savedCart) {
+                    return [];
+                }
+
+                const cart = JSON.parse(savedCart);
+
+                if (!Array.isArray(cart)) {
+                    return [];
+                }
+
+                return cart;
+
+            } catch (error) {
+
+                console.error("Cart reading error:", error);
+
+                return [];
+
+            }
+
+        }
+
+
+        // =========================================
+        // SAVE CART
+        // =========================================
+
+        function saveCart(cart) {
+
+            localStorage.setItem(
+                CART_KEY,
+                JSON.stringify(cart)
+            );
+
+        }
+
+
+        // =========================================
+        // FORMAT MONEY
+        // =========================================
+
+        function formatMoney(amount) {
+
+            return "MK " + Number(amount).toLocaleString("en-US");
+
+        }
+
+
+        // =========================================
+        // CREATE EMPTY CART DISPLAY
+        // =========================================
+
+        function showEmptyCart() {
+
+            cartItemsContainer.innerHTML = `
+                <div class="empty-cart">
+
+                    <div class="empty-cart-icon">🛒</div>
+
+                    <h3>Your cart is empty</h3>
+
+                    <p>
+                        Explore Malawi Market and discover
+                        products from businesses across Malawi.
+                    </p>
+
+                    <a href="shops.html">Explore Shops</a>
+
+                </div>
+            `;
+
+            cartTotalElement.textContent = "MK 0";
+
+            cartItemCount.textContent = "0 ITEMS";
+
+            checkoutButton.classList.add("disabled");
+
+            checkoutButton.setAttribute(
+                "aria-disabled",
+                "true"
+            );
+
+        }
+
+
+        // =========================================
+        // DISPLAY CART PRODUCTS
+        // =========================================
+
+        function displayCart() {
+
+            const cart = getCart();
+
+            cartItemsContainer.innerHTML = "";
+
+            if (cart.length === 0) {
+
+                showEmptyCart();
+
+                return;
+
+            }
+
+            let total = 0;
+
+            let totalQuantity = 0;
+
+            cart.forEach(function(item, index) {
+
+                const quantity = Math.max(
+                    1,
+                    Math.floor(Number(item.quantity) || 1)
+                );
+
+                const price = Number(item.price);
+
+                const safePrice =
+                    Number.isFinite(price) && price >= 0
+                    ? price
+                    : 0;
+
+                const subtotal = safePrice * quantity;
+
+                total += subtotal;
+
+                totalQuantity += quantity;
+
+                const card = document.createElement("article");
+
+                card.className = "product-card";
+
+                // IMAGE
+
+                const imageContainer =
+                    document.createElement("div");
+
+                imageContainer.className = "product-image";
+
+                if (item.image_url) {
+
+                    const image = document.createElement("img");
+
+                    image.src = item.image_url;
+
+                    image.alt =
+                        item.product_name ||
+                        item.name ||
+                        "Product image";
+
+                    image.onerror = function() {
+
+                        imageContainer.innerHTML =
+                            '<div class="image-placeholder">🛍️</div>';
+
+                    };
+
+                    imageContainer.appendChild(image);
+
+                } else {
+
+                    imageContainer.innerHTML =
+                        '<div class="image-placeholder">🛍️</div>';
+
+                }
+
+                // PRODUCT INFORMATION
+
+                const info = document.createElement("div");
+
+                info.className = "product-info";
+
+                const name = document.createElement("h3");
+
+                name.textContent =
+                    item.product_name ||
+                    item.name ||
+                    "Unnamed Product";
+
+                const priceElement =
+                    document.createElement("p");
+
+                priceElement.className = "product-price";
+
+                priceElement.textContent =
+                    formatMoney(safePrice);
+
+                const quantityText =
+                    document.createElement("p");
+
+                quantityText.textContent =
+                    "Subtotal: " + formatMoney(subtotal);
+
+                // CONTROLS
+
+                const controls =
+                    document.createElement("div");
+
+                controls.className = "product-controls";
+
+                const decrease =
+                    document.createElement("button");
+
+                decrease.type = "button";
+                decrease.className = "quantity-button";
+                decrease.textContent = "−";
+                decrease.setAttribute(
+                    "aria-label",
+                    "Decrease quantity"
+                );
+
+                decrease.addEventListener("click", function() {
+                    updateQuantity(index, -1);
+                });
+
+                const quantityNumber =
+                    document.createElement("span");
+
+                quantityNumber.className = "quantity-number";
+
+                quantityNumber.textContent = quantity;
+
+                const increase =
+                    document.createElement("button");
+
+                increase.type = "button";
+                increase.className = "quantity-button";
+                increase.textContent = "+";
+                increase.setAttribute(
+                    "aria-label",
+                    "Increase quantity"
+                );
+
+                increase.addEventListener("click", function() {
+                    updateQuantity(index, 1);
+                });
+
+                const remove =
+                    document.createElement("button");
+
+                remove.type = "button";
+                remove.className = "remove-button";
+                remove.textContent = "Remove";
+
+                remove.addEventListener("click", function() {
+                    removeCartItem(index);
+                });
+
+                controls.append(
+                    decrease,
+                    quantityNumber,
+                    increase,
+                    remove
+                );
+
+                info.append(
+                    name,
+                    priceElement,
+                    quantityText,
+                    controls
+                );
+
+                card.append(
+                    imageContainer,
+                    info
+                );
+
+                cartItemsContainer.appendChild(card);
+
+            });
+
+            // UPDATE TOTAL
+
+            cartTotalElement.textContent =
+                formatMoney(total);
+
+            cartItemCount.textContent =
+                totalQuantity +
+                (totalQuantity === 1 ? " ITEM" : " ITEMS");
+
+            checkoutButton.classList.remove("disabled");
+
+            checkoutButton.setAttribute(
+                "aria-disabled",
+                "false"
+            );
+
+        }
+
+
+        // =========================================
+        // CHANGE PRODUCT QUANTITY
+        // =========================================
+
+        function updateQuantity(index, change) {
+
+            const cart = getCart();
+
+            if (!cart[index]) {
+                return;
+            }
+
+            const currentQuantity =
+                Math.max(
+                    1,
+                    Math.floor(Number(cart[index].quantity) || 1)
+                );
+
+            const newQuantity =
+                currentQuantity + change;
+
+            if (newQuantity < 1) {
+
+                return;
+
+            }
+
+            cart[index].quantity = newQuantity;
+
+            saveCart(cart);
+
+            displayCart();
+
+        }
+
+
+        // =========================================
+        // REMOVE PRODUCT
+        // =========================================
+
+        function removeCartItem(index) {
+
+            const cart = getCart();
+
+            if (
+                index < 0 ||
+                index >= cart.length
+            ) {
+
+                return;
+
+            }
+
+            cart.splice(index, 1);
+
+            saveCart(cart);
+
+            displayCart();
+
+        }
+
+
+        // =========================================
+        // PREVENT EMPTY CHECKOUT
+        // =========================================
+
+        checkoutButton.addEventListener("click", function(event) {
+
+            const cart = getCart();
+
+            if (cart.length === 0) {
+
+                event.preventDefault();
+
+                alert(
+                    "Your shopping cart is empty. Please add products before checkout."
+                );
+
+            }
+
+        });
+
+
+        // =========================================
+        // UPDATE WHEN CART CHANGES IN ANOTHER TAB
+        // =========================================
+
+        window.addEventListener("storage", function(event) {
+
+            if (event.key === CART_KEY) {
+
+                displayCart();
+
+            }
+
+        });
+
+
+        // =========================================
+        // INITIALIZE CART
+        // =========================================
+
+        displayCart();
+
+    </script>
+
+</body>
+</html>

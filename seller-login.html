@@ -1,0 +1,897 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Seller Login | Malawi Market</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark-green: #063e32;
+            --green: #075c46;
+            --emerald: #087f5b;
+            --gold: #e5a93d;
+            --light: #f4f8f5;
+            --text: #182923;
+            --muted: #718078;
+            --border: #e1e9e4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--light);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* TOP BAR */
+
+        .top-strip {
+            background: var(--dark-green);
+            color: white;
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .top-strip strong {
+            color: var(--gold);
+        }
+
+        /* HEADER */
+
+        .market-header {
+            background: white;
+            padding: 17px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            font-family: 'Manrope', sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--dark-green);
+            letter-spacing: -1px;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .navigation {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .navigation a {
+            color: #526159;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .navigation a:hover {
+            color: var(--emerald);
+        }
+
+        .header-button {
+            background: var(--green);
+            color: white;
+            padding: 11px 17px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* MAIN SECTION */
+
+        .login-hero {
+            background:
+                radial-gradient(circle at 15% 30%, rgba(229,169,61,.12), transparent 30%),
+                linear-gradient(120deg, #042f27, #075c46 70%, #087f5b);
+            color: white;
+            padding: 65px 5%;
+        }
+
+        .login-layout {
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 65px;
+            align-items: center;
+        }
+
+        /* INTRODUCTION */
+
+        .login-intro {
+            padding: 20px 0;
+        }
+
+        .intro-label {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--dark-green);
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        .login-intro h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(36px, 4.5vw, 54px);
+            line-height: 1.13;
+            letter-spacing: -2px;
+            margin-bottom: 22px;
+        }
+
+        .login-intro h1 span {
+            color: var(--gold);
+        }
+
+        .login-intro > p {
+            max-width: 480px;
+            color: #d5e6dc;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* BENEFITS */
+
+        .benefits {
+            display: grid;
+            gap: 22px;
+            margin-top: 35px;
+        }
+
+        .benefit {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .benefit-icon {
+            width: 46px;
+            height: 46px;
+            background: var(--gold);
+            color: var(--dark-green);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .benefit h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .benefit p {
+            font-size: 12px;
+            color: #c8ddd1;
+        }
+
+        /* LOGIN CARD */
+
+        .login-card {
+            background: white;
+            color: var(--text);
+            padding: 42px;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.18);
+        }
+
+        .login-heading {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-heading h2 {
+            font-family: 'Manrope', sans-serif;
+            color: var(--dark-green);
+            font-size: 32px;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .login-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .heading-line {
+            width: 55px;
+            height: 3px;
+            background: var(--gold);
+            margin: 20px auto 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #34483e;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #dce5df;
+            background: #fbfdfb;
+            border-radius: 7px;
+            transition: .2s;
+            overflow: hidden;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(8,127,91,.09);
+            background: white;
+        }
+
+        .input-icon {
+            padding-left: 15px;
+            color: var(--green);
+            font-size: 18px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 16px 13px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .input-wrapper input::placeholder {
+            color: #9aa79f;
+        }
+
+        .toggle-password {
+            border: none;
+            background: transparent;
+            padding: 12px 15px;
+            cursor: pointer;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: flex-end;
+            margin: 5px 0 25px;
+        }
+
+        .forgot-password {
+            font-size: 12px;
+            color: var(--emerald);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 7px;
+            background: var(--dark-green);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .login-button:hover {
+            background: var(--emerald);
+            transform: translateY(-1px);
+        }
+
+        .login-button:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #login-message {
+            display: none;
+            padding: 13px;
+            border-radius: 6px;
+            margin-top: 17px;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        #login-message.success {
+            display: block;
+            background: #e8f6ed;
+            color: #17643e;
+            border: 1px solid #c6e7d1;
+        }
+
+        #login-message.error {
+            display: block;
+            background: #fff0ef;
+            color: #a12c26;
+            border: 1px solid #f0ceca;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .register-box {
+            background: #e8f6ed;
+            border-radius: 7px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .register-box p {
+            color: #42594c;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .register-box a {
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        /* TRUST BAR */
+
+        .trust-bar {
+            background: white;
+            padding: 20px 5%;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .trust-inner {
+            max-width: 1100px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #405349;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .trust-icon {
+            color: var(--emerald);
+            font-size: 21px;
+        }
+
+        /* FOOTER */
+
+        .market-footer {
+            background: #042e26;
+            color: white;
+            padding: 27px 5%;
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-brand {
+            font-family: 'Manrope', sans-serif;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .footer-brand span {
+            color: var(--gold);
+        }
+
+        .footer-tagline {
+            color: #c8ddd1;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .copyright {
+            color: #b9cec3;
+            font-size: 11px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 950px) {
+            .login-layout {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                max-width: 650px;
+            }
+
+            .login-intro {
+                text-align: center;
+            }
+
+            .login-intro > p {
+                margin: auto;
+            }
+
+            .benefits {
+                max-width: 390px;
+                margin: 30px auto 0;
+                text-align: left;
+            }
+
+            .market-header {
+                justify-content: center;
+            }
+
+            .navigation {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .top-strip {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .market-header {
+                padding: 16px 4%;
+            }
+
+            .brand {
+                font-size: 21px;
+            }
+
+            .navigation {
+                gap: 12px;
+            }
+
+            .navigation a {
+                font-size: 10px;
+            }
+
+            .login-hero {
+                padding: 40px 4%;
+            }
+
+            .login-intro h1 {
+                letter-spacing: -1px;
+            }
+
+            .login-card {
+                padding: 28px 19px;
+            }
+
+            .login-heading h2 {
+                font-size: 27px;
+            }
+
+            .trust-inner {
+                justify-content: center;
+            }
+
+            .footer-inner {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+
+    <div class="top-strip">
+        🇲🇼 <strong>Nationwide Shopping Across Malawi</strong>
+        <span> — One marketplace. Every shop.</span>
+    </div>
+
+    <!-- HEADER -->
+
+    <header class="market-header">
+
+        <a href="index.html" class="brand">
+            MALAWI<span> MARKET</span>
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">Home</a>
+            <a href="shops.html">Discover Shops</a>
+            <a href="compare.html">Compare Prices</a>
+            <a href="seller-register.html">Become a Seller</a>
+        </nav>
+
+        <a href="customer-login.html" class="header-button">
+            Customer Login
+        </a>
+
+    </header>
+
+    <!-- LOGIN HERO -->
+
+    <main class="login-hero">
+
+        <div class="login-layout">
+
+            <!-- WELCOME SECTION -->
+
+            <section class="login-intro">
+
+                <span class="intro-label">✓ SELLER LOGIN</span>
+
+                <h1>
+                    Welcome Back,<br>
+                    <span>Valued Seller!</span>
+                </h1>
+
+                <p>
+                    Access your seller dashboard, manage your products
+                    and grow your business with Malawi Market.
+                </p>
+
+                <div class="benefits">
+
+                    <div class="benefit">
+                        <div class="benefit-icon">↗</div>
+                        <div>
+                            <h3>Manage Your Shop</h3>
+                            <p>Update products and track your sales.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit">
+                        <div class="benefit-icon">✓</div>
+                        <div>
+                            <h3>View Orders</h3>
+                            <p>Keep track of customer orders.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit">
+                        <div class="benefit-icon">◆</div>
+                        <div>
+                            <h3>Grow Your Business</h3>
+                            <p>Reach more customers nationwide.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- LOGIN FORM -->
+
+            <section class="login-card">
+
+                <div class="login-heading">
+                    <h2>Seller Login</h2>
+                    <p>Sign in to your seller account.</p>
+                    <div class="heading-line"></div>
+                </div>
+
+                <form id="seller-login-form">
+
+                    <div class="form-group">
+
+                        <label for="email">Email Address</label>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">✉</span>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your email address"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">▣</span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                            >
+                                SHOW
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="form-options">
+                        <a href="#" class="forgot-password" id="forgot-password">
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Login to Dashboard →
+                    </button>
+
+                    <p id="login-message" role="status" aria-live="polite"></p>
+
+                </form>
+
+                <div class="divider">OR</div>
+
+                <div class="register-box">
+                    <p>Don't have a seller account?</p>
+                    <a href="seller-register.html">
+                        Register as a Seller →
+                    </a>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- TRUST BAR -->
+
+    <section class="trust-bar">
+
+        <div class="trust-inner">
+
+            <div class="trust-item">
+                <span class="trust-icon">✓</span>
+                Secure Seller Login
+            </div>
+
+            <div class="trust-item">
+                <span class="trust-icon">◆</span>
+                Supporting Malawi Businesses
+            </div>
+
+            <div class="trust-item">
+                <span class="trust-icon">🇲🇼</span>
+                Built for Malawi
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="market-footer">
+
+        <div class="footer-inner">
+
+            <div class="footer-brand">
+                MALAWI<span> MARKET</span>
+            </div>
+
+            <p class="footer-tagline">
+                One marketplace. Every shop. Smarter shopping.
+            </p>
+
+            <p class="copyright">
+                © 2026 Malawi Market. All Rights Reserved.
+            </p>
+
+        </div>
+
+    </footer>
+
+    <!-- SUPABASE -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const loginForm = document.getElementById("seller-login-form");
+        const loginMessage = document.getElementById("login-message");
+        const loginButton = loginForm.querySelector("button[type='submit']");
+
+        // SHOW / HIDE PASSWORD
+
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function() {
+
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+            togglePassword.textContent = isHidden ? "HIDE" : "SHOW";
+
+        });
+
+        // MESSAGE DISPLAY
+
+        function showLoginMessage(message, type) {
+
+            loginMessage.textContent = message;
+            loginMessage.className = type;
+
+        }
+
+        // SELLER LOGIN
+
+        loginForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = passwordInput.value;
+
+            loginButton.disabled = true;
+            loginButton.textContent = "Logging in...";
+            loginMessage.textContent = "";
+            loginMessage.className = "";
+
+            try {
+
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                const { data: profile, error: profileError } =
+                    await supabaseClient
+                        .from("seller_profiles")
+                        .select("business_name")
+                        .eq("id", data.user.id)
+                        .maybeSingle();
+
+                if (profileError) {
+                    throw profileError;
+                }
+
+                if (!profile) {
+
+                    await supabaseClient.auth.signOut();
+
+                    showLoginMessage(
+                        "Your seller account has not been approved yet. Please wait for your application to be reviewed.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                showLoginMessage(
+                    "Welcome back! Opening your seller dashboard...",
+                    "success"
+                );
+
+                window.location.href = "seller-dashboard.html";
+
+            } catch (error) {
+
+                console.error("Seller login error:", error);
+
+                showLoginMessage(
+                    error.message || "Login failed. Please try again.",
+                    "error"
+                );
+
+            } finally {
+
+                loginButton.disabled = false;
+                loginButton.textContent = "Login to Dashboard →";
+
+            }
+
+        });
+
+        // PASSWORD RESET NOTICE
+
+        document.getElementById("forgot-password").addEventListener("click", function(event) {
+
+            event.preventDefault();
+
+            showLoginMessage(
+                "Password recovery is not configured on this page yet. Please contact Malawi Market support for assistance.",
+                "error"
+            );
+
+        });
+
+    </script>
+
+</body>
+</html>

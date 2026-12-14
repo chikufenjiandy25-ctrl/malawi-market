@@ -1,0 +1,962 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Wishlist | Malawi Market</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --dark: #063e32;
+            --green: #075c46;
+            --emerald: #087f5b;
+            --gold: #e5a93d;
+            --background: #f4f7f5;
+            --white: #ffffff;
+            --text: #24362d;
+            --muted: #78867e;
+            --border: #e5ece7;
+            --red: #c74646;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* ANNOUNCEMENT */
+
+        .announcement {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 9px 15px;
+            font-size: 12px;
+            letter-spacing: .3px;
+        }
+
+        .announcement span {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* HEADER */
+
+        header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 19px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--dark);
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .navigation {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+            flex-wrap: wrap;
+        }
+
+        .navigation a {
+            color: #536159;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .navigation a:hover,
+        .navigation a.active {
+            color: var(--emerald);
+        }
+
+        /* MAIN */
+
+        main {
+            width: 100%;
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 45px 25px 65px;
+            flex: 1;
+        }
+
+        /* HERO */
+
+        .wishlist-hero {
+            background: linear-gradient(120deg, var(--dark), var(--green));
+            color: white;
+            padding: 37px;
+            border-radius: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 35px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .wishlist-hero::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            right: -45px;
+            top: -100px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-label {
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 13px;
+        }
+
+        .hero-content h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .hero-content p {
+            color: #d8e8e0;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 580px;
+        }
+
+        .hero-icon {
+            font-size: 75px;
+            padding-right: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* PAGE HEADING */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            color: var(--dark);
+            font-size: 21px;
+            margin-bottom: 7px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .wishlist-count {
+            background: #e7f2eb;
+            color: var(--green);
+            padding: 11px 17px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* PRODUCT GRID */
+
+        #wishlist-items {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .wishlist-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            overflow: hidden;
+            transition: .25s;
+        }
+
+        .wishlist-card:hover {
+            transform: translateY(-4px);
+            border-color: #c5d9cc;
+            box-shadow: 0 10px 25px rgba(6, 62, 50, .07);
+        }
+
+        /* IMAGE */
+
+        .product-image {
+            height: 225px;
+            background: #f0f4f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 18px;
+            transition: .3s;
+        }
+
+        .wishlist-card:hover .product-image img {
+            transform: scale(1.04);
+        }
+
+        .image-placeholder {
+            font-size: 58px;
+            color: #a4b5aa;
+        }
+
+        .saved-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: white;
+            color: var(--green);
+            font-size: 10px;
+            font-weight: bold;
+            padding: 7px 10px;
+            border-radius: 4px;
+            letter-spacing: .5px;
+        }
+
+        /* CARD CONTENT */
+
+        .card-content {
+            padding: 21px;
+        }
+
+        .product-category {
+            color: var(--emerald);
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 10px;
+        }
+
+        .wishlist-card h3 {
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .product-price {
+            color: var(--green);
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 19px;
+        }
+
+        .product-price:empty {
+            display: none;
+        }
+
+        /* BUTTONS */
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .remove-button,
+        .view-button {
+            flex: 1;
+            padding: 12px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .remove-button {
+            background: #fff5f5;
+            border: 1px solid #f0dada;
+            color: var(--red);
+        }
+
+        .remove-button:hover {
+            background: var(--red);
+            color: white;
+        }
+
+        .remove-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .view-button {
+            background: var(--green);
+            border: 1px solid var(--green);
+            color: white;
+        }
+
+        .view-button:hover {
+            background: var(--dark);
+            border-color: var(--dark);
+        }
+
+        /* EMPTY STATE */
+
+        .empty-message {
+            grid-column: 1 / -1;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 65px 25px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 85px;
+            height: 85px;
+            background: #edf5ef;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 42px;
+            margin: 0 auto 22px;
+        }
+
+        .empty-message h2 {
+            color: var(--dark);
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .empty-message p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 450px;
+            margin: 0 auto 24px;
+        }
+
+        .shop-button {
+            display: inline-block;
+            background: var(--green);
+            color: white;
+            padding: 13px 22px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: .2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .shop-button:hover {
+            background: var(--dark);
+        }
+
+        /* CONTINUE SHOPPING */
+
+        .continue-shopping {
+            display: inline-block;
+            margin-top: 30px;
+            color: var(--green);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .continue-shopping:hover {
+            color: var(--emerald);
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: var(--dark);
+            color: #d6e2db;
+            text-align: center;
+            padding: 28px 15px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        footer span {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 950px) {
+            #wishlist-items {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            header {
+                padding: 18px 4%;
+            }
+
+            .navigation {
+                gap: 17px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 17px;
+            }
+
+            .navigation {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .navigation a {
+                font-size: 11px;
+            }
+
+            main {
+                padding: 28px 16px 45px;
+            }
+
+            .wishlist-hero {
+                padding: 27px 22px;
+            }
+
+            .hero-content h1 {
+                font-size: 25px;
+            }
+
+            .hero-icon {
+                display: none;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            #wishlist-items {
+                grid-template-columns: 1fr;
+            }
+
+            .product-image {
+                height: 245px;
+            }
+
+            .empty-message {
+                padding: 45px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        🇲🇼 <span>Nationwide Shopping Across Malawi</span> — One marketplace. Every shop. Smarter shopping.
+    </div>
+
+    <header>
+
+        <a href="index.html" class="logo">
+            MALAWI<span>MARKET.</span>
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">Home</a>
+            <a href="shops.html">Discover Shops</a>
+            <a href="compare.html">Compare Prices</a>
+            <a href="customer-dashboard.html">My Account</a>
+            <a href="cart.html">My Cart</a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <section class="wishlist-hero">
+
+            <div class="hero-content">
+
+                <div class="hero-label">YOUR PERSONAL COLLECTION</div>
+
+                <h1>My Wishlist ♡</h1>
+
+                <p>
+                    Keep the products you love in one place.
+                    Save your favourites and easily find them
+                    whenever you're ready to shop.
+                </p>
+
+            </div>
+
+            <div class="hero-icon">❤️</div>
+
+        </section>
+
+        <section class="section-heading">
+
+            <div>
+                <h2>Saved Products</h2>
+                <p>Your favourite products, ready whenever you are.</p>
+            </div>
+
+            <div class="wishlist-count" id="wishlistCount">
+                0 Saved Items
+            </div>
+
+        </section>
+
+        <section id="wishlist-items">
+
+            <div class="empty-message">
+                <p>Loading your wishlist...</p>
+            </div>
+
+        </section>
+
+        <a href="shops.html" class="continue-shopping">
+            ← Continue Shopping
+        </a>
+
+    </main>
+
+    <footer>
+        © 2026 <span>Malawi Market.</span> All rights reserved.
+        <br>
+        One marketplace. Every shop. Smarter shopping. 🇲🇼
+    </footer>
+
+    <script>
+
+        // =========================================
+        // MALAWI MARKET - CUSTOMER WISHLIST
+        // =========================================
+
+        const SUPABASE_URL =
+            "https://herakzhxduzvtxhkvbez.supabase.co";
+
+        const SUPABASE_KEY =
+            "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+        const wishlistSupabase = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        let currentWishlistKey = null;
+        let wishlistLoading = false;
+
+        // =========================================
+        // LOAD CUSTOMER WISHLIST
+        // =========================================
+
+        async function loadWishlist() {
+
+            if (wishlistLoading) return;
+
+            wishlistLoading = true;
+
+            const container =
+                document.getElementById("wishlist-items");
+
+            const count =
+                document.getElementById("wishlistCount");
+
+            try {
+
+                const { data, error } =
+                    await wishlistSupabase.auth.getUser();
+
+                if (error) throw error;
+
+                if (!data.user) {
+
+                    window.location.href = "customer-login.html";
+                    return;
+
+                }
+
+                const userId = data.user.id;
+
+                const wishlistKey =
+                    "malawiWishlist_" + userId;
+
+                currentWishlistKey = wishlistKey;
+
+                let items = [];
+
+                try {
+
+                    items = JSON.parse(
+                        localStorage.getItem(wishlistKey) || "[]"
+                    );
+
+                    if (!Array.isArray(items)) {
+                        items = [];
+                    }
+
+                } catch (storageError) {
+
+                    items = [];
+
+                }
+
+                container.replaceChildren();
+
+                count.textContent =
+                    items.length +
+                    (items.length === 1
+                        ? " Saved Item"
+                        : " Saved Items");
+
+                // EMPTY WISHLIST
+
+                if (items.length === 0) {
+
+                    const empty = document.createElement("div");
+                    empty.className = "empty-message";
+
+                    const icon = document.createElement("div");
+                    icon.className = "empty-icon";
+                    icon.textContent = "♡";
+
+                    const heading = document.createElement("h2");
+                    heading.textContent = "Your wishlist is empty";
+
+                    const description = document.createElement("p");
+
+                    description.textContent =
+                        "You haven't saved any products yet. Explore Malawi Market, discover amazing products and save your favourites here.";
+
+                    const button = document.createElement("a");
+                    button.href = "shops.html";
+                    button.className = "shop-button";
+                    button.textContent = "Explore Shops";
+
+                    empty.append(
+                        icon,
+                        heading,
+                        description,
+                        button
+                    );
+
+                    container.appendChild(empty);
+
+                    return;
+                }
+
+                // DISPLAY PRODUCTS
+
+                items.forEach(function(item, index) {
+
+                    const card = document.createElement("article");
+                    card.className = "wishlist-card";
+
+                    // PRODUCT IMAGE
+
+                    const imageContainer =
+                        document.createElement("div");
+
+                    imageContainer.className = "product-image";
+
+                    const badge = document.createElement("span");
+                    badge.className = "saved-badge";
+                    badge.textContent = "SAVED PRODUCT";
+
+                    imageContainer.appendChild(badge);
+
+                    const image = document.createElement("img");
+
+                    image.alt =
+                        item.name ||
+                        item.product_name ||
+                        "Wishlist product";
+
+                    image.loading = "lazy";
+
+                    image.onerror = function() {
+
+                        this.onerror = null;
+
+                        imageContainer.replaceChildren();
+
+                        const placeholder =
+                            document.createElement("div");
+
+                        placeholder.className = "image-placeholder";
+                        placeholder.textContent = "🛍️";
+
+                        imageContainer.appendChild(placeholder);
+
+                    };
+
+                    if (item.image_url) {
+
+                        image.src = item.image_url;
+                        imageContainer.appendChild(image);
+
+                    } else {
+
+                        const placeholder =
+                            document.createElement("div");
+
+                        placeholder.className = "image-placeholder";
+                        placeholder.textContent = "🛍️";
+
+                        imageContainer.appendChild(placeholder);
+
+                    }
+
+                    // CARD CONTENT
+
+                    const content = document.createElement("div");
+                    content.className = "card-content";
+
+                    const category = document.createElement("div");
+                    category.className = "product-category";
+
+                    category.textContent =
+                        item.category || "Marketplace Product";
+
+                    const name = document.createElement("h3");
+
+                    name.textContent =
+                        item.name ||
+                        item.product_name ||
+                        "Unnamed Product";
+
+                    const price = document.createElement("p");
+                    price.className = "product-price";
+
+                    if (
+                        item.price !== undefined &&
+                        item.price !== null &&
+                        item.price !== ""
+                    ) {
+
+                        const numericPrice = Number(item.price);
+
+                        price.textContent = Number.isFinite(numericPrice)
+                            ? "MK " + numericPrice.toLocaleString()
+                            : "";
+
+                    }
+
+                    // ACTION BUTTONS
+
+                    const actions = document.createElement("div");
+                    actions.className = "card-actions";
+
+                    const remove = document.createElement("button");
+
+                    remove.type = "button";
+                    remove.className = "remove-button";
+                    remove.textContent = "Remove ♡";
+
+                    // FIXED REMOVE BUTTON:
+                    // Pass the product's array index,
+                    // not its JavaScript object reference.
+
+                    remove.addEventListener("click", function() {
+
+                        removeWishlistItem(wishlistKey, index, remove);
+
+                    });
+
+                    actions.appendChild(remove);
+
+                    if (item.id) {
+
+                        const view = document.createElement("a");
+
+                        view.className = "view-button";
+
+                        view.href =
+                            "product-details.html?id=" +
+                            encodeURIComponent(item.id);
+
+                        view.textContent = "View Product";
+
+                        actions.appendChild(view);
+
+                    }
+
+                    content.append(
+                        category,
+                        name,
+                        price,
+                        actions
+                    );
+
+                    card.append(
+                        imageContainer,
+                        content
+                    );
+
+                    container.appendChild(card);
+
+                });
+
+            } catch (error) {
+
+                console.error("Wishlist loading error:", error);
+
+                container.replaceChildren();
+
+                const errorMessage =
+                    document.createElement("div");
+
+                errorMessage.className = "empty-message";
+
+                const heading = document.createElement("h2");
+                heading.textContent = "Unable to load your wishlist";
+
+                const description = document.createElement("p");
+
+                description.textContent =
+                    "Something went wrong while loading your saved products. Please refresh the page and try again.";
+
+                const button = document.createElement("button");
+
+                button.className = "shop-button";
+                button.textContent = "Try Again";
+
+                button.addEventListener("click", loadWishlist);
+
+                errorMessage.append(
+                    heading,
+                    description,
+                    button
+                );
+
+                container.appendChild(errorMessage);
+
+            } finally {
+
+                wishlistLoading = false;
+
+            }
+
+        }
+
+        // =========================================
+        // REMOVE PRODUCT FROM WISHLIST
+        // =========================================
+
+        function removeWishlistItem(wishlistKey, selectedIndex, button) {
+
+            button.disabled = true;
+            button.textContent = "Removing...";
+
+            try {
+
+                let items = JSON.parse(
+                    localStorage.getItem(wishlistKey) || "[]"
+                );
+
+                if (!Array.isArray(items)) {
+                    items = [];
+                }
+
+                if (
+                    selectedIndex < 0 ||
+                    selectedIndex >= items.length
+                ) {
+
+                    button.disabled = false;
+                    button.textContent = "Remove ♡";
+
+                    return;
+
+                }
+
+                // REMOVE SELECTED PRODUCT
+
+                items.splice(selectedIndex, 1);
+
+                // SAVE UPDATED WISHLIST
+
+                localStorage.setItem(
+                    wishlistKey,
+                    JSON.stringify(items)
+                );
+
+                // RELOAD DISPLAY AND UPDATE COUNT
+
+                loadWishlist();
+
+            } catch (error) {
+
+                console.error(
+                    "Could not remove wishlist item:",
+                    error
+                );
+
+                button.disabled = false;
+                button.textContent = "Remove ♡";
+
+                alert(
+                    "Unable to remove this product. Please try again."
+                );
+
+            }
+
+        }
+
+        // =========================================
+        // INITIALIZE
+        // =========================================
+
+        loadWishlist();
+
+    </script>
+
+</body>
+</html>

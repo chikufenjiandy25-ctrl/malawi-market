@@ -1,0 +1,1021 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Become a Seller | Malawi Market</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark-green: #063e32;
+            --green: #075c46;
+            --emerald: #087f5b;
+            --gold: #e5a93d;
+            --light: #f4f8f5;
+            --text: #182923;
+            --muted: #718078;
+            --border: #e1e9e4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--light);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* TOP BAR */
+
+        .top-strip {
+            background: var(--dark-green);
+            color: white;
+            text-align: center;
+            padding: 9px 15px;
+            font-size: 11px;
+            letter-spacing: .4px;
+        }
+
+        .top-strip strong {
+            color: var(--gold);
+        }
+
+        /* HEADER */
+
+        .market-header {
+            background: white;
+            padding: 17px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            font-family: 'Manrope', sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--dark-green);
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .navigation {
+            display: flex;
+            gap: 21px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navigation a {
+            color: #526159;
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .navigation a:hover,
+        .navigation a.active {
+            color: var(--emerald);
+        }
+
+        .header-login {
+            background: var(--green);
+            color: white;
+            padding: 11px 17px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .header-login:hover {
+            background: var(--emerald);
+        }
+
+        /* MAIN HERO */
+
+        .seller-hero {
+            background:
+                radial-gradient(circle at 15% 20%, rgba(229,169,61,.12), transparent 28%),
+                linear-gradient(120deg, #042f27, #075c46 70%, #087f5b);
+            color: white;
+            padding: 65px 5%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .seller-layout {
+            max-width: 1250px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: .9fr 1.1fr;
+            gap: 55px;
+            align-items: center;
+        }
+
+        .seller-intro {
+            padding: 25px 0;
+        }
+
+        .eyebrow {
+            color: var(--gold);
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .seller-intro h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(35px, 4.5vw, 54px);
+            line-height: 1.13;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+        }
+
+        .seller-intro h1 span {
+            color: var(--gold);
+        }
+
+        .seller-intro > p {
+            color: #d5e6dc;
+            font-size: 15px;
+            line-height: 1.8;
+            max-width: 480px;
+        }
+
+        /* BENEFITS */
+
+        .benefits {
+            display: grid;
+            gap: 20px;
+            margin-top: 35px;
+        }
+
+        .benefit {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .benefit-icon {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--dark-green);
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .benefit h3 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .benefit p {
+            font-size: 11px;
+            color: #c6d9cf;
+        }
+
+        /* REGISTRATION CARD */
+
+        .registration-card {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.18);
+            color: var(--text);
+        }
+
+        .form-heading {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .form-heading h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 29px;
+            color: var(--dark-green);
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .form-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* SELLER TYPE SELECTOR */
+
+        .seller-type-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #526159;
+            margin-bottom: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .seller-type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 27px;
+        }
+
+        .seller-type-option {
+            display: block;
+            padding: 17px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fbfdfb;
+            color: var(--text);
+            transition: .2s;
+        }
+
+        .seller-type-option:hover {
+            border-color: var(--emerald);
+            background: #f0f8f3;
+            transform: translateY(-2px);
+        }
+
+        .seller-type-option.active {
+            border: 2px solid var(--emerald);
+            background: #edf7f0;
+        }
+
+        .seller-type-option strong {
+            display: block;
+            color: var(--dark-green);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .seller-type-option span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .seller-type-option .type-label {
+            color: var(--emerald);
+            font-size: 9px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: .5px;
+        }
+
+        /* FORM */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            color: #34483e;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid #dce5df;
+            background: #fbfdfb;
+            padding: 13px 14px;
+            border-radius: 6px;
+            outline: none;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--text);
+            transition: .2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(8,127,91,.09);
+            background: white;
+        }
+
+        .form-group textarea {
+            min-height: 95px;
+            resize: vertical;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #9aa79f;
+        }
+
+        .form-note {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .submit-button {
+            width: 100%;
+            border: none;
+            background: var(--dark-green);
+            color: white;
+            padding: 16px;
+            border-radius: 7px;
+            margin-top: 23px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .submit-button:hover {
+            background: var(--emerald);
+            transform: translateY(-1px);
+        }
+
+        .submit-button:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #registrationMessage {
+            display: none;
+            padding: 13px;
+            margin-top: 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        #registrationMessage.success {
+            display: block;
+            background: #e8f6ed;
+            color: #17643e;
+            border: 1px solid #c6e7d1;
+        }
+
+        #registrationMessage.error {
+            display: block;
+            background: #fff0ef;
+            color: #a12c26;
+            border: 1px solid #f0ceca;
+        }
+
+        .login-prompt {
+            text-align: center;
+            border-top: 1px solid var(--border);
+            margin-top: 23px;
+            padding-top: 20px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.9;
+        }
+
+        .login-prompt a {
+            color: var(--emerald);
+            font-weight: 800;
+        }
+
+        /* TRUST BAR */
+
+        .trust-bar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 5%;
+        }
+
+        .trust-inner {
+            max-width: 1100px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #405349;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .trust-icon {
+            color: var(--emerald);
+            font-size: 20px;
+        }
+
+        /* FOOTER */
+
+        .market-footer {
+            background: #042e26;
+            padding: 30px 5%;
+            color: white;
+            text-align: center;
+        }
+
+        .footer-brand {
+            font-family: 'Manrope', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .footer-brand span {
+            color: var(--gold);
+        }
+
+        .market-footer p {
+            color: #b9cec3;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+
+        .footer-links a {
+            color: #d6e4dc;
+            font-size: 11px;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 950px) {
+            .seller-layout {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                max-width: 650px;
+            }
+
+            .seller-intro {
+                text-align: center;
+            }
+
+            .seller-intro > p {
+                margin: auto;
+            }
+
+            .benefits {
+                max-width: 390px;
+                margin: 30px auto 0;
+                text-align: left;
+            }
+
+            .navigation {
+                justify-content: center;
+            }
+
+            .market-header {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .market-header {
+                padding: 17px 4%;
+                gap: 15px;
+            }
+
+            .brand {
+                font-size: 21px;
+            }
+
+            .navigation {
+                gap: 12px;
+            }
+
+            .navigation a {
+                font-size: 10px;
+            }
+
+            .seller-hero {
+                padding: 45px 4%;
+            }
+
+            .seller-intro h1 {
+                letter-spacing: -1px;
+            }
+
+            .registration-card {
+                padding: 23px 17px;
+            }
+
+            .form-heading h2 {
+                font-size: 25px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .trust-inner {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .seller-type-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-strip">
+        🇲🇼 <strong>Nationwide Shopping Across Malawi</strong> — One marketplace. Every shop.
+    </div>
+
+    <!-- HEADER -->
+
+    <header class="market-header">
+
+        <a href="index.html" class="brand">
+            MALAWI<span> MARKET</span>
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">Home</a>
+            <a href="shops.html">Discover Shops</a>
+            <a href="compare.html">Compare Prices</a>
+            <a href="seller-register.html" class="active">Become a Seller</a>
+        </nav>
+
+        <a href="seller-login.html" class="header-login">
+            Seller Login
+        </a>
+
+    </header>
+
+    <!-- SELLER REGISTRATION -->
+
+    <main class="seller-hero">
+
+        <div class="seller-layout">
+
+            <!-- INTRODUCTION -->
+
+            <section class="seller-intro">
+
+                <span class="eyebrow">JOIN MALAWI MARKET</span>
+
+                <h1>
+                    Grow Your Business With
+                    <span>Malawi Market.</span>
+                </h1>
+
+                <p>
+                    Bring your shop online, reach customers across Malawi
+                    and showcase your products in one marketplace.
+                    Your next customer could be just one click away.
+                </p>
+
+                <div class="benefits">
+
+                    <div class="benefit">
+                        <div class="benefit-icon">◎</div>
+                        <div>
+                            <h3>Reach Customers Nationwide</h3>
+                            <p>Make your business visible across Malawi.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit">
+                        <div class="benefit-icon">▣</div>
+                        <div>
+                            <h3>Showcase Your Products</h3>
+                            <p>Give customers an easy way to discover your shop.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit">
+                        <div class="benefit-icon">↗</div>
+                        <div>
+                            <h3>Manage Orders Easily</h3>
+                            <p>Keep track of your business through your seller dashboard.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit">
+                        <div class="benefit-icon">✦</div>
+                        <div>
+                            <h3>Grow Your Business</h3>
+                            <p>Connect with more customers and new opportunities.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- REGISTRATION CARD -->
+
+            <section class="registration-card">
+
+                <div class="form-heading">
+                    <h2>Seller Registration</h2>
+                    <p>Choose how you want to sell on Malawi Market.</p>
+                </div>
+
+                <!-- SELLER TYPE OPTIONS -->
+
+                <p class="seller-type-title">Choose your seller account</p>
+
+                <div class="seller-type-selector">
+
+                    <a href="seller-register.html"
+                       class="seller-type-option active"
+                       aria-current="page">
+
+                        <span class="type-label">OPTION 01 · SELECTED</span>
+
+                        <strong>Business Seller</strong>
+
+                        <span>
+                            Register your established shop or business
+                            on Malawi Market.
+                        </span>
+
+                    </a>
+
+                    <a href="individual-seller-register.html"
+                       class="seller-type-option">
+
+                        <span class="type-label">OPTION 02</span>
+
+                        <strong>Individual Seller</strong>
+
+                        <span>
+                            Sell independently without needing
+                            a formal retail shop.
+                        </span>
+
+                    </a>
+
+                </div>
+
+                <!-- BUSINESS SELLER FORM -->
+
+                <div class="form-heading">
+                    <h2>Business Seller Application</h2>
+                    <p>Tell us about your business to get started.</p>
+                </div>
+
+                <form id="sellerRegistrationForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="businessName">Business / Shop Name</label>
+                            <input
+                                type="text"
+                                id="businessName"
+                                name="businessName"
+                                placeholder="Enter your shop name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ownerName">Owner's Name</label>
+                            <input
+                                type="text"
+                                id="ownerName"
+                                name="ownerName"
+                                placeholder="Enter your full name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phoneNumber">Phone Number</label>
+                            <input
+                                type="tel"
+                                id="phoneNumber"
+                                name="phoneNumber"
+                                placeholder="Enter your phone number"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="region">Region</label>
+                            <select id="region" name="region" required>
+                                <option value="">Select Region</option>
+                                <option>Northern Region</option>
+                                <option>Central Region</option>
+                                <option>Southern Region</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="district">District</label>
+                            <input
+                                type="text"
+                                id="district"
+                                name="district"
+                                placeholder="Enter your district"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="businessCategory">Business Category</label>
+                            <select id="businessCategory" name="businessCategory" required>
+                                <option value="">Select Business Category</option>
+                                <option>Electronics</option>
+                                <option>Fashion</option>
+                                <option>Home Appliances</option>
+                                <option>Beauty</option>
+                                <option>Groceries</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="businessDescription">Tell Us About Your Business</label>
+                            <textarea
+                                id="businessDescription"
+                                name="businessDescription"
+                                placeholder="Describe your shop and the products you sell..."
+                            ></textarea>
+                        </div>
+
+                    </div>
+
+                    <p class="form-note">
+                        Please provide accurate business information.
+                        Your application will be submitted for review.
+                    </p>
+
+                    <button type="submit" class="submit-button" id="submitButton">
+                        Submit Business Seller Application →
+                    </button>
+
+                    <div id="registrationMessage" role="status" aria-live="polite"></div>
+
+                </form>
+
+                <div class="login-prompt">
+                    Already have a seller account?
+                    <a href="seller-login.html">Login here</a>
+                    <br><br>
+                    Want to sell independently?
+                    <a href="individual-seller-register.html">
+                        Register as an Individual Seller
+                    </a>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- TRUST BAR -->
+
+    <section class="trust-bar">
+
+        <div class="trust-inner">
+
+            <div class="trust-item">
+                <span class="trust-icon">✓</span>
+                Seller applications reviewed
+            </div>
+
+            <div class="trust-item">
+                <span class="trust-icon">◆</span>
+                Supporting Malawi businesses
+            </div>
+
+            <div class="trust-item">
+                <span class="trust-icon">🇲🇼</span>
+                Built for Malawi
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="market-footer">
+
+        <div class="footer-brand">
+            MALAWI<span> MARKET</span>
+        </div>
+
+        <p>One marketplace. Every shop. Smarter shopping.</p>
+
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="shops.html">Discover Shops</a>
+            <a href="compare.html">Compare Prices</a>
+            <a href="seller-register.html">Business Sellers</a>
+            <a href="individual-seller-register.html">Individual Sellers</a>
+            <a href="seller-login.html">Seller Login</a>
+            <a href="customer-login.html">Customer Login</a>
+        </div>
+
+        <p>© 2026 Malawi Market. All Rights Reserved.</p>
+
+    </footer>
+
+    <!-- SUPABASE -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        const supabaseUrl = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+        const supabaseKey = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+        const supabaseClient = window.supabase.createClient(
+            supabaseUrl,
+            supabaseKey
+        );
+
+        const form = document.getElementById("sellerRegistrationForm");
+
+        const submitButton = document.getElementById("submitButton");
+
+        const messageBox = document.getElementById("registrationMessage");
+
+
+        function showMessage(message, type) {
+
+            messageBox.textContent = message;
+
+            messageBox.className = type;
+
+        }
+
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            submitButton.disabled = true;
+
+            submitButton.textContent = "Submitting application...";
+
+            messageBox.className = "";
+
+            messageBox.textContent = "";
+
+
+            const application = {
+
+                business_name: form.elements.namedItem("businessName").value.trim(),
+
+                owner_name: form.elements.namedItem("ownerName").value.trim(),
+
+                phone_number: form.elements.namedItem("phoneNumber").value.trim(),
+
+                email: form.elements.namedItem("email").value.trim(),
+
+                region: form.elements.namedItem("region").value,
+
+                district: form.elements.namedItem("district").value.trim(),
+
+                business_category: form.elements.namedItem("businessCategory").value,
+
+                business_description: form.elements.namedItem("businessDescription").value.trim()
+
+            };
+
+
+            try {
+
+                const { error } = await supabaseClient
+                    .from("seller_applications")
+                    .insert([application]);
+
+
+                if (error) {
+
+                    console.error("Seller application error:", error);
+
+                    showMessage(
+                        "Your application could not be submitted. Please check your information and try again.",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                showMessage(
+                    "Your business seller application has been submitted successfully! Thank you for choosing Malawi Market. Your application will be reviewed.",
+                    "success"
+                );
+
+
+                form.reset();
+
+
+            } catch (error) {
+
+                console.error("Unexpected registration error:", error);
+
+                showMessage(
+                    "Something went wrong. Please check your internet connection and try again.",
+                    "error"
+                );
+
+            } finally {
+
+                submitButton.disabled = false;
+
+                submitButton.textContent = "Submit Business Seller Application →";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

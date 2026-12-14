@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Dashboard | Malawi Market</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark: #063e32;
+            --green: #075c46;
+            --gold: #e5a93d;
+            --background: #f5f7f6;
+            --white: #ffffff;
+            --text: #1c2925;
+            --muted: #718078;
+            --border: #e6ece8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            background: var(--gold);
+            color: var(--dark);
+            border: none;
+            padding: 10px 17px;
+            border-radius: 5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .profile-box {
+            background: var(--white);
+            border: 1px solid var(--border);
+            padding: 22px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+
+        .profile-box h2 {
+            font-size: 17px;
+            margin-bottom: 12px;
+        }
+
+        .profile-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .profile-details strong {
+            color: var(--text);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 28px;
+            color: var(--dark);
+        }
+
+        .section {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 23px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 19px;
+        }
+
+        .refresh-btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .assignment {
+            border: 1px solid var(--border);
+            padding: 18px;
+            margin-bottom: 13px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .assignment h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .assignment p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .status-assigned {
+            background: #fff3d8;
+            color: #946000;
+        }
+
+        .status-picked_up {
+            background: #e7efff;
+            color: #2857a4;
+        }
+
+        .status-in_transit {
+            background: #e8e4ff;
+            color: #5540a0;
+        }
+
+        .status-delivered {
+            background: #e1f5e9;
+            color: #176b3a;
+        }
+
+        .status-cancelled {
+            background: #ffe8e8;
+            color: #a52b2b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 13px;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #a52b2b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 35px;
+            color: var(--muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media(max-width: 700px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .assignment {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            header {
+                padding: 15px 5%;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .profile-details {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MALAWI <span>MARKET</span></div>
+
+    <div class="header-right">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="welcome">
+        <h1>Delivery Partner Dashboard</h1>
+        <p>Manage and monitor your assigned deliveries.</p>
+    </div>
+
+    <div id="message" class="message error"></div>
+
+    <div class="profile-box">
+        <h2>Partner Information</h2>
+
+        <div class="profile-details">
+            <div>Name: <strong id="partnerName">Loading...</strong></div>
+            <div>Region: <strong id="partnerRegion">—</strong></div>
+            <div>District: <strong id="partnerDistrict">—</strong></div>
+            <div>Vehicle: <strong id="partnerVehicle">—</strong></div>
+            <div>Status: <strong id="partnerStatus">—</strong></div>
+        </div>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Assigned Deliveries</p>
+            <h2 id="totalAssignments">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Active Deliveries</p>
+            <h2 id="activeAssignments">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Completed Deliveries</p>
+            <h2 id="completedAssignments">0</h2>
+        </div>
+
+    </div>
+
+    <section class="section">
+
+        <div class="section-heading">
+            <h2>My Assigned Deliveries</h2>
+            <button class="refresh-btn" onclick="loadAssignments()">Refresh</button>
+        </div>
+
+        <div id="assignmentsList">
+            <div class="loading">Loading your deliveries...</div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Malawi Market. One marketplace. Every shop. Smarter shopping.
+</footer>
+
+<script>
+    const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+    const ADMIN_ID = "815474dc-ddda-4e37-ae89-56aa0ff3ad80";
+
+    const db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    let currentPartner = null;
+
+    function showError(message) {
+        const box = document.getElementById("message");
+        box.textContent = message;
+        box.style.display = "block";
+    }
+
+    function hideError() {
+        document.getElementById("message").style.display = "none";
+    }
+
+    async function checkPartner() {
+
+        hideError();
+
+        const { data: authData, error: authError } =
+            await db.auth.getUser();
+
+        if (authError || !authData.user) {
+            window.location.href = "seller-login.html";
+            return;
+        }
+
+        const user = authData.user;
+
+        if (user.id === ADMIN_ID) {
+            window.location.href = "admin-delivery-partners.html";
+            return;
+        }
+
+        const { data: partner, error } = await db
+            .from("delivery_partners")
+            .select("*")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            showError("Could not load your delivery partner profile. Please try again.");
+            return;
+        }
+
+        if (!partner) {
+            showError("No delivery partner application was found for this account.");
+            return;
+        }
+
+        if (partner.status !== "approved") {
+            showError(
+                "Your delivery partner application is currently " +
+                partner.status +
+                ". Your dashboard will become available after admin approval."
+            );
+            return;
+        }
+
+        currentPartner = partner;
+
+        document.getElementById("partnerName").textContent =
+            partner.full_name;
+
+        document.getElementById("partnerRegion").textContent =
+            partner.region;
+
+        document.getElementById("partnerDistrict").textContent =
+            partner.district;
+
+        document.getElementById("partnerVehicle").textContent =
+            partner.vehicle_type.replace("_", " ");
+
+        document.getElementById("partnerStatus").textContent =
+            partner.status.toUpperCase();
+
+        await loadAssignments();
+    }
+
+    async function loadAssignments() {
+
+        if (!currentPartner) return;
+
+        hideError();
+
+        const list = document.getElementById("assignmentsList");
+
+        list.innerHTML =
+            '<div class="loading">Loading your assigned deliveries...</div>';
+
+        const { data, error } = await db
+            .from("delivery_assignments")
+            .select("id, order_item_id, status, assigned_at, picked_up_at, delivered_at")
+            .eq("delivery_partner_id", currentPartner.id)
+            .order("assigned_at", { ascending: false });
+
+        if (error) {
+            list.innerHTML = "";
+            showError("Unable to load assignments. Please refresh the page.");
+            return;
+        }
+
+        const assignments = data || [];
+
+        const active = assignments.filter(item =>
+            ["assigned", "picked_up", "in_transit"].includes(item.status)
+        );
+
+        const completed = assignments.filter(item =>
+            item.status === "delivered"
+        );
+
+        document.getElementById("totalAssignments").textContent =
+            assignments.length;
+
+        document.getElementById("activeAssignments").textContent =
+            active.length;
+
+        document.getElementById("completedAssignments").textContent =
+            completed.length;
+
+        if (assignments.length === 0) {
+            list.innerHTML = `
+                <div class="empty">
+                    <h3>No deliveries assigned yet.</h3>
+                    <p>New assignments from Malawi Market will appear here.</p>
+                </div>
+            `;
+            return;
+        }
+
+        list.innerHTML = assignments.map(item => {
+
+            const statusClass = "status-" + item.status;
+
+            return `
+                <div class="assignment">
+
+                    <div>
+                        <h3>Delivery Assignment</h3>
+
+                        <p>
+                            Assignment ID:
+                            ${escapeHTML(item.id)}
+                        </p>
+
+                        <p>
+                            Order Item ID:
+                            ${escapeHTML(item.order_item_id)}
+                        </p>
+
+                        <p>
+                            Assigned:
+                            ${formatDate(item.assigned_at)}
+                        </p>
+
+                        ${item.picked_up_at ? `
+                            <p>Picked up: ${formatDate(item.picked_up_at)}</p>
+                        ` : ""}
+
+                        ${item.delivered_at ? `
+                            <p>Delivered: ${formatDate(item.delivered_at)}</p>
+                        ` : ""}
+                    </div>
+
+                    <span class="status ${statusClass}">
+                        ${escapeHTML(item.status.replace("_", " "))}
+                    </span>
+
+                </div>
+            `;
+
+        }).join("");
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    function formatDate(value) {
+        if (!value) return "Not available";
+
+        return new Date(value).toLocaleString();
+    }
+
+    async function logout() {
+
+        const { error } = await db.auth.signOut();
+
+        if (error) {
+            showError("Could not log out. Please try again.");
+            return;
+        }
+
+        window.location.href = "seller-login.html";
+    }
+
+    checkPartner();
+</script>
+
+</body>
+</html>

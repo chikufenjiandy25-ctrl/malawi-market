@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Seller Account | Malawi Market</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f4f7f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .account-container {
+            width: 100%;
+            max-width: 460px;
+            background: white;
+            padding: 42px 35px;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand h1 {
+            color: #075c46;
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .brand p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h2 {
+            color: #183c32;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            border-color: #075c46;
+        }
+
+        .account-button {
+            width: 100%;
+            padding: 15px;
+            background: #075c46;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .account-button:hover {
+            background: #063e32;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #777;
+        }
+
+        .login-link a,
+        .back-home {
+            color: #075c46;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        #account-message {
+            margin-top: 15px;
+            font-size: 13px;
+            text-align: center;
+            line-height: 1.5;
+        }
+    </style>
+    <nav class="navigation">
+    <a href="customer-register.html">Customer Registration</a>
+<a href="customer-login.html">Customer Login</a>
+    
+</nav>
+</head>
+
+<body>
+
+    <div class="account-container">
+
+        <div class="brand">
+            <h1>MALAWI MARKET</h1>
+            <p>One marketplace. Every shop. Smarter shopping.</p>
+        </div>
+
+        <div class="heading">
+            <h2>Create Your Seller Account</h2>
+            <p>
+                Your shop application must be approved before
+                you can create a seller account.
+            </p>
+        </div>
+
+        <form id="seller-account-form">
+
+            <div class="form-group">
+                <label for="email">Business Email Address</label>
+                <input
+    type="email"
+    id="email"
+    placeholder="Enter your email address"
+    autocomplete="email"
+    required
+>
+<button type="button" id="resend-confirmation">
+    Resend Confirmation Email
+</button>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Create Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="confirm-password">Confirm Password</label>
+                <input
+                    type="password"
+                    id="confirm-password"
+                    placeholder="Enter your password again"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="account-button">
+                Create Seller Account →
+            </button>
+
+            <p id="account-message"></p>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="seller-login.html">Log In</a>
+        </div>
+
+        <a href="index.html" class="back-home">
+            ← Back to Malawi Market
+        </a>
+
+    </div>
+
+    <!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const accountForm = document.getElementById("seller-account-form");
+    const accountMessage = document.getElementById("account-message");
+
+    accountForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirm-password").value;
+
+        accountMessage.textContent = "";
+
+        if (password !== confirmPassword) {
+            accountMessage.textContent = "Your passwords do not match.";
+            accountMessage.style.color = "red";
+            return;
+        }
+
+        if (password.length < 8) {
+            accountMessage.textContent = "Password must contain at least 8 characters.";
+            accountMessage.style.color = "red";
+            return;
+        }
+
+        const button = accountForm.querySelector("button");
+        button.disabled = true;
+        button.textContent = "Creating Account...";
+
+        try {
+            const { data, error } = await supabaseClient.auth.signUp({
+                email: email,
+                password: password
+            });
+
+            if (error) {
+                throw error;
+            }
+
+            accountMessage.style.color = "green";
+
+            if (data.session) {
+                accountMessage.textContent =
+                    "Account created! Checking your seller approval...";
+
+            } else {
+                accountMessage.textContent =
+                    "Account created! Please check your email to confirm your account. Your seller profile will only be created if your application is approved.";
+            }
+
+        } catch (error) {
+            accountMessage.style.color = "red";
+            accountMessage.textContent = error.message;
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Create Seller Account →";
+        }
+    });
+    const resendButton = document.getElementById("resend-confirmation");
+
+resendButton.addEventListener("click", async function () {
+    const email = document.getElementById("email").value.trim();
+
+    if (!email) {
+        alert("Please enter your email address first.");
+        return;
+    }
+
+    resendButton.disabled = true;
+
+    const { error } = await supabaseClient.auth.resend({
+        type: "signup",
+        email: email
+    });
+
+    resendButton.disabled = false;
+
+    if (error) {
+        alert(error.message);
+    } else {
+        alert("A new confirmation email has been sent! Check your inbox.");
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,903 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Track Order | Malawi Market</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f4f7f5;
+            color: #18342c;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        header {
+            background: #063e32;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .logo span {
+            color: #e5a93d;
+        }
+
+        .header-links {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .header-links a {
+            color: white;
+            font-size: 14px;
+        }
+
+        .header-links a:hover {
+            color: #e5a93d;
+        }
+
+        .page-container {
+            width: 90%;
+            max-width: 1050px;
+            margin: 45px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 32px;
+            color: #063e32;
+            margin-bottom: 9px;
+        }
+
+        .page-heading p {
+            color: #718078;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e6ece8;
+            border-radius: 12px;
+            padding: 27px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.035);
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .order-top h2 {
+            font-size: 21px;
+            color: #063e32;
+            margin-bottom: 7px;
+        }
+
+        .order-id {
+            font-size: 13px;
+            color: #7b8982;
+            word-break: break-all;
+        }
+
+        .status-badge {
+            padding: 9px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: #fff4dc;
+            color: #9a6710;
+        }
+
+        .status-badge.delivered {
+            background: #e4f5eb;
+            color: #187344;
+        }
+
+        .status-badge.cancelled,
+        .status-badge.failed {
+            background: #fde9e9;
+            color: #b52c2c;
+        }
+
+        .status-badge.shipped,
+        .status-badge.processing {
+            background: #e7efff;
+            color: #315b9c;
+        }
+
+        .divider {
+            height: 1px;
+            background: #edf0ed;
+            margin: 22px 0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #063e32;
+            margin-bottom: 20px;
+        }
+
+        .progress-track {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 35px 0 20px;
+            gap: 5px;
+        }
+
+        .progress-track::before {
+            content: "";
+            position: absolute;
+            height: 4px;
+            background: #e4ebe6;
+            top: 13px;
+            left: 9%;
+            right: 9%;
+        }
+
+        .progress-line {
+            position: absolute;
+            height: 4px;
+            background: #087451;
+            top: 13px;
+            left: 9%;
+            width: 0;
+            transition: width 0.3s ease;
+        }
+
+        .progress-step {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 30px;
+            height: 30px;
+            background: #e4ebe6;
+            border: 4px solid white;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+        }
+
+        .progress-step.active .step-circle {
+            background: #087451;
+        }
+
+        .progress-step span {
+            font-size: 12px;
+            color: #87928c;
+        }
+
+        .progress-step.active span {
+            color: #063e32;
+            font-weight: 700;
+        }
+
+        .cancelled-message {
+            display: none;
+            background: #fff0f0;
+            border: 1px solid #f2cccc;
+            color: #a32e2e;
+            padding: 15px;
+            border-radius: 7px;
+            line-height: 1.6;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .info-label {
+            color: #8a9690;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            color: #18342c;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .product-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 17px 0;
+            border-bottom: 1px solid #edf0ed;
+        }
+
+        .product-row:last-child {
+            border-bottom: none;
+        }
+
+        .product-name {
+            font-weight: 700;
+            color: #18342c;
+            margin-bottom: 6px;
+        }
+
+        .product-meta {
+            font-size: 13px;
+            color: #87928c;
+        }
+
+        .product-price {
+            font-weight: 700;
+            color: #087451;
+            white-space: nowrap;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .total-row strong {
+            color: #087451;
+        }
+
+        .notice {
+            background: #fff8e9;
+            border: 1px solid #f1dfb7;
+            padding: 15px;
+            border-radius: 7px;
+            color: #775a22;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 13px 21px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #075c46;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #063e32;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #075c46;
+            border: 1px solid #075c46;
+        }
+
+        .btn-secondary:hover {
+            background: #edf5f0;
+        }
+
+        .message {
+            background: white;
+            border: 1px solid #e6ece8;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            color: #718078;
+            line-height: 1.7;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 55px 20px;
+            color: #718078;
+        }
+
+        .loading strong {
+            display: block;
+            color: #063e32;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        footer {
+            background: #063e32;
+            color: #d6e2dc;
+            text-align: center;
+            padding: 25px;
+            margin-top: 60px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                padding: 18px 5%;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .header-links {
+                gap: 15px;
+            }
+
+            .page-container {
+                width: 92%;
+                margin: 30px auto;
+            }
+
+            .page-heading h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 19px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .progress-step span {
+                font-size: 10px;
+            }
+
+            .product-row {
+                align-items: flex-start;
+            }
+
+            .total-row {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">
+        Malawi <span>Market.</span>
+    </a>
+
+    <nav class="header-links">
+        <a href="index.html">Home</a>
+        <a href="shops.html">Discover Shops</a>
+        <a href="compare.html">Compare Prices</a>
+        <a href="my-orders.html">My Orders</a>
+    </nav>
+</header>
+
+<main class="page-container">
+
+    <div class="page-heading">
+        <h1>Track Your Order</h1>
+        <p>Stay updated on your purchase and follow its progress.</p>
+    </div>
+
+    <div id="loadingMessage" class="loading">
+        <strong>Loading your order...</strong>
+        Please wait while we retrieve your order information.
+    </div>
+
+    <div id="errorMessage" class="message" style="display:none;"></div>
+
+    <div id="orderContent" style="display:none;">
+
+        <section class="card">
+
+            <div class="order-top">
+                <div>
+                    <h2>Order Information</h2>
+                    <p class="order-id" id="orderId"></p>
+                </div>
+
+                <span class="status-badge" id="orderStatusBadge">
+                    Pending
+                </span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="info-grid">
+                <div>
+                    <p class="info-label">Order Date</p>
+                    <p class="info-value" id="orderDate">—</p>
+                </div>
+
+                <div>
+                    <p class="info-label">Payment Method</p>
+                    <p class="info-value" id="paymentMethod">—</p>
+                </div>
+
+                <div>
+                    <p class="info-label">Payment Status</p>
+                    <p class="info-value" id="paymentStatus">—</p>
+                </div>
+
+                <div>
+                    <p class="info-label">Order Total</p>
+                    <p class="info-value" id="orderTotal">—</p>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h3 class="section-title">Delivery Progress</h3>
+
+            <div class="progress-track">
+                <div class="progress-line" id="progressLine"></div>
+
+                <div class="progress-step" data-step="pending">
+                    <div class="step-circle"></div>
+                    <span>Pending</span>
+                </div>
+
+                <div class="progress-step" data-step="confirmed">
+                    <div class="step-circle"></div>
+                    <span>Confirmed</span>
+                </div>
+
+                <div class="progress-step" data-step="processing">
+                    <div class="step-circle"></div>
+                    <span>Processing</span>
+                </div>
+
+                <div class="progress-step" data-step="shipped">
+                    <div class="step-circle"></div>
+                    <span>Shipped</span>
+                </div>
+
+                <div class="progress-step" data-step="delivered">
+                    <div class="step-circle"></div>
+                    <span>Delivered</span>
+                </div>
+            </div>
+
+            <div class="cancelled-message" id="cancelledMessage">
+                This order has been cancelled. Please contact the shop if you need further information.
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h3 class="section-title">Ordered Products</h3>
+
+            <div id="orderItems"></div>
+
+            <div class="total-row">
+                <span>Total Amount</span>
+                <strong id="itemsTotal">MK 0</strong>
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h3 class="section-title">Delivery Information</h3>
+
+            <div class="info-grid">
+
+                <div>
+                    <p class="info-label">Customer Name</p>
+                    <p class="info-value" id="deliveryName">—</p>
+                </div>
+
+                <div>
+                    <p class="info-label">Phone Number</p>
+                    <p class="info-value" id="deliveryPhone">—</p>
+                </div>
+
+                <div>
+                    <p class="info-label">Region</p>
+                    <p class="info-value" id="deliveryRegion">—</p>
+                </div>
+
+                <div>
+                    <p class="info-label">District</p>
+                    <p class="info-value" id="deliveryDistrict">—</p>
+                </div>
+
+                <div style="grid-column: 1 / -1;">
+                    <p class="info-label">Delivery Address</p>
+                    <p class="info-value" id="deliveryAddress">—</p>
+                </div>
+
+            </div>
+
+            <div class="notice">
+                <strong>Payment information:</strong>
+                Payment status is displayed from your order record. Choosing a payment method does not automatically mean payment has been received.
+            </div>
+
+        </section>
+
+        <div class="action-buttons">
+            <a href="my-orders.html" class="btn btn-primary">
+                Back to My Orders
+            </a>
+
+            <a href="shops.html" class="btn btn-secondary">
+                Continue Shopping
+            </a>
+
+            <button class="btn btn-secondary" id="refreshOrder">
+                Refresh Order
+            </button>
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Malawi Market. One marketplace. Every shop. Smarter shopping.
+</footer>
+
+<script>
+    // ==========================================
+    // MALAWI MARKET - ORDER TRACKING
+    // ==========================================
+
+    const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+    const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+    const trackingSupabase = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const orderId = new URLSearchParams(window.location.search).get("id");
+
+    const loadingMessage = document.getElementById("loadingMessage");
+    const errorMessage = document.getElementById("errorMessage");
+    const orderContent = document.getElementById("orderContent");
+
+    let currentOrder = null;
+    let refreshInterval = null;
+    let orderChannel = null;
+
+    function formatMoney(amount) {
+        return "MK " + Number(amount || 0).toLocaleString("en-US");
+    }
+
+    function formatText(value) {
+        if (!value) return "—";
+
+        return String(value)
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase());
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        return new Date(value).toLocaleString("en-MW", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function showError(message) {
+        loadingMessage.style.display = "none";
+        orderContent.style.display = "none";
+        errorMessage.style.display = "block";
+        errorMessage.textContent = message;
+    }
+
+    function updateProgress(status) {
+
+        const stages = [
+            "pending",
+            "confirmed",
+            "processing",
+            "shipped",
+            "delivered"
+        ];
+
+        const cancelledMessage = document.getElementById("cancelledMessage");
+        const progressLine = document.getElementById("progressLine");
+
+        const steps = document.querySelectorAll(".progress-step");
+
+        steps.forEach(step => step.classList.remove("active"));
+
+        if (status === "cancelled") {
+            cancelledMessage.style.display = "block";
+            progressLine.style.width = "0";
+            return;
+        }
+
+        cancelledMessage.style.display = "none";
+
+        const currentIndex = stages.indexOf(status);
+
+        if (currentIndex === -1) {
+            progressLine.style.width = "0";
+            return;
+        }
+
+        steps.forEach((step, index) => {
+            if (index <= currentIndex) {
+                step.classList.add("active");
+            }
+        });
+
+        const progressPercentage = currentIndex / (stages.length - 1) * 82;
+
+        progressLine.style.width = progressPercentage + "%";
+    }
+
+    function renderItems(items) {
+
+        const container = document.getElementById("orderItems");
+
+        container.innerHTML = "";
+
+        if (!items || items.length === 0) {
+            container.textContent = "No products were found for this order.";
+            return;
+        }
+
+        items.forEach(item => {
+
+            const quantity = Number(item.quantity || 0);
+            const price = Number(item.unit_price || 0);
+
+            const row = document.createElement("div");
+            row.className = "product-row";
+
+            const details = document.createElement("div");
+
+            const name = document.createElement("p");
+            name.className = "product-name";
+            name.textContent = item.product_name || "Product";
+
+            const meta = document.createElement("p");
+            meta.className = "product-meta";
+            meta.textContent =
+                "Quantity: " + quantity +
+                " • Status: " + formatText(item.item_status);
+
+            details.appendChild(name);
+            details.appendChild(meta);
+
+            const priceElement = document.createElement("div");
+            priceElement.className = "product-price";
+            priceElement.textContent = formatMoney(price * quantity);
+
+            row.appendChild(details);
+            row.appendChild(priceElement);
+
+            container.appendChild(row);
+        });
+    }
+
+    async function loadOrder() {
+
+        try {
+
+            if (!orderId) {
+                showError("No order ID was provided. Please open this page from your My Orders section.");
+                return;
+            }
+
+            const { data: userData, error: userError } =
+                await trackingSupabase.auth.getUser();
+
+            if (userError || !userData.user) {
+                window.location.href = "customer-login.html";
+                return;
+            }
+
+            const { data: order, error: orderError } =
+                await trackingSupabase
+                    .from("orders")
+                    .select("*")
+                    .eq("id", orderId)
+                    .eq("customer_id", userData.user.id)
+                    .maybeSingle();
+
+            if (orderError) {
+                throw orderError;
+            }
+
+            if (!order) {
+                showError("We could not find this order in your account.");
+                return;
+            }
+
+            const { data: items, error: itemsError } =
+                await trackingSupabase
+                    .from("order_items")
+                    .select("*")
+                    .eq("order_id", orderId);
+
+            if (itemsError) {
+                throw itemsError;
+            }
+
+            currentOrder = order;
+
+            loadingMessage.style.display = "none";
+            errorMessage.style.display = "none";
+            orderContent.style.display = "block";
+
+            document.getElementById("orderId").textContent =
+                "Order ID: " + order.id;
+
+            document.getElementById("orderDate").textContent =
+                formatDate(order.created_at);
+
+            document.getElementById("paymentMethod").textContent =
+                formatText(order.payment_method);
+
+            document.getElementById("paymentStatus").textContent =
+                formatText(order.payment_status || "unpaid");
+
+            document.getElementById("orderTotal").textContent =
+                formatMoney(order.total_amount);
+
+            document.getElementById("deliveryName").textContent =
+                order.delivery_name || "—";
+
+            document.getElementById("deliveryPhone").textContent =
+                order.delivery_phone || "—";
+
+            document.getElementById("deliveryRegion").textContent =
+                order.delivery_region || "—";
+
+            document.getElementById("deliveryDistrict").textContent =
+                order.delivery_district || "—";
+
+            document.getElementById("deliveryAddress").textContent =
+                order.delivery_address || "—";
+
+            const status = String(order.order_status || "pending").toLowerCase();
+
+            const badge = document.getElementById("orderStatusBadge");
+
+            badge.textContent = formatText(status);
+            badge.className = "status-badge";
+
+            if (status === "delivered") {
+                badge.classList.add("delivered");
+            } else if (status === "cancelled") {
+                badge.classList.add("cancelled");
+            } else if (status === "shipped" || status === "processing") {
+                badge.classList.add(status);
+            }
+
+            updateProgress(status);
+
+            renderItems(items);
+
+            document.getElementById("itemsTotal").textContent =
+                formatMoney(order.total_amount);
+
+        } catch (error) {
+
+            console.error("Order tracking error:", error);
+
+            showError(
+                "We could not load your order. Please refresh the page and try again."
+            );
+        }
+    }
+
+    document.getElementById("refreshOrder").addEventListener("click", loadOrder);
+
+    async function startTracking() {
+
+        await loadOrder();
+
+        if (!orderId) return;
+
+        refreshInterval = setInterval(loadOrder, 30000);
+
+        orderChannel = trackingSupabase
+            .channel("order-tracking-" + orderId)
+
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "orders",
+                    filter: "id=eq." + orderId
+                },
+                loadOrder
+            )
+
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "order_items",
+                    filter: "order_id=eq." + orderId
+                },
+                loadOrder
+            )
+
+            .subscribe();
+    }
+
+    window.addEventListener("beforeunload", () => {
+
+        if (refreshInterval) {
+            clearInterval(refreshInterval);
+        }
+
+        if (orderChannel) {
+            trackingSupabase.removeChannel(orderChannel);
+        }
+
+    });
+
+    startTracking();
+
+</script>
+
+</body>
+</html>

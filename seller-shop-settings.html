@@ -1,0 +1,1244 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Shop Settings | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --dark: #063e32;
+    --green: #075c46;
+    --gold: #e5a93d;
+    --background: #f5f7f6;
+    --white: #ffffff;
+    --text: #172a24;
+    --muted: #718078;
+    --border: #e4eae6;
+    --danger: #c0392b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    height: 75px;
+    background: var(--dark);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 6%;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.6px;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-right a {
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.header-right button {
+    background: var(--gold);
+    border: none;
+    padding: 10px 17px;
+    border-radius: 5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.container {
+    width: 92%;
+    max-width: 1150px;
+    margin: 35px auto;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: var(--dark);
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, .8fr);
+    gap: 25px;
+    align-items: start;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.card h2 {
+    color: var(--dark);
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.card-description {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 22px;
+    line-height: 1.6;
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    background: white;
+    color: var(--text);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--green);
+}
+
+.form-group textarea {
+    min-height: 115px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.upload-box {
+    border: 1px dashed #b9c9c0;
+    padding: 18px;
+    border-radius: 8px;
+    background: #fafcfb;
+    margin-bottom: 20px;
+}
+
+.upload-box input {
+    width: 100%;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.upload-preview {
+    width: 100%;
+    height: 115px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-top: 12px;
+    background: #edf2ef;
+    display: none;
+}
+
+.logo-preview {
+    width: 105px;
+    height: 105px;
+    object-fit: cover;
+    border-radius: 9px;
+    margin-top: 12px;
+    display: none;
+    background: #edf2ef;
+}
+
+.upload-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.upload-help {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.5;
+}
+
+.save-button {
+    width: 100%;
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.save-button:hover {
+    background: var(--dark);
+}
+
+.save-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-bottom: 18px;
+    display: none;
+    line-height: 1.5;
+}
+
+.success {
+    background: #e8f6ee;
+    color: #17683d;
+}
+
+.error {
+    background: #fdecea;
+    color: var(--danger);
+}
+
+.preview-cover {
+    height: 145px;
+    background: linear-gradient(120deg, #063e32, #168263);
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+}
+
+.preview-content {
+    padding: 0 15px 20px;
+}
+
+.preview-logo {
+    width: 75px;
+    height: 75px;
+    border-radius: 9px;
+    border: 4px solid white;
+    object-fit: cover;
+    background: #e8efeb;
+    margin-top: -35px;
+    position: relative;
+}
+
+.preview-name {
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 12px;
+    color: var(--dark);
+    overflow-wrap: anywhere;
+}
+
+.preview-location {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+.preview-description {
+    font-size: 12px;
+    color: #59665f;
+    line-height: 1.6;
+    margin-top: 13px;
+    overflow-wrap: anywhere;
+}
+
+.preview-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    margin-bottom: 12px;
+}
+
+.preview-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 22px;
+}
+
+.preview-bottom {
+    padding: 12px 15px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 700;
+}
+
+.tips {
+    background: #edf5f1;
+    padding: 17px;
+    border-radius: 8px;
+}
+
+.tips h3 {
+    color: var(--dark);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.tips p {
+    font-size: 11px;
+    line-height: 1.7;
+    color: #52645a;
+    margin-bottom: 7px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.loading {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 0 4%;
+    }
+
+    .header-right {
+        gap: 10px;
+    }
+
+    .header-right a {
+        display: none;
+    }
+}
+
+@media(max-width: 500px) {
+    .container {
+        width: 94%;
+        margin-top: 25px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        MALAWI <span>MARKET</span>
+    </div>
+
+    <div class="header-right">
+        <a href="seller-dashboard.html">Seller Dashboard</a>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+</header>
+
+<div class="container">
+
+    <div class="page-heading">
+        <h1>Shop Settings</h1>
+        <p>
+            Manage your shop identity, branding and business information.
+            Make your storefront stand out on Malawi Market.
+        </p>
+    </div>
+
+    <div id="loadingMessage" class="loading">
+        Loading your shop information...
+    </div>
+
+    <div id="mainContent" class="layout" style="display:none;">
+
+        <div>
+
+            <div class="card">
+
+                <h2>Shop Branding</h2>
+
+                <p class="card-description">
+                    Add a professional logo and cover image to help customers
+                    recognise your shop.
+                </p>
+
+                <div class="upload-box">
+
+                    <div class="upload-title">Shop Logo</div>
+
+                    <p class="upload-help">
+                        Recommended: Square image. JPG, PNG or WEBP. Maximum 5MB.
+                    </p>
+
+                    <img id="logoPreview" class="logo-preview" alt="Shop logo preview">
+
+                    <input
+                        type="file"
+                        id="logoInput"
+                        accept="image/jpeg,image/png,image/webp"
+                    >
+
+                </div>
+
+                <div class="upload-box">
+
+                    <div class="upload-title">Shop Cover Photo</div>
+
+                    <p class="upload-help">
+                        Recommended: Wide landscape image. JPG, PNG or WEBP.
+                        Maximum 5MB.
+                    </p>
+
+                    <img id="coverPreview" class="upload-preview" alt="Shop cover preview">
+
+                    <input
+                        type="file"
+                        id="coverInput"
+                        accept="image/jpeg,image/png,image/webp"
+                    >
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Business Information</h2>
+
+                <p class="card-description">
+                    Keep your shop details accurate so customers know who
+                    they are buying from.
+                </p>
+
+                <div id="message" class="message"></div>
+
+                <form id="settingsForm">
+
+                    <div class="form-group">
+
+                        <label for="businessName">Shop Name</label>
+
+                        <input
+                            type="text"
+                            id="businessName"
+                            required
+                            maxlength="100"
+                            placeholder="Enter your shop name"
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="businessDescription">Shop Description</label>
+
+                        <textarea
+                            id="businessDescription"
+                            maxlength="1000"
+                            placeholder="Tell customers about your shop, products and services..."
+                        ></textarea>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="businessCategory">Business Category</label>
+
+                        <select id="businessCategory" required>
+                            <option value="">Select category</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Fashion">Fashion</option>
+                            <option value="Phones & Accessories">Phones & Accessories</option>
+                            <option value="Home & Furniture">Home & Furniture</option>
+                            <option value="Beauty & Personal Care">Beauty & Personal Care</option>
+                            <option value="Food & Groceries">Food & Groceries</option>
+                            <option value="Sports & Fitness">Sports & Fitness</option>
+                            <option value="Automotive">Automotive</option>
+                            <option value="Books & Education">Books & Education</option>
+                            <option value="Health & Wellness">Health & Wellness</option>
+                            <option value="Baby & Kids">Baby & Kids</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="region">Region</label>
+
+                            <select id="region" required>
+                                <option value="">Select region</option>
+                                <option value="Northern Region">Northern Region</option>
+                                <option value="Central Region">Central Region</option>
+                                <option value="Southern Region">Southern Region</option>
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="district">District</label>
+
+                            <input
+                                type="text"
+                                id="district"
+                                required
+                                maxlength="80"
+                                placeholder="e.g. Lilongwe"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="save-button" id="saveButton">
+                        SAVE SHOP SETTINGS
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <div>
+
+            <div class="preview-card">
+
+                <div class="preview-cover" id="previewCover"></div>
+
+                <div class="preview-content">
+
+                    <img
+                        src=""
+                        id="previewLogo"
+                        class="preview-logo"
+                        alt="Shop logo"
+                        style="display:none;"
+                    >
+
+                    <div class="preview-name" id="previewName">
+                        Your Shop Name
+                    </div>
+
+                    <div class="preview-location" id="previewLocation">
+                        Your shop location
+                    </div>
+
+                    <div class="preview-description" id="previewDescription">
+                        Your shop description will appear here.
+                    </div>
+
+                </div>
+
+                <div class="preview-bottom">
+                    MALAWI MARKET STOREFRONT PREVIEW
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <div class="preview-label">Storefront Preview</div>
+
+                <h2>Make a Great First Impression</h2>
+
+                <p class="card-description" style="margin-top:10px;margin-bottom:0;">
+                    Your logo, cover photo and business description help
+                    customers understand your shop before they start shopping.
+                </p>
+
+            </div>
+
+            <div class="tips">
+
+                <h3>Shop Branding Tips</h3>
+
+                <p>✓ Use a clear, recognisable business logo.</p>
+
+                <p>✓ Choose a high-quality cover image.</p>
+
+                <p>✓ Write a useful and honest description.</p>
+
+                <p>✓ Keep your business location accurate.</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Malawi Market. One marketplace. Every shop. Smarter shopping.
+</footer>
+
+<script>
+
+// ==========================================
+// SUPABASE CONFIGURATION
+// ==========================================
+
+const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const BUCKET = "shop-branding";
+
+let currentUser = null;
+let sellerProfile = null;
+let applicationId = null;
+
+let currentLogoUrl = "";
+let currentCoverUrl = "";
+
+
+// ==========================================
+// PAGE ELEMENTS
+// ==========================================
+
+const loadingMessage = document.getElementById("loadingMessage");
+const mainContent = document.getElementById("mainContent");
+const messageBox = document.getElementById("message");
+
+const logoInput = document.getElementById("logoInput");
+const coverInput = document.getElementById("coverInput");
+
+
+// ==========================================
+// MESSAGE DISPLAY
+// ==========================================
+
+function showMessage(message, type) {
+
+    messageBox.textContent = message;
+
+    messageBox.className = "message " + type;
+
+    messageBox.style.display = "block";
+
+    messageBox.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+}
+
+function hideMessage() {
+    messageBox.style.display = "none";
+}
+
+
+// ==========================================
+// IMAGE PREVIEW
+// ==========================================
+
+function previewSelectedImage(input, previewElement, type) {
+
+    const file = input.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        showMessage(
+            "Please choose a JPG, PNG or WEBP image.",
+            "error"
+        );
+
+        input.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        showMessage(
+            "Your image must not exceed 5MB.",
+            "error"
+        );
+
+        input.value = "";
+        return;
+    }
+
+    const imageUrl = URL.createObjectURL(file);
+
+    previewElement.src = imageUrl;
+    previewElement.style.display = "block";
+
+    if (type === "logo") {
+
+        document.getElementById("previewLogo").src = imageUrl;
+        document.getElementById("previewLogo").style.display = "block";
+
+    } else {
+
+        document.getElementById("previewCover").style.backgroundImage =
+            `url("${imageUrl}")`;
+
+    }
+
+}
+
+logoInput.addEventListener("change", function() {
+
+    previewSelectedImage(
+        logoInput,
+        document.getElementById("logoPreview"),
+        "logo"
+    );
+
+});
+
+coverInput.addEventListener("change", function() {
+
+    previewSelectedImage(
+        coverInput,
+        document.getElementById("coverPreview"),
+        "cover"
+    );
+
+});
+
+
+// ==========================================
+// LIVE TEXT PREVIEW
+// ==========================================
+
+function updateLivePreview() {
+
+    const name = document.getElementById("businessName").value;
+
+    const description =
+        document.getElementById("businessDescription").value;
+
+    const region = document.getElementById("region").value;
+
+    const district = document.getElementById("district").value;
+
+    document.getElementById("previewName").textContent =
+        name || "Your Shop Name";
+
+    document.getElementById("previewDescription").textContent =
+        description || "Your shop description will appear here.";
+
+    document.getElementById("previewLocation").textContent =
+        [district, region].filter(Boolean).join(", ") ||
+        "Your shop location";
+
+}
+
+[
+    "businessName",
+    "businessDescription",
+    "region",
+    "district"
+].forEach(id => {
+
+    document.getElementById(id).addEventListener(
+        "input",
+        updateLivePreview
+    );
+
+    document.getElementById(id).addEventListener(
+        "change",
+        updateLivePreview
+    );
+
+});
+
+
+// ==========================================
+// LOAD SELLER INFORMATION
+// ==========================================
+
+async function loadShopSettings() {
+
+    const {
+        data: { session },
+        error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (!session) {
+
+        window.location.href = "seller-login.html";
+        return;
+
+    }
+
+    currentUser = session.user;
+
+    const { data: profile, error: profileError } =
+        await supabaseClient
+            .from("seller_profiles")
+            .select(`
+                id,
+                application_id,
+                business_name,
+                email,
+                logo_url,
+                cover_image_url
+            `)
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+    if (profileError) {
+        throw profileError;
+    }
+
+    if (!profile) {
+
+        throw new Error(
+            "Your seller profile could not be found. Please contact support."
+        );
+
+    }
+
+    sellerProfile = profile;
+    applicationId = profile.application_id;
+
+    const { data: application, error: applicationError } =
+        await supabaseClient
+            .from("seller_applications")
+            .select(`
+                region,
+                district,
+                business_category,
+                business_description
+            `)
+            .eq("id", applicationId)
+            .maybeSingle();
+
+    if (applicationError) {
+        throw applicationError;
+    }
+
+    if (!application) {
+
+        throw new Error(
+            "Your business application information could not be found."
+        );
+
+    }
+
+    // Business name
+
+    document.getElementById("businessName").value =
+        profile.business_name || "";
+
+    // Business description
+
+    document.getElementById("businessDescription").value =
+        application.business_description || "";
+
+    // Category
+
+    const categorySelect =
+        document.getElementById("businessCategory");
+
+    const savedCategory = application.business_category || "";
+
+    if (
+        savedCategory &&
+        !Array.from(categorySelect.options).some(
+            option => option.value === savedCategory
+        )
+    ) {
+
+        const option = document.createElement("option");
+
+        option.value = savedCategory;
+        option.textContent = savedCategory;
+
+        categorySelect.appendChild(option);
+
+    }
+
+    categorySelect.value = savedCategory;
+
+    // Region
+
+    const regionSelect = document.getElementById("region");
+
+    const savedRegion = application.region || "";
+
+    if (
+        savedRegion &&
+        !Array.from(regionSelect.options).some(
+            option => option.value === savedRegion
+        )
+    ) {
+
+        const option = document.createElement("option");
+
+        option.value = savedRegion;
+        option.textContent = savedRegion;
+
+        regionSelect.appendChild(option);
+
+    }
+
+    regionSelect.value = savedRegion;
+
+    // District
+
+    document.getElementById("district").value =
+        application.district || "";
+
+    // Existing logo
+
+    currentLogoUrl = profile.logo_url || "";
+
+    if (currentLogoUrl) {
+
+        document.getElementById("logoPreview").src = currentLogoUrl;
+
+        document.getElementById("logoPreview").style.display = "block";
+
+        document.getElementById("previewLogo").src = currentLogoUrl;
+
+        document.getElementById("previewLogo").style.display = "block";
+
+    }
+
+    // Existing cover
+
+    currentCoverUrl = profile.cover_image_url || "";
+
+    if (currentCoverUrl) {
+
+        document.getElementById("coverPreview").src = currentCoverUrl;
+
+        document.getElementById("coverPreview").style.display = "block";
+
+        document.getElementById("previewCover").style.backgroundImage =
+            `url("${currentCoverUrl}")`;
+
+    }
+
+    updateLivePreview();
+
+    loadingMessage.style.display = "none";
+
+    mainContent.style.display = "grid";
+
+}
+
+
+// ==========================================
+// UPLOAD IMAGE TO SUPABASE STORAGE
+// ==========================================
+
+async function uploadBrandingImage(file, imageType) {
+
+    if (!file) return null;
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const fileName =
+        `${currentUser.id}/${imageType}-${Date.now()}.${extension}`;
+
+    const { error: uploadError } = await supabaseClient
+        .storage
+        .from(BUCKET)
+        .upload(fileName, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type
+        });
+
+    if (uploadError) {
+        throw uploadError;
+    }
+
+    const { data } = supabaseClient
+        .storage
+        .from(BUCKET)
+        .getPublicUrl(fileName);
+
+    return data.publicUrl;
+
+}
+
+
+// ==========================================
+// SAVE SHOP SETTINGS
+// ==========================================
+
+document.getElementById("settingsForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        hideMessage();
+
+        const saveButton = document.getElementById("saveButton");
+
+        saveButton.disabled = true;
+
+        saveButton.textContent = "SAVING YOUR SHOP...";
+
+        try {
+
+            const businessName =
+                document.getElementById("businessName").value.trim();
+
+            const description =
+                document.getElementById("businessDescription").value.trim();
+
+            const category =
+                document.getElementById("businessCategory").value;
+
+            const region =
+                document.getElementById("region").value;
+
+            const district =
+                document.getElementById("district").value.trim();
+
+            if (!businessName || !category || !region || !district) {
+
+                throw new Error(
+                    "Please complete all required business information."
+                );
+
+            }
+
+            // Upload new logo if selected
+
+            let newLogoUrl = currentLogoUrl;
+
+            if (logoInput.files.length > 0) {
+
+                newLogoUrl = await uploadBrandingImage(
+                    logoInput.files[0],
+                    "logo"
+                );
+
+            }
+
+            // Upload new cover if selected
+
+            let newCoverUrl = currentCoverUrl;
+
+            if (coverInput.files.length > 0) {
+
+                newCoverUrl = await uploadBrandingImage(
+                    coverInput.files[0],
+                    "cover"
+                );
+
+            }
+
+            // Update seller profile
+
+            const { error: profileUpdateError } =
+                await supabaseClient
+                    .from("seller_profiles")
+                    .update({
+                        business_name: businessName,
+                        logo_url: newLogoUrl,
+                        cover_image_url: newCoverUrl
+                    })
+                    .eq("id", currentUser.id);
+
+            if (profileUpdateError) {
+                throw profileUpdateError;
+            }
+
+            // Update seller application information
+
+            const { error: applicationUpdateError } =
+                await supabaseClient
+                    .from("seller_applications")
+                    .update({
+                        business_description: description,
+                        business_category: category,
+                        region: region,
+                        district: district
+                    })
+                    .eq("id", applicationId);
+
+            if (applicationUpdateError) {
+                throw applicationUpdateError;
+            }
+
+            currentLogoUrl = newLogoUrl || "";
+            currentCoverUrl = newCoverUrl || "";
+
+            sellerProfile.business_name = businessName;
+
+            showMessage(
+                "Your shop settings have been saved successfully!",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error("Shop settings error:", error);
+
+            showMessage(
+                error.message ||
+                "Something went wrong while saving your shop settings.",
+                "error"
+            );
+
+        } finally {
+
+            saveButton.disabled = false;
+
+            saveButton.textContent = "SAVE SHOP SETTINGS";
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+async function logout() {
+
+    const confirmed = confirm(
+        "Are you sure you want to log out?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+
+        alert(error.message);
+        return;
+
+    }
+
+    window.location.href = "seller-login.html";
+
+}
+
+
+// ==========================================
+// START PAGE
+// ==========================================
+
+loadShopSettings().catch(error => {
+
+    console.error(error);
+
+    loadingMessage.textContent =
+        error.message || "Unable to load your shop settings.";
+
+});
+
+</script>
+
+</body>
+</html>

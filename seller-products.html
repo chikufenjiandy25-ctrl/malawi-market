@@ -1,0 +1,1836 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Products | Malawi Market</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --dark: #063e32;
+    --deep: #042f26;
+    --green: #075c46;
+    --emerald: #087f5b;
+    --gold: #e5a93d;
+    --bg: #f4f7f5;
+    --white: #ffffff;
+    --text: #25352e;
+    --muted: #718078;
+    --border: #e3eae5;
+    --red: #c92d35;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 265px;
+    background: linear-gradient(180deg, var(--dark), var(--deep));
+    color: white;
+    padding: 28px 19px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.brand {
+    text-decoration: none;
+    color: white;
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 5px 7px 38px;
+}
+
+.brand span {
+    display: block;
+    color: var(--gold);
+}
+
+.sidebar-label {
+    font-size: 12px;
+    color: #b7cec3;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 0 9px 15px;
+    border-bottom: 1px solid rgba(255,255,255,.17);
+    margin-bottom: 17px;
+}
+
+.sidebar-nav {
+    display: grid;
+    gap: 8px;
+}
+
+.sidebar-nav a,
+.logout-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 13px;
+    border-radius: 9px;
+    color: #e7f0eb;
+    text-decoration: none;
+    font-size: 15px;
+    transition: .2s;
+}
+
+.sidebar-nav a:hover,
+.logout-link:hover {
+    background: rgba(255,255,255,.1);
+}
+
+.sidebar-nav a.active {
+    background: var(--gold);
+    color: var(--deep);
+    font-weight: bold;
+}
+
+.nav-icon {
+    width: 23px;
+    text-align: center;
+    font-size: 19px;
+}
+
+.sidebar-promo {
+    margin-top: 35px;
+    padding: 22px 17px;
+    border: 1px solid rgba(229,169,61,.5);
+    border-radius: 13px;
+    background: rgba(255,255,255,.06);
+    text-align: center;
+}
+
+.promo-icon {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.sidebar-promo h3 {
+    font-size: 17px;
+    margin-bottom: 9px;
+}
+
+.sidebar-promo p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #d7e6de;
+}
+
+.sidebar-promo a {
+    display: block;
+    margin-top: 17px;
+    padding: 11px;
+    border: 1px solid var(--gold);
+    border-radius: 7px;
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 35px;
+}
+
+/* MAIN */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.page-title h1 {
+    color: var(--dark);
+    font-size: 32px;
+    margin-bottom: 6px;
+}
+
+.page-title p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.marketplace-link {
+    padding: 13px 18px;
+    border: 1px solid var(--green);
+    border-radius: 8px;
+    color: var(--green);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.marketplace-link:hover {
+    background: #e8f2ed;
+}
+
+.shop-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+/* HERO */
+
+.products-banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(110deg, #064633, #087653);
+    color: white;
+    padding: 34px;
+    border-radius: 13px;
+    margin-bottom: 25px;
+}
+
+.products-banner::after {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    right: -70px;
+    top: -150px;
+    border: 35px solid rgba(229,169,61,.25);
+    border-radius: 50%;
+}
+
+.products-banner h2 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.products-banner p {
+    color: #e0eee7;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* STATISTICS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 19px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.025);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.stat-total { background: #e0f1e8; color: var(--green); }
+.stat-approved { background: #d9f5e4; color: #168044; }
+.stat-pending { background: #fff0cc; color: #bd7a00; }
+.stat-rejected { background: #ffe1e1; color: #c52d35; }
+.stat-archived { background: #e9edf0; color: #52616b; }
+
+.stat-card p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.stat-card h3 {
+    color: var(--dark);
+    font-size: 25px;
+}
+
+/* SECTION */
+
+.section-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.025);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    color: var(--dark);
+    font-size: 20px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.add-product-button {
+    border: none;
+    background: var(--green);
+    color: white;
+    padding: 13px 19px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.add-product-button:hover {
+    background: var(--dark);
+}
+
+/* FORM */
+
+.product-form-card {
+    scroll-margin-top: 20px;
+}
+
+.form-intro {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 8px 0 22px;
+}
+
+.product-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 19px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #34483d;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce5df;
+    border-radius: 7px;
+    background: white;
+    color: var(--text);
+    outline: none;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(7,92,70,.08);
+}
+
+.form-group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.form-group small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.image-preview {
+    display: none;
+    max-width: 180px;
+    max-height: 150px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+}
+
+.form-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+}
+
+.save-product-button,
+.cancel-edit-button {
+    border: none;
+    padding: 14px 22px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.save-product-button {
+    background: var(--green);
+    color: white;
+}
+
+.cancel-edit-button {
+    background: #edf1ee;
+    color: var(--text);
+    display: none;
+}
+
+/* PRODUCT TOOLBAR */
+
+.product-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.search-box {
+    flex: 1;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 14px 15px 14px 42px;
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    font-size: 18px;
+}
+
+.status-filter {
+    min-width: 155px;
+    padding: 13px;
+    border: 1px solid #dce5df;
+    background: white;
+    border-radius: 8px;
+    color: var(--text);
+}
+
+.result-count {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+/* PRODUCT CARDS */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.product-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    overflow: hidden;
+    background: white;
+    transition: .2s;
+}
+
+.product-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,.07);
+    transform: translateY(-2px);
+}
+
+.product-image-wrap {
+    height: 185px;
+    background: #f0f4f1;
+    overflow: hidden;
+}
+
+.product-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-image-placeholder {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-size: 42px;
+    color: #8ca69a;
+}
+
+.product-card-content {
+    padding: 16px;
+}
+
+.product-card h3 {
+    color: var(--dark);
+    font-size: 16px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.product-category {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.product-price {
+    color: var(--green);
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.product-stock {
+    font-size: 13px;
+    color: #27834b;
+    margin-bottom: 11px;
+}
+
+.product-description {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 13px;
+    overflow-wrap: anywhere;
+}
+
+.product-status {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+.status-approved { background: #d9f5e4; color: #16703d; }
+.status-pending { background: #fff1cc; color: #916300; }
+.status-rejected { background: #ffe0e0; color: #a32626; }
+.status-archived { background: #e9edf0; color: #52616b; }
+
+.product-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.product-actions button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.edit-button {
+    background: var(--green);
+    color: white;
+}
+
+.archive-button { background: #fff0d5; color: #805300; }
+.restore-button { background: #d9f5e4; color: #16703d; }
+
+.empty-products {
+    background: #f8faf8;
+    border: 1px dashed #cbd8cf;
+    border-radius: 10px;
+    padding: 45px 20px;
+    text-align: center;
+    color: var(--muted);
+    line-height: 1.8;
+    grid-column: 1 / -1;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.message.success {
+    display: block;
+    background: #d9f5e4;
+    color: #16703d;
+}
+
+.message.error {
+    display: block;
+    background: #ffe0e0;
+    color: #a32626;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* FOOTER */
+
+.footer {
+    background: var(--deep);
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 750px) {
+    .app-layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 17px;
+    }
+
+    .brand {
+        margin: 0 0 15px;
+    }
+
+    .sidebar-label,
+    .sidebar-promo,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 7px;
+        padding-bottom: 5px;
+    }
+
+    .sidebar-nav a {
+        white-space: nowrap;
+        padding: 11px;
+        font-size: 13px;
+    }
+
+    .main-content {
+        padding: 20px 15px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .page-title h1 {
+        font-size: 25px;
+    }
+
+    .marketplace-link {
+        display: none;
+    }
+
+    .products-banner {
+        padding: 25px;
+    }
+
+    .products-banner h2 {
+        font-size: 22px;
+    }
+
+    .product-form {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full-width {
+        grid-column: auto;
+    }
+}
+
+@media(max-width: 520px) {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .stat-card {
+        padding: 13px 9px;
+        gap: 8px;
+    }
+
+    .stat-icon {
+        width: 37px;
+        height: 37px;
+        font-size: 16px;
+    }
+
+    .stat-card h3 {
+        font-size: 21px;
+    }
+
+    .stat-card p {
+        font-size: 11px;
+    }
+
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .status-filter {
+        width: 100%;
+    }
+
+    .section-card {
+        padding: 17px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .footer {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <a href="index.html" class="brand">
+            MALAWI
+            <span>MARKET</span>
+        </a>
+
+        <div class="sidebar-label">SELLER WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+            <a href="seller-dashboard.html">
+                <span class="nav-icon">⌂</span> Dashboard
+            </a>
+
+            <a href="seller-products.html" class="active">
+                <span class="nav-icon">▣</span> My Products
+            </a>
+
+            <a href="seller-dashboard.html#ordersSection">
+                <span class="nav-icon">🛒</span> My Orders
+            </a>
+
+            <a href="shops.html">
+                <span class="nav-icon">▤</span> Discover Shops
+            </a>
+
+            <a href="index.html">
+                <span class="nav-icon">◎</span> Marketplace
+            </a>
+        </nav>
+
+        <div class="sidebar-promo">
+            <div class="promo-icon">📈</div>
+            <h3>Grow Your Business</h3>
+            <p>Reach more customers across Malawi.</p>
+            <a href="shops.html">Explore Marketplace</a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="logout-link" id="logoutButton">
+                <span class="nav-icon">⇥</span> Log Out
+            </a>
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div class="page-title">
+                <h1>My Products</h1>
+                <p>Manage your product inventory</p>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="index.html" class="marketplace-link">
+                    Visit Marketplace ↗
+                </a>
+
+                <div class="shop-icon">▤</div>
+            </div>
+
+        </div>
+
+
+        <section class="products-banner">
+            <h2>Your Products, Your Business</h2>
+            <p>
+                Add, update, archive and restore your products with ease.
+                Archived listings stay saved and do not appear in the public marketplace.
+            </p>
+        </section>
+
+
+        <div id="message" class="message"></div>
+
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon stat-total">▣</div>
+                <div>
+                    <p>Total Products</p>
+                    <h3 id="totalProducts">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon stat-approved">✓</div>
+                <div>
+                    <p>Approved Products</p>
+                    <h3 id="approvedProducts">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon stat-pending">◷</div>
+                <div>
+                    <p>Pending Approval</p>
+                    <h3 id="pendingProducts">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon stat-rejected">✕</div>
+                <div>
+                    <p>Rejected Products</p>
+                    <h3 id="rejectedProducts">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon stat-archived">▣</div>
+                <div>
+                    <p>Archived Products</p>
+                    <h3 id="archivedProducts">0</h3>
+                </div>
+            </div>
+
+        </section>
+
+
+        <section class="section-card product-form-card" id="productFormSection">
+
+            <div class="section-heading">
+                <div>
+                    <h2 id="formTitle">Add a New Product</h2>
+                    <p>Enter your product information below.</p>
+                </div>
+            </div>
+
+            <p class="form-intro" id="formIntro">
+                Give customers the information they need to shop confidently.
+            </p>
+
+
+            <form class="product-form" id="productForm">
+
+                <div class="form-group full-width">
+                    <label for="productName">Product Name</label>
+                    <input
+                        type="text"
+                        id="productName"
+                        placeholder="e.g. Samsung Galaxy A15"
+                        maxlength="150"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="productCategory">Product Category</label>
+
+                    <select id="productCategory" required>
+                        <option value="">Select Category</option>
+                        <option>Electronics</option>
+                        <option>Fashion</option>
+                        <option>Home Appliances</option>
+                        <option>Beauty</option>
+                        <option>Groceries</option>
+                        <option>Gifts</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="productPrice">Price (MWK)</label>
+                    <input
+                        type="number"
+                        id="productPrice"
+                        min="1"
+                        step="0.01"
+                        placeholder="e.g. 250000"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="productStock">Available Stock</label>
+                    <input
+                        type="number"
+                        id="productStock"
+                        min="0"
+                        step="1"
+                        placeholder="e.g. 10"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="productImage">Product Image</label>
+                    <input
+                        type="file"
+                        id="productImage"
+                        accept="image/png,image/jpeg,image/webp"
+                    >
+
+                    <small id="imageHelp">
+                        Image required when adding a new product. Maximum 5MB.
+                    </small>
+
+                    <img
+                        id="imagePreview"
+                        class="image-preview"
+                        alt="Product preview"
+                    >
+                </div>
+
+
+                <div class="form-group full-width">
+                    <label for="productDescription">Product Description</label>
+
+                    <textarea
+                        id="productDescription"
+                        placeholder="Describe your product..."
+                        maxlength="3000"
+                        required
+                    ></textarea>
+                </div>
+
+
+                <div class="form-group full-width">
+                    <div class="form-buttons">
+
+                        <button
+                            type="submit"
+                            class="save-product-button"
+                            id="saveButton"
+                        >
+                            Save Product
+                        </button>
+
+                        <button
+                            type="button"
+                            class="cancel-edit-button"
+                            id="cancelEditButton"
+                        >
+                            Cancel Editing
+                        </button>
+
+                    </div>
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <section class="section-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Listed Products</h2>
+                    <p>Manage active, pending, rejected and archived listings. Archived products stay in your order history.</p>
+                </div>
+
+                <button
+                    type="button"
+                    class="add-product-button"
+                    id="addProductButton"
+                >
+                    + Add New Product
+                </button>
+            </div>
+
+
+            <div class="product-toolbar">
+
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input
+                        type="search"
+                        id="productSearch"
+                        placeholder="Search your products..."
+                    >
+                </div>
+
+                <select id="statusFilter" class="status-filter">
+                    <option value="all">All Statuses</option>
+                    <option value="approved">Approved</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="archived">Archived</option>
+                </select>
+
+            </div>
+
+
+            <p class="result-count" id="resultCount">
+                Loading your products...
+            </p>
+
+
+            <div id="productList" class="product-grid">
+                <div class="empty-products">
+                    Loading your products...
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<footer class="footer">
+    <span>© 2026 Malawi Market. All Rights Reserved.</span>
+    <span>One marketplace. Every shop. Smarter shopping. 🇲🇼</span>
+</footer>
+
+
+<script>
+const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const productForm = document.getElementById("productForm");
+const productList = document.getElementById("productList");
+const productImage = document.getElementById("productImage");
+const imagePreview = document.getElementById("imagePreview");
+const saveButton = document.getElementById("saveButton");
+const cancelEditButton = document.getElementById("cancelEditButton");
+const messageBox = document.getElementById("message");
+
+let currentUser = null;
+let editingProductId = null;
+let currentProducts = [];
+let previewObjectURL = null;
+
+
+/* MESSAGES */
+
+function showMessage(message, type) {
+    messageBox.textContent = message;
+    messageBox.className = "message " + type;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+function clearMessage() {
+    messageBox.textContent = "";
+    messageBox.className = "message";
+}
+
+
+/* FORMATTING */
+
+function formatPrice(price) {
+    return "MK " + Number(price).toLocaleString("en-US");
+}
+
+function formatStatus(status) {
+    return String(status || "unknown")
+        .replaceAll("_", " ")
+        .toUpperCase();
+}
+
+
+/* IMAGE PREVIEW */
+
+function showPreview(file) {
+    if (previewObjectURL) {
+        URL.revokeObjectURL(previewObjectURL);
+        previewObjectURL = null;
+    }
+
+    if (!file) {
+        imagePreview.style.display = "none";
+        imagePreview.removeAttribute("src");
+        return;
+    }
+
+    previewObjectURL = URL.createObjectURL(file);
+    imagePreview.src = previewObjectURL;
+    imagePreview.style.display = "block";
+}
+
+productImage.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Please select a JPG, PNG or WEBP image.");
+        this.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Image must be smaller than 5MB.");
+        this.value = "";
+        return;
+    }
+
+    showPreview(file);
+});
+
+
+/* RESET FORM */
+
+function resetForm() {
+    productForm.reset();
+    editingProductId = null;
+
+    document.getElementById("formTitle").textContent =
+        "Add a New Product";
+
+    document.getElementById("formIntro").textContent =
+        "Give customers the information they need to shop confidently.";
+
+    document.getElementById("imageHelp").textContent =
+        "Image required when adding a new product. Maximum 5MB.";
+
+    saveButton.textContent = "Save Product";
+    cancelEditButton.style.display = "none";
+    productImage.required = true;
+
+    showPreview(null);
+}
+
+cancelEditButton.addEventListener("click", resetForm);
+
+document.getElementById("addProductButton").addEventListener("click", function() {
+    resetForm();
+
+    document.getElementById("productFormSection").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    document.getElementById("productName").focus();
+});
+
+
+/* IMAGE UPLOAD */
+
+async function uploadProductImage(file) {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const imagePath =
+        currentUser.id + "/" + crypto.randomUUID() + "-" + safeName;
+
+    const { error } = await supabaseClient.storage
+        .from("product-images")
+        .upload(imagePath, file);
+
+    if (error) throw error;
+
+    const { data } = supabaseClient.storage
+        .from("product-images")
+        .getPublicUrl(imagePath);
+
+    return data.publicUrl;
+}
+
+
+/* LOAD PRODUCTS */
+
+async function loadMyProducts() {
+    productList.innerHTML = `
+        <div class="empty-products">Loading your products...</div>
+    `;
+
+    const { data, error } = await supabaseClient
+        .from("products")
+        .select("id, product_name, category, price, stock, description, image_url, product_status, is_archived, created_at")
+        .eq("seller_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        productList.innerHTML = "";
+        const errorBox = document.createElement("div");
+        errorBox.className = "empty-products";
+        errorBox.textContent = "Could not load products: " + error.message;
+        productList.appendChild(errorBox);
+        return;
+    }
+
+    currentProducts = data || [];
+
+    updateStatistics();
+    renderProducts();
+}
+
+
+/* STATISTICS */
+
+function updateStatistics() {
+    document.getElementById("totalProducts").textContent =
+        currentProducts.length;
+
+    document.getElementById("approvedProducts").textContent =
+        currentProducts.filter(p =>
+            String(p.product_status).toLowerCase() === "approved" &&
+            p.is_archived !== true
+        ).length;
+
+    document.getElementById("pendingProducts").textContent =
+        currentProducts.filter(p =>
+            String(p.product_status).toLowerCase() === "pending" &&
+            p.is_archived !== true
+        ).length;
+
+    document.getElementById("rejectedProducts").textContent =
+        currentProducts.filter(p =>
+            String(p.product_status).toLowerCase() === "rejected" &&
+            p.is_archived !== true
+        ).length;
+
+    document.getElementById("archivedProducts").textContent =
+        currentProducts.filter(p => p.is_archived === true).length;
+}
+
+
+/* SEARCH AND FILTER */
+
+document.getElementById("productSearch").addEventListener("input", renderProducts);
+document.getElementById("statusFilter").addEventListener("change", renderProducts);
+
+
+function renderProducts() {
+    productList.replaceChildren();
+
+    const searchTerm = document
+        .getElementById("productSearch")
+        .value.trim()
+        .toLowerCase();
+
+    const selectedStatus = document
+        .getElementById("statusFilter")
+        .value;
+
+    const filteredProducts = currentProducts.filter(function(product) {
+        const matchesSearch =
+            String(product.product_name || "").toLowerCase().includes(searchTerm) ||
+            String(product.category || "").toLowerCase().includes(searchTerm) ||
+            String(product.description || "").toLowerCase().includes(searchTerm);
+
+        const archived = product.is_archived === true;
+        const status = String(product.product_status || "unknown").toLowerCase();
+
+        const matchesStatus =
+            selectedStatus === "all" ||
+            (selectedStatus === "archived" && archived) ||
+            (selectedStatus !== "archived" && !archived && status === selectedStatus);
+
+        return matchesSearch && matchesStatus;
+    });
+
+    document.getElementById("resultCount").textContent =
+        "Showing " + filteredProducts.length +
+        " of " + currentProducts.length + " products";
+
+    if (!filteredProducts.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-products";
+
+        const heading = document.createElement("h3");
+        heading.textContent = currentProducts.length
+            ? "No Matching Products"
+            : "No Products Yet";
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = currentProducts.length
+            ? "Try changing your search or status filter."
+            : "Add your first product using the Add New Product button.";
+
+        empty.append(heading, paragraph);
+        productList.appendChild(empty);
+        return;
+    }
+
+    filteredProducts.forEach(function(product) {
+        const card = document.createElement("article");
+        card.className = "product-card";
+
+        const imageWrap = document.createElement("div");
+        imageWrap.className = "product-image-wrap";
+
+        if (product.image_url) {
+            const image = document.createElement("img");
+            image.src = product.image_url;
+            image.alt = product.product_name;
+            image.loading = "lazy";
+
+            image.onerror = function() {
+                image.style.display = "none";
+                const placeholder = document.createElement("div");
+                placeholder.className = "product-image-placeholder";
+                placeholder.textContent = "📦";
+                imageWrap.appendChild(placeholder);
+            };
+
+            imageWrap.appendChild(image);
+        } else {
+            const placeholder = document.createElement("div");
+            placeholder.className = "product-image-placeholder";
+            placeholder.textContent = "📦";
+            imageWrap.appendChild(placeholder);
+        }
+
+        const content = document.createElement("div");
+        content.className = "product-card-content";
+
+        const name = document.createElement("h3");
+        name.textContent = product.product_name;
+
+        const category = document.createElement("p");
+        category.className = "product-category";
+        category.textContent = product.category || "Uncategorized";
+
+        const price = document.createElement("p");
+        price.className = "product-price";
+        price.textContent = formatPrice(product.price);
+
+        const stock = document.createElement("p");
+        stock.className = "product-stock";
+        stock.textContent = "▣ In Stock: " + product.stock;
+
+        const description = document.createElement("p");
+        description.className = "product-description";
+        description.textContent =
+            product.description || "No description provided.";
+
+        const archived = product.is_archived === true;
+        const statusValue = String(product.product_status || "unknown").toLowerCase();
+
+        const status = document.createElement("span");
+        status.className = "product-status";
+
+        if (archived) {
+            status.classList.add("status-archived");
+            status.textContent = "● ARCHIVED";
+        } else {
+            if (statusValue === "approved") {
+                status.classList.add("status-approved");
+            } else if (statusValue === "pending") {
+                status.classList.add("status-pending");
+            } else if (statusValue === "rejected") {
+                status.classList.add("status-rejected");
+            }
+            status.textContent = "● " + formatStatus(product.product_status);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "product-actions";
+
+        if (!archived) {
+            const editButton = document.createElement("button");
+            editButton.type = "button";
+            editButton.className = "edit-button";
+            editButton.textContent = "✎ Edit";
+            editButton.addEventListener("click", function() {
+                editProduct(product.id);
+            });
+            actions.appendChild(editButton);
+
+            const archiveButton = document.createElement("button");
+            archiveButton.type = "button";
+            archiveButton.className = "archive-button";
+            archiveButton.textContent = "▣ Archive";
+            archiveButton.addEventListener("click", function() {
+                archiveProduct(product.id);
+            });
+            actions.appendChild(archiveButton);
+        } else {
+            const restoreButton = document.createElement("button");
+            restoreButton.type = "button";
+            restoreButton.className = "restore-button";
+            restoreButton.textContent = "↶ Restore";
+            restoreButton.addEventListener("click", function() {
+                restoreProduct(product.id);
+            });
+            actions.appendChild(restoreButton);
+        }
+
+        content.append(
+            name,
+            category,
+            price,
+            stock,
+            description,
+            status,
+            actions
+        );
+
+        card.append(imageWrap, content);
+        productList.appendChild(card);
+    });
+}
+
+
+/* EDIT PRODUCT */
+
+function editProduct(productId) {
+    const product = currentProducts.find(function(item) {
+        return item.id === productId;
+    });
+
+    if (!product) return;
+    if (product.is_archived === true) {
+        showMessage('Restore this product before editing it.', 'error');
+        return;
+    }
+
+    editingProductId = product.id;
+
+    document.getElementById("productName").value =
+        product.product_name;
+
+    document.getElementById("productCategory").value =
+        product.category;
+
+    document.getElementById("productPrice").value =
+        product.price;
+
+    document.getElementById("productStock").value =
+        product.stock;
+
+    document.getElementById("productDescription").value =
+        product.description || "";
+
+    productImage.required = false;
+
+    document.getElementById("formTitle").textContent =
+        "Edit Product";
+
+    document.getElementById("formIntro").textContent =
+        "Update your product information below.";
+
+    document.getElementById("imageHelp").textContent =
+        "Choose a new image only if you want to replace the existing one.";
+
+    saveButton.textContent = "Update Product";
+    cancelEditButton.style.display = "inline-block";
+
+    showPreview(null);
+
+    if (product.image_url) {
+        imagePreview.src = product.image_url;
+        imagePreview.style.display = "block";
+    }
+
+    document.getElementById("productFormSection").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+/* ARCHIVE AND RESTORE PRODUCTS
+   Product rows are never deleted here. This preserves references from order_items. */
+
+async function archiveProduct(productId) {
+    const product = currentProducts.find(item => item.id === productId);
+    if (!product) return;
+
+    const confirmed = confirm(
+        "Archive " + product.product_name +
+        "?\n\nIt will be hidden from public product listings. Existing orders and order history will remain."
+    );
+    if (!confirmed) return;
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("products")
+            .update({ is_archived: true })
+            .eq("id", productId)
+            .eq("seller_id", currentUser.id)
+            .select("id")
+            .maybeSingle();
+
+        if (error) throw error;
+        if (!data) {
+            throw new Error("No product was updated. Check your seller permissions.");
+        }
+
+        if (editingProductId === productId) resetForm();
+
+        showMessage(
+            product.product_name + " has been archived. Its order history is preserved.",
+            "success"
+        );
+        await loadMyProducts();
+    } catch (error) {
+        showMessage("Could not archive product: " + error.message, "error");
+    }
+}
+
+async function restoreProduct(productId) {
+    const product = currentProducts.find(item => item.id === productId);
+    if (!product) return;
+
+    const confirmed = confirm(
+        "Restore " + product.product_name +
+        "?\n\nIf it is approved, it may become visible in public marketplace listings again."
+    );
+    if (!confirmed) return;
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("products")
+            .update({ is_archived: false })
+            .eq("id", productId)
+            .eq("seller_id", currentUser.id)
+            .select("id")
+            .maybeSingle();
+
+        if (error) throw error;
+        if (!data) {
+            throw new Error("No product was updated. Check your seller permissions.");
+        }
+
+        showMessage(
+            product.product_name + " has been restored. Its approval status remains unchanged.",
+            "success"
+        );
+        await loadMyProducts();
+    } catch (error) {
+        showMessage("Could not restore product: " + error.message, "error");
+    }
+}
+
+
+/* SAVE AND UPDATE PRODUCTS */
+
+productForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    clearMessage();
+
+    saveButton.disabled = true;
+
+    saveButton.textContent = editingProductId
+        ? "Updating Product..."
+        : "Saving Product...";
+
+    let uploadedImageURL = null;
+
+    try {
+        const name =
+            document.getElementById("productName").value.trim();
+
+        const category =
+            document.getElementById("productCategory").value;
+
+        const price =
+            Number(document.getElementById("productPrice").value);
+
+        const stock =
+            Number(document.getElementById("productStock").value);
+
+        const description =
+            document.getElementById("productDescription").value.trim();
+
+        const imageFile = productImage.files[0];
+
+
+        if (!name || !category || !description) {
+            throw new Error("Please complete all required fields.");
+        }
+
+        if (!Number.isFinite(price) || price <= 0) {
+            throw new Error("Please enter a valid product price.");
+        }
+
+        if (!Number.isInteger(stock) || stock < 0) {
+            throw new Error("Please enter a valid stock quantity.");
+        }
+
+
+        let imageURL = null;
+
+        if (imageFile) {
+            if (imageFile.size > 5 * 1024 * 1024) {
+                throw new Error("Image must be smaller than 5MB.");
+            }
+
+            if (![
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ].includes(imageFile.type)) {
+                throw new Error("Please choose a JPG, PNG or WEBP image.");
+            }
+
+            imageURL = await uploadProductImage(imageFile);
+            uploadedImageURL = imageURL;
+        }
+
+
+        if (editingProductId) {
+            const existingProduct = currentProducts.find(function(item) {
+                return item.id === editingProductId;
+            });
+
+            if (!existingProduct) {
+                throw new Error("Product could not be found.");
+            }
+
+            const updateData = {
+                product_name: name,
+                category: category,
+                price: price,
+                stock: stock,
+                description: description
+            };
+
+            if (imageURL) {
+                updateData.image_url = imageURL;
+            }
+
+            const { error } = await supabaseClient
+                .from("products")
+                .update(updateData)
+                .eq("id", editingProductId)
+                .eq("seller_id", currentUser.id);
+
+            if (error) throw error;
+
+            showMessage("Product updated successfully!", "success");
+
+        } else {
+            if (!imageURL) {
+                throw new Error("Please select a product image.");
+            }
+
+            const { error } = await supabaseClient
+                .from("products")
+                .insert({
+                    seller_id: currentUser.id,
+                    product_name: name,
+                    category: category,
+                    price: price,
+                    stock: stock,
+                    description: description,
+                    image_url: imageURL,
+                    product_status: "pending"
+                });
+
+            if (error) throw error;
+
+            showMessage(
+                "Product submitted successfully! It is awaiting approval.",
+                "success"
+            );
+        }
+
+
+        resetForm();
+        await loadMyProducts();
+
+    } catch (error) {
+
+        if (uploadedImageURL) {
+            try {
+                const marker = "/product-images/";
+                const position = uploadedImageURL.indexOf(marker);
+
+                if (position !== -1) {
+                    const imagePath = uploadedImageURL.substring(
+                        position + marker.length
+                    );
+
+                    await supabaseClient.storage
+                        .from("product-images")
+                        .remove([imagePath]);
+                }
+            } catch (cleanupError) {
+                console.error("Image cleanup failed:", cleanupError);
+            }
+        }
+
+        showMessage(
+            "Could not save product: " + error.message,
+            "error"
+        );
+
+    } finally {
+        saveButton.disabled = false;
+
+        saveButton.textContent = editingProductId
+            ? "Update Product"
+            : "Save Product";
+    }
+});
+
+
+/* LOGOUT */
+
+document.getElementById("logoutButton")
+    .addEventListener("click", async function(event) {
+        event.preventDefault();
+
+        await supabaseClient.auth.signOut();
+
+        window.location.href = "seller-login.html";
+    });
+
+
+/* INITIALIZE PAGE */
+
+async function initializePage() {
+    productList.innerHTML = `
+        <div class="empty-products">Checking seller account...</div>
+    `;
+
+    const { data, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+        window.location.href = "seller-login.html";
+        return;
+    }
+
+    currentUser = data.user;
+
+    await loadMyProducts();
+}
+
+initializePage();
+</script>
+
+</body>
+</html>

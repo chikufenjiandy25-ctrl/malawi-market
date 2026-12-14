@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Create Account | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --dark: #063e32;
+    --deep: #042f26;
+    --green: #075c46;
+    --emerald: #087f5b;
+    --gold: #e5a93d;
+    --bg: #f4f7f5;
+    --text: #26352e;
+    --muted: #718078;
+    --border: #e1e9e3;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+header {
+    background: var(--deep);
+    color: white;
+    padding: 19px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    text-decoration: none;
+    color: white;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: #e6eee9;
+    text-decoration: none;
+    font-size: 14px;
+    transition: .2s;
+}
+
+nav a:hover {
+    color: var(--gold);
+}
+
+/* MAIN LAYOUT */
+
+.main-wrapper {
+    max-width: 1150px;
+    margin: 55px auto;
+    padding: 0 25px;
+    display: grid;
+    grid-template-columns: 1fr 440px;
+    gap: 55px;
+    align-items: center;
+}
+
+/* LEFT SECTION */
+
+.welcome-section {
+    padding: 20px 0;
+}
+
+.eyebrow {
+    display: inline-block;
+    background: #e2eee7;
+    color: var(--green);
+    padding: 9px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+}
+
+.welcome-section h1 {
+    color: var(--dark);
+    font-size: 43px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.welcome-section h1 span {
+    color: var(--emerald);
+}
+
+.welcome-section > p {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 16px;
+    max-width: 480px;
+}
+
+.benefits {
+    margin-top: 32px;
+    display: grid;
+    gap: 19px;
+}
+
+.benefit {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.benefit-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: #e1eee6;
+    font-size: 20px;
+}
+
+.benefit h3 {
+    font-size: 15px;
+    color: var(--dark);
+    margin-bottom: 4px;
+}
+
+.benefit p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* REGISTRATION CARD */
+
+.account-card {
+    background: white;
+    padding: 38px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 35px rgba(0,0,0,.055);
+}
+
+.card-top {
+    text-align: center;
+    margin-bottom: 29px;
+}
+
+.card-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 17px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--dark);
+    color: var(--gold);
+    font-size: 27px;
+}
+
+.card-top h2 {
+    color: var(--dark);
+    font-size: 25px;
+    margin-bottom: 9px;
+}
+
+.card-top p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* FORM */
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #34483d;
+    margin-bottom: 9px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+}
+
+.form-group input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(7,92,70,.08);
+}
+
+.password-input {
+    padding-right: 65px !important;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--green);
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.password-help {
+    margin-top: 9px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+/* BUTTON */
+
+.account-button {
+    width: 100%;
+    padding: 15px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.account-button:hover {
+    background: var(--dark);
+}
+
+.account-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* MESSAGE */
+
+#account-message {
+    display: none;
+    margin-top: 17px;
+    padding: 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#account-message.success {
+    display: block;
+    background: #e0f5e7;
+    color: #176c39;
+}
+
+#account-message.error {
+    display: block;
+    background: #ffe7e7;
+    color: #a32626;
+}
+
+#account-message.info {
+    display: block;
+    background: #edf3f0;
+    color: var(--green);
+}
+
+/* LINKS */
+
+.account-links {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 2.2;
+}
+
+.account-links a {
+    color: var(--green);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.account-links a:hover {
+    color: var(--emerald);
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 23px 0;
+    color: #a1ada5;
+    font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+/* FOOTER */
+
+footer {
+    background: var(--deep);
+    color: #dce9e1;
+    text-align: center;
+    padding: 24px 15px;
+    font-size: 13px;
+    margin-top: 65px;
+}
+
+/* MOBILE */
+
+@media(max-width: 900px) {
+    .main-wrapper {
+        grid-template-columns: 1fr;
+        max-width: 550px;
+        gap: 30px;
+        margin: 35px auto;
+    }
+
+    .welcome-section {
+        text-align: center;
+    }
+
+    .welcome-section h1 {
+        font-size: 35px;
+    }
+
+    .welcome-section > p {
+        margin: auto;
+    }
+
+    .benefits {
+        text-align: left;
+        max-width: 380px;
+        margin: 27px auto 0;
+    }
+}
+
+@media(max-width: 600px) {
+    header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .main-wrapper {
+        padding: 0 15px;
+    }
+
+    .account-card {
+        padding: 26px 21px;
+    }
+
+    .welcome-section h1 {
+        font-size: 30px;
+    }
+
+    footer {
+        margin-top: 35px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <a href="index.html" class="logo">
+        MALAWI<span>MARKET</span>
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="shops.html">Discover Shops</a>
+        <a href="compare.html">Compare Prices</a>
+    </nav>
+
+</header>
+
+
+<main class="main-wrapper">
+
+    <section class="welcome-section">
+
+        <span class="eyebrow">WELCOME TO MALAWI MARKET 🇲🇼</span>
+
+        <h1>
+            Shopping smarter<br>
+            starts <span>right here.</span>
+        </h1>
+
+        <p>
+            Create your free customer account and discover a better
+            way to shop. Explore stores, compare prices and find
+            products from shops across Malawi.
+        </p>
+
+        <div class="benefits">
+
+            <div class="benefit">
+                <div class="benefit-icon">🛍️</div>
+                <div>
+                    <h3>Discover Amazing Shops</h3>
+                    <p>Explore different shops in one marketplace.</p>
+                </div>
+            </div>
+
+            <div class="benefit">
+                <div class="benefit-icon">💰</div>
+                <div>
+                    <h3>Compare Prices</h3>
+                    <p>Make smarter shopping decisions.</p>
+                </div>
+            </div>
+
+            <div class="benefit">
+                <div class="benefit-icon">❤️</div>
+                <div>
+                    <h3>Save Your Favourites</h3>
+                    <p>Keep products you love in one place.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="account-card">
+
+        <div class="card-top">
+
+            <div class="card-icon">♙</div>
+
+            <h2>Create Account</h2>
+
+            <p>
+                Join Malawi Market today.<br>
+                Your smarter shopping journey starts here.
+            </p>
+
+        </div>
+
+
+        <form id="customer-account-form">
+
+            <div class="form-group">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="password">Create Password</label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="password-input"
+                        placeholder="Create a password"
+                        autocomplete="new-password"
+                        minlength="6"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="toggle-password"
+                        id="togglePassword"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+                <p class="password-help">
+                    Your password must contain at least 6 characters.
+                </p>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="account-button"
+                id="register-button"
+            >
+                Create Customer Account →
+            </button>
+
+            <p id="account-message" role="status" aria-live="polite"></p>
+
+        </form>
+
+
+        <div class="divider">OR</div>
+
+
+        <div class="account-links">
+
+            Already have an account?
+            <a href="customer-login.html">Sign In</a>
+
+            <br>
+
+            <a href="index.html">← Back to Marketplace</a>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    © 2026 Malawi Market. All Rights Reserved.
+    <br><br>
+    One marketplace. Every shop. Smarter shopping.
+</footer>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const SUPABASE_URL =
+        "https://herakzhxduzvtxhkvbez.supabase.co";
+
+    const SUPABASE_KEY =
+        "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+
+    const registerForm =
+        document.getElementById("customer-account-form");
+
+    const emailInput =
+        document.getElementById("email");
+
+    const passwordInput =
+        document.getElementById("password");
+
+    const registerButton =
+        document.getElementById("register-button");
+
+    const accountMessage =
+        document.getElementById("account-message");
+
+    const togglePassword =
+        document.getElementById("togglePassword");
+
+
+    function showMessage(message, type) {
+        accountMessage.textContent = message;
+        accountMessage.className = type;
+    }
+
+
+    /* SHOW / HIDE PASSWORD */
+
+    togglePassword.addEventListener("click", function() {
+
+        const isHidden = passwordInput.type === "password";
+
+        passwordInput.type = isHidden ? "text" : "password";
+
+        togglePassword.textContent = isHidden ? "Hide" : "Show";
+
+    });
+
+
+    /* CUSTOMER REGISTRATION */
+
+    registerForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (password.length < 6) {
+            showMessage(
+                "Your password must contain at least 6 characters.",
+                "error"
+            );
+            return;
+        }
+
+        registerButton.disabled = true;
+
+        registerButton.textContent = "Creating Your Account...";
+
+        showMessage("Please wait while we create your account...", "info");
+
+
+        try {
+
+            const redirectURL =
+                window.location.origin + "/customer-login.html";
+
+            const { data, error } = await supabaseClient.auth.signUp({
+
+                email: email,
+
+                password: password,
+
+                options: {
+
+                    emailRedirectTo: redirectURL,
+
+                    data: {
+                        account_type: "customer"
+                    }
+
+                }
+
+            });
+
+
+            if (error) {
+                throw error;
+            }
+
+
+            if (data.session) {
+
+                showMessage(
+                    "Your customer account has been created successfully! You can now log in.",
+                    "success"
+                );
+
+                registerForm.reset();
+
+                passwordInput.type = "password";
+                togglePassword.textContent = "Show";
+
+            } else {
+
+                showMessage(
+                    "Your account has been created! Please check your email and confirm your account before logging in.",
+                    "success"
+                );
+
+                registerForm.reset();
+
+                passwordInput.type = "password";
+                togglePassword.textContent = "Show";
+
+            }
+
+
+        } catch (error) {
+
+            showMessage(
+                error.message || "Something went wrong. Please try again.",
+                "error"
+            );
+
+        } finally {
+
+            registerButton.disabled = false;
+
+            registerButton.textContent =
+                "Create Customer Account →";
+
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

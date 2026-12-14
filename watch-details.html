@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classic Wristwatch | Malawi Market</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --market-green: #075c46;
+            --market-dark: #064333;
+            --market-gold: #e5a93d;
+            --market-text: #172820;
+            --market-muted: #718078;
+            --market-border: #e8eeea;
+            --market-bg: #f7f9f8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--market-bg);
+            color: var(--market-text);
+            font-family: Arial, sans-serif;
+        }
+
+        /* HEADER */
+
+        .header {
+            background: #ffffff;
+            min-height: 85px;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            border-bottom: 1px solid var(--market-border);
+        }
+
+        .logo {
+            color: var(--market-green);
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--market-gold);
+        }
+
+        .navigation {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 23px;
+        }
+
+        .navigation a {
+            color: #536159;
+            font-size: 12px;
+            font-weight: 650;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .navigation a:hover {
+            color: var(--market-green);
+        }
+
+        /* BREADCRUMB */
+
+        .breadcrumb {
+            max-width: 1200px;
+            margin: 30px auto 20px;
+            padding: 0 25px;
+            font-size: 13px;
+            color: var(--market-muted);
+        }
+
+        .breadcrumb a {
+            color: var(--market-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .breadcrumb span {
+            margin: 0 9px;
+        }
+
+        /* PRODUCT LAYOUT */
+
+        .product-details-container {
+            max-width: 1200px;
+            margin: 0 auto 75px;
+            padding: 0 25px;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 55px;
+            align-items: start;
+        }
+
+        /* IMAGE */
+
+        .product-details-image {
+            background: #ffffff;
+            border: 1px solid var(--market-border);
+            border-radius: 18px;
+            overflow: hidden;
+            padding: 20px;
+            position: sticky;
+            top: 25px;
+        }
+
+        .product-details-image img {
+            width: 100%;
+            height: 480px;
+            object-fit: contain;
+            display: block;
+            border-radius: 12px;
+        }
+
+        /* PRODUCT INFORMATION */
+
+        .product-details-info {
+            padding: 10px 0;
+        }
+
+        .demo-label {
+            display: inline-flex;
+            align-items: center;
+            background: #fff5df;
+            color: #9b6b13;
+            border: 1px solid #f1dfb8;
+            padding: 7px 13px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .product-details-info h1 {
+            font-size: 36px;
+            line-height: 1.2;
+            margin: 20px 0 12px;
+            font-weight: 850;
+            color: var(--market-text);
+            letter-spacing: -1px;
+        }
+
+        .product-location {
+            color: var(--market-muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* PRICE */
+
+        .details-price {
+            font-size: 27px;
+            color: var(--market-green);
+            font-weight: 850;
+            margin: 0 0 22px;
+        }
+
+        /* DESCRIPTION */
+
+        .product-description {
+            color: #68766e;
+            font-size: 14px;
+            line-height: 1.9;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--market-border);
+        }
+
+        /* AVAILABILITY */
+
+        .product-availability {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 25px 0;
+            background: #f0f6f1;
+            border: 1px solid #dceadd;
+            padding: 15px;
+            border-radius: 10px;
+            color: #53705c;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .availability-dot {
+            width: 9px;
+            height: 9px;
+            background: #d99c35;
+            border-radius: 50%;
+        }
+
+        /* BUTTONS */
+
+        .product-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .details-button {
+            width: 100%;
+            min-height: 50px;
+            border-radius: 9px;
+            border: none;
+            padding: 14px 18px;
+            font-size: 13px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .contact-button {
+            background: #e9eeeb;
+            color: #849088;
+            cursor: not-allowed;
+        }
+
+        .wishlist-button {
+            background: var(--market-green);
+            color: white;
+        }
+
+        .wishlist-button:hover {
+            background: var(--market-dark);
+            transform: translateY(-2px);
+        }
+
+        .wishlist-button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        /* SELLER CARD */
+
+        .seller-information {
+            margin-top: 30px;
+            background: white;
+            border: 1px solid var(--market-border);
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .seller-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 15px;
+        }
+
+        .seller-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #eaf4ee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .seller-heading h3 {
+            font-size: 15px;
+            margin: 0 0 5px;
+        }
+
+        .seller-heading p {
+            color: var(--market-muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .seller-information a {
+            display: inline-block;
+            color: var(--market-green);
+            font-size: 13px;
+            font-weight: 750;
+            text-decoration: none;
+            margin-top: 8px;
+        }
+
+        .seller-information a:hover {
+            text-decoration: underline;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            background: #063e32;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+
+            .header {
+                flex-direction: column;
+            }
+
+            .navigation {
+                justify-content: center;
+                gap: 17px;
+            }
+
+            .product-details-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                max-width: 700px;
+            }
+
+            .product-details-image {
+                position: static;
+            }
+
+            .product-details-image img {
+                height: 400px;
+            }
+
+            .product-details-info h1 {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .header {
+                padding: 20px 15px;
+            }
+
+            .navigation {
+                gap: 13px;
+            }
+
+            .navigation a {
+                font-size: 11px;
+            }
+
+            .breadcrumb {
+                padding: 0 15px;
+            }
+
+            .product-details-container {
+                padding: 0 15px;
+                margin-bottom: 45px;
+            }
+
+            .product-details-image {
+                padding: 12px;
+                border-radius: 13px;
+            }
+
+            .product-details-image img {
+                height: 290px;
+            }
+
+            .product-details-info h1 {
+                font-size: 27px;
+            }
+
+            .details-price {
+                font-size: 24px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <a href="index.html" class="logo">
+            MALAWI<span>MARKET</span>
+        </a>
+
+        <nav class="navigation">
+
+            <a href="index.html">Home</a>
+            <a href="shops.html">Discover Shops</a>
+            <a href="compare.html">Compare Prices</a>
+            <a href="seller-register.html">Become a Seller</a>
+            <a href="seller-login.html">Seller Login</a>
+            <a href="customer-register.html">Create Account</a>
+            <a href="customer-login.html">Login</a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- BREADCRUMB -->
+
+    <div class="breadcrumb">
+
+        <a href="index.html">Home</a>
+
+        <span>›</span>
+
+        <a href="shops.html">Marketplace</a>
+
+        <span>›</span>
+
+        Classic Wristwatch
+
+    </div>
+
+
+    <!-- PRODUCT DETAILS -->
+
+    <main class="product-details-container">
+
+
+        <!-- PRODUCT IMAGE -->
+
+        <div class="product-details-image">
+
+            <img
+                src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1000"
+                alt="Classic wristwatch"
+            >
+
+        </div>
+
+
+        <!-- PRODUCT INFORMATION -->
+
+        <div class="product-details-info">
+
+            <span class="demo-label">
+                DEMONSTRATION PRODUCT
+            </span>
+
+            <h1>Classic Wristwatch</h1>
+
+            <p class="product-location">
+                Fashion & Accessories &nbsp; | &nbsp; Lilongwe, Malawi
+            </p>
+
+            <h2 class="details-price">
+                Price coming soon
+            </h2>
+
+            <p class="product-description">
+
+                Discover this demonstration classic wristwatch,
+                designed for everyday style and elegance.
+
+                Explore the Malawi Market shopping experience
+                while we prepare more product listings from
+                participating local sellers.
+
+            </p>
+
+
+            <!-- AVAILABILITY -->
+
+            <div class="product-availability">
+
+                <span class="availability-dot"></span>
+
+                Availability: Coming soon
+
+            </div>
+
+
+            <!-- PRODUCT ACTIONS -->
+
+            <div class="product-actions">
+
+                <button class="details-button contact-button" disabled>
+
+                    Contact Shop — Coming Soon
+
+                </button>
+
+                <button
+                    id="add-to-wishlist"
+                    class="details-button wishlist-button"
+                >
+
+                    ♡ &nbsp; Add to Wishlist
+
+                </button>
+
+            </div>
+
+
+            <!-- SELLER INFORMATION -->
+
+            <div class="seller-information">
+
+                <div class="seller-heading">
+
+                    <div class="seller-icon">
+                        🏪
+                    </div>
+
+                    <div>
+
+                        <h3>Demo Electronics Shop</h3>
+
+                        <p>Marketplace demonstration seller</p>
+
+                    </div>
+
+                </div>
+
+                <a href="shop-profile.html">
+                    View Shop Profile →
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <p>
+            © 2026 Malawi Market. All rights reserved.
+        </p>
+
+        <p>
+            One marketplace. Every shop. Smarter shopping.
+        </p>
+
+    </footer>
+
+
+    <!-- SUPABASE -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <!-- WISHLIST FUNCTIONALITY -->
+
+    <script>
+
+        const SUPABASE_URL =
+            "https://herakzhxduzvtxhkvbez.supabase.co";
+
+        const SUPABASE_KEY =
+            "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+
+        document.getElementById("add-to-wishlist")
+            .addEventListener("click", async function () {
+
+                const button = this;
+
+                button.disabled = true;
+
+                try {
+
+                    const { data, error } =
+                        await supabaseClient.auth.getUser();
+
+                    if (error || !data.user) {
+
+                        alert("Please log in to your customer account first.");
+
+                        window.location.href = "customer-login.html";
+
+                        return;
+                    }
+
+
+                    const wishlistKey =
+                        "malawiWishlist_" + data.user.id;
+
+
+                    let wishlist = JSON.parse(
+                        localStorage.getItem(wishlistKey) || "[]"
+                    );
+
+
+                    const productName = "Classic Wristwatch";
+
+
+                    if (wishlist.some(item =>
+                        item.name === productName
+                    )) {
+
+                        alert(
+                            "This product is already in your wishlist!"
+                        );
+
+                        return;
+                    }
+
+
+                    wishlist.push({
+                        name: productName
+                    });
+
+
+                    localStorage.setItem(
+                        wishlistKey,
+                        JSON.stringify(wishlist)
+                    );
+
+
+                    button.textContent = "✓ Added to Wishlist";
+
+                    alert(
+                        "Classic Wristwatch added to your wishlist! ❤️"
+                    );
+
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    alert(
+                        "Something went wrong. Please try again."
+                    );
+
+                } finally {
+
+                    button.disabled = false;
+
+                }
+
+            });
+
+    </script>
+
+</body>
+</html>

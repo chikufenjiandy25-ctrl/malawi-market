@@ -1,0 +1,791 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Dashboard | Malawi Market</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --dark: #063e32;
+            --green: #075c46;
+            --emerald: #087f5b;
+            --gold: #e5a93d;
+            --background: #f4f7f5;
+            --white: #ffffff;
+            --text: #23352d;
+            --muted: #75847b;
+            --border: #e5ece7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* TOP ANNOUNCEMENT */
+
+        .announcement {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 9px 15px;
+            font-size: 12px;
+            letter-spacing: .4px;
+        }
+
+        .announcement span {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* HEADER */
+
+        header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 18px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--dark);
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+        }
+
+        .header-nav a {
+            color: #52635a;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .header-nav a:hover,
+        .header-nav a.active {
+            color: var(--emerald);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .logout-btn:hover {
+            background: var(--emerald);
+        }
+
+        /* MAIN LAYOUT */
+
+        .container {
+            max-width: 1250px;
+            margin: 38px auto;
+            padding: 0 25px;
+        }
+
+        /* WELCOME */
+
+        .welcome-banner {
+            background: linear-gradient(120deg, #063e32, #087f5b);
+            color: white;
+            padding: 38px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            right: -60px;
+            top: -110px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-label {
+            color: #e9c16d;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 2px;
+            font-weight: bold;
+            margin-bottom: 13px;
+        }
+
+        .welcome-banner h1 {
+            font-size: 31px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-banner p {
+            color: #d8e9e1;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 550px;
+        }
+
+        .welcome-button {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--dark);
+            padding: 13px 22px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 22px;
+            transition: .2s;
+        }
+
+        .welcome-button:hover {
+            background: #f2c66b;
+            transform: translateY(-2px);
+        }
+
+        .welcome-icon {
+            font-size: 75px;
+            position: relative;
+            z-index: 1;
+            padding-right: 30px;
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 34px 0 19px;
+            gap: 15px;
+        }
+
+        .section-heading h2 {
+            color: var(--dark);
+            font-size: 20px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        /* DASHBOARD CARDS */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 19px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 25px;
+            transition: .25s;
+        }
+
+        .card:hover {
+            border-color: #b8d7c9;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(6, 62, 50, .07);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf6f0;
+            border-radius: 9px;
+            font-size: 23px;
+            margin-bottom: 19px;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            color: var(--dark);
+            margin-bottom: 9px;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            min-height: 44px;
+            margin-bottom: 19px;
+        }
+
+        .card a {
+            color: var(--emerald);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .card a:hover {
+            color: var(--dark);
+        }
+
+        .card a span {
+            margin-left: 5px;
+        }
+
+        /* SHOPPING SHORTCUTS */
+
+        .shopping-section {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 28px;
+            margin-top: 30px;
+        }
+
+        .shopping-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .shopping-link {
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: .2s;
+        }
+
+        .shopping-link:hover {
+            background: #f4faf6;
+            border-color: #b8d7c9;
+        }
+
+        .shopping-link .icon {
+            font-size: 25px;
+        }
+
+        .shopping-link h4 {
+            color: var(--dark);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .shopping-link p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* BOTTOM BANNER */
+
+        .shop-banner {
+            margin-top: 30px;
+            background: #edf4ef;
+            border: 1px solid #dce9df;
+            border-radius: 10px;
+            padding: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .shop-banner h2 {
+            color: var(--dark);
+            font-size: 21px;
+            margin-bottom: 9px;
+        }
+
+        .shop-banner p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .shop-banner a {
+            background: var(--green);
+            color: white;
+            padding: 13px 22px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: .2s;
+        }
+
+        .shop-banner a:hover {
+            background: var(--dark);
+        }
+
+        /* FOOTER */
+
+        footer {
+            margin-top: 60px;
+            background: var(--dark);
+            color: #d4e1da;
+            padding: 27px 7%;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        footer span {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            header {
+                padding: 17px 4%;
+            }
+
+            .header-nav {
+                gap: 15px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .shopping-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                flex-wrap: wrap;
+            }
+
+            .header-nav {
+                order: 3;
+                width: 100%;
+                justify-content: space-between;
+                padding-top: 12px;
+                border-top: 1px solid var(--border);
+            }
+
+            .header-nav a {
+                font-size: 12px;
+            }
+
+            .header-actions {
+                margin-left: auto;
+            }
+
+            .container {
+                padding: 0 16px;
+                margin: 25px auto;
+            }
+
+            .welcome-banner {
+                padding: 27px 22px;
+            }
+
+            .welcome-banner h1 {
+                font-size: 24px;
+            }
+
+            .welcome-icon {
+                display: none;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .shop-banner {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 25px;
+            }
+
+            .shop-banner a {
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        🇲🇼 <span>Nationwide Shopping Across Malawi</span> — One marketplace. Every shop. Smarter shopping.
+    </div>
+
+    <header>
+
+        <div class="logo">
+            Malawi <span>Market.</span>
+        </div>
+
+        <nav class="header-nav">
+            <a href="index.html">Home</a>
+            <a href="shops.html">Discover Shops</a>
+            <a href="compare.html">Compare Prices</a>
+            <a href="cart.html">My Cart</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="logout-btn" id="logoutButton">Logout</button>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <!-- WELCOME SECTION -->
+
+        <section class="welcome-banner">
+
+            <div class="welcome-content">
+
+                <div class="welcome-label">
+                    CUSTOMER DASHBOARD
+                </div>
+
+                <h1>
+                    Welcome back, <span id="customerName">Customer</span>!
+                </h1>
+
+                <p>
+                    Your shopping experience starts here.
+                    Manage your account, track your purchases
+                    and discover great products from shops across Malawi.
+                </p>
+
+                <a href="shops.html" class="welcome-button">
+                    Start Shopping →
+                </a>
+
+            </div>
+
+            <div class="welcome-icon">
+                🛍️
+            </div>
+
+        </section>
+
+        <!-- ACCOUNT SECTION -->
+
+        <div class="section-heading">
+
+            <div>
+                <h2>Your Account</h2>
+                <p>Everything you need to manage your shopping activities.</p>
+            </div>
+
+        </div>
+
+        <section class="dashboard-grid">
+
+            <div class="card">
+
+                <div class="card-icon">👤</div>
+
+                <h3>My Profile</h3>
+
+                <p>
+                    View and update your personal information,
+                    delivery details and account information.
+                </p>
+
+                <a href="customer-profile.html">
+                    Manage Profile <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon">📦</div>
+
+                <h3>My Orders</h3>
+
+                <p>
+                    View your purchases and follow the progress
+                    of your orders from confirmation to delivery.
+                </p>
+
+                <a href="my-orders.html">
+                    View Orders <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon">🔔</div>
+
+                <h3>Notifications</h3>
+
+                <p>
+                    Stay informed about order updates,
+                    account activities and important announcements.
+                </p>
+
+                <a href="customer-notifications.html">
+                    View Notifications <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon">❤️</div>
+
+                <h3>My Wishlist</h3>
+
+                <p>
+                    Keep your favourite products together
+                    and easily find the items you have saved.
+                </p>
+
+                <a href="wishlist.html">
+                    View Wishlist <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon">🛒</div>
+
+                <h3>My Cart</h3>
+
+                <p>
+                    Review your selected products and
+                    continue with your shopping experience.
+                </p>
+
+                <a href="cart.html">
+                    View Cart <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon">🏪</div>
+
+                <h3>Discover Shops</h3>
+
+                <p>
+                    Explore different businesses and discover
+                    products available from sellers across Malawi.
+                </p>
+
+                <a href="shops.html">
+                    Explore Shops <span>→</span>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- SHOPPING SHORTCUTS -->
+
+        <section class="shopping-section">
+
+            <div class="section-heading" style="margin-top:0;">
+
+                <div>
+                    <h2>Quick Shopping Links</h2>
+                    <p>Find what you need without wasting time.</p>
+                </div>
+
+            </div>
+
+            <div class="shopping-grid">
+
+                <a href="shops.html" class="shopping-link">
+                    <div class="icon">🏬</div>
+                    <div>
+                        <h4>Browse Shops</h4>
+                        <p>Discover businesses across Malawi.</p>
+                    </div>
+                </a>
+
+                <a href="compare.html" class="shopping-link">
+                    <div class="icon">⚖️</div>
+                    <div>
+                        <h4>Compare Prices</h4>
+                        <p>Compare prices before purchasing.</p>
+                    </div>
+                </a>
+
+                <a href="index.html" class="shopping-link">
+                    <div class="icon">🔎</div>
+                    <div>
+                        <h4>Explore Products</h4>
+                        <p>Find products for your next purchase.</p>
+                    </div>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- SHOPPING BANNER -->
+
+        <section class="shop-banner">
+
+            <div>
+                <h2>Ready to discover something new?</h2>
+
+                <p>
+                    Explore products, compare prices and shop
+                    from businesses across Malawi — all in one place.
+                </p>
+            </div>
+
+            <a href="shops.html">
+                Explore Marketplace →
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 <span>Malawi Market.</span> All rights reserved.
+        <br>
+        One marketplace. Every shop. Smarter shopping. 🇲🇼
+    </footer>
+
+    <script>
+        // =========================================
+        // MALAWI MARKET - CUSTOMER DASHBOARD
+        // =========================================
+
+        const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+        const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+        const dashboardSupabase = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        // CHECK CUSTOMER LOGIN
+
+        async function checkCustomer() {
+
+            const { data, error } = await dashboardSupabase.auth.getUser();
+
+            if (error || !data.user) {
+                window.location.href = "customer-login.html";
+                return;
+            }
+
+            const user = data.user;
+
+            document.getElementById("customerName").textContent =
+                user.user_metadata?.full_name ||
+                user.user_metadata?.name ||
+                user.email?.split("@")[0] ||
+                "Customer";
+        }
+
+        // CUSTOMER LOGOUT
+
+        document.getElementById("logoutButton").addEventListener("click", async () => {
+
+            const confirmed = confirm("Are you sure you want to logout?");
+
+            if (!confirmed) return;
+
+            const button = document.getElementById("logoutButton");
+
+            button.disabled = true;
+            button.textContent = "Logging out...";
+
+            const { error } = await dashboardSupabase.auth.signOut();
+
+            if (error) {
+
+                alert(error.message);
+
+                button.disabled = false;
+                button.textContent = "Logout";
+
+                return;
+            }
+
+            window.location.href = "customer-login.html";
+
+        });
+
+        // LOAD DASHBOARD
+
+        checkCustomer();
+
+    </script>
+
+</body>
+</html>

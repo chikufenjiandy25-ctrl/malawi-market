@@ -1,0 +1,838 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Refund Management | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --dark: #063e32;
+    --green: #075c46;
+    --gold: #e5a93d;
+    --light: #f5f8f6;
+    --border: #e3eae6;
+    --text: #24352d;
+    --muted: #718078;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.brand {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand span,
+.footer-brand span {
+    color: var(--gold);
+}
+
+.subtitle {
+    color: #c8d9d1;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.header-actions a,
+.header-actions button {
+    background: white;
+    color: var(--dark);
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.container {
+    width: 92%;
+    max-width: 1400px;
+    margin: 35px auto;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    color: var(--dark);
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.error {
+    background: #ffe8e8;
+    color: #a52d2d;
+}
+
+.info {
+    background: #e5f0ff;
+    color: #245a9c;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    padding: 22px;
+    border-radius: 6px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    color: var(--dark);
+    font-size: 25px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 22px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+    color: var(--dark);
+    font-size: 19px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filters input,
+.filters select {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: white;
+    font-size: 13px;
+}
+
+.filters input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.filters select {
+    min-width: 170px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #f0f5f2;
+}
+
+th {
+    text-align: left;
+    padding: 14px;
+    color: var(--dark);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: top;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.pending {
+    background: #fff2d9;
+    color: #986000;
+}
+
+.approved {
+    background: #e3f5e9;
+    color: #18733a;
+}
+
+.rejected {
+    background: #ffe6e6;
+    color: #a52d2d;
+}
+
+.completed {
+    background: #e5efff;
+    color: #245a9c;
+}
+
+.other {
+    background: #edf1ef;
+    color: #52635a;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+.small {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+footer {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 38px 15px;
+    margin-top: 55px;
+}
+
+.footer-brand {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+footer p {
+    color: #c8d9d1;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        width: 94%;
+    }
+
+    .heading h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="brand">MALAWI <span>MARKET</span></div>
+        <div class="subtitle">Administration Centre</div>
+    </div>
+
+    <div class="header-actions">
+        <a href="admin.html">Dashboard</a>
+        <button onclick="loadRefunds()">Refresh</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Refund Management</h1>
+        <p>Monitor customer refund requests across Malawi Market.</p>
+    </section>
+
+    <div id="errorMessage" class="message error"></div>
+    <div id="infoMessage" class="message info"></div>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Requests</p>
+            <h2 id="totalRequests">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending Requests</p>
+            <h2 id="pendingRequests">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Approved Requests</p>
+            <h2 id="approvedRequests">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Rejected Requests</p>
+            <h2 id="rejectedRequests">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Completed Refunds</p>
+            <h2 id="completedRequests">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Requested</p>
+            <h2 id="totalAmount">MK 0</h2>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h2>Customer Refund Requests</h2>
+            <span class="small" id="recordCount">0 records</span>
+        </div>
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search order, customer or reason..."
+            >
+
+            <select id="statusFilter">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="completed">Completed</option>
+            </select>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Reason</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Request Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="refundRows">
+                    <tr>
+                        <td colspan="7" class="empty">
+                            Loading refund requests...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-brand">MALAWI <span>MARKET</span></div>
+    <p>One marketplace. Every shop. Smarter shopping.</p>
+    <p>© 2026 Malawi Market. All rights reserved.</p>
+    <p>Proudly connecting businesses and shoppers across Malawi.</p>
+</footer>
+
+<script>
+
+// =====================================
+// SUPABASE CONFIGURATION
+// =====================================
+
+const SUPABASE_URL =
+"https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const ADMIN_ID =
+"815474dc-ddda-4e37-ae89-56aa0ff3ad80";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// =====================================
+// DATA
+// =====================================
+
+let currentUser = null;
+let refundRequests = [];
+
+
+// =====================================
+// HELPERS
+// =====================================
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function getValue(object, keys, fallback = "—") {
+    for (const key of keys) {
+        if (
+            object &&
+            object[key] !== undefined &&
+            object[key] !== null &&
+            object[key] !== ""
+        ) {
+            return object[key];
+        }
+    }
+
+    return fallback;
+}
+
+function normalizeStatus(status) {
+    return String(status || "pending")
+        .toLowerCase()
+        .replaceAll("_", " ");
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "—";
+
+    return date.toLocaleDateString("en-MW", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function formatMoney(value) {
+    const amount = Number(value || 0);
+
+    return "MK " + amount.toLocaleString("en-MW", {
+        maximumFractionDigits: 2
+    });
+}
+
+function statusClass(status) {
+    const value = normalizeStatus(status);
+
+    if (value === "pending") return "pending";
+    if (value === "approved") return "approved";
+    if (value === "rejected") return "rejected";
+
+    if (
+        value === "completed" ||
+        value === "refunded"
+    ) {
+        return "completed";
+    }
+
+    return "other";
+}
+
+
+// =====================================
+// MESSAGES
+// =====================================
+
+function showError(message) {
+    const box = document.getElementById("errorMessage");
+    box.textContent = message;
+    box.style.display = "block";
+}
+
+function hideError() {
+    document.getElementById("errorMessage").style.display = "none";
+}
+
+function showInfo(message) {
+    const box = document.getElementById("infoMessage");
+    box.textContent = message;
+    box.style.display = "block";
+}
+
+function hideInfo() {
+    document.getElementById("infoMessage").style.display = "none";
+}
+
+
+// =====================================
+// ADMIN AUTHENTICATION
+// =====================================
+
+async function checkAdmin() {
+
+    const {
+        data: { user },
+        error
+    } = await db.auth.getUser();
+
+    if (error || !user) {
+        window.location.href = "admin-login.html";
+        return false;
+    }
+
+    if (user.id !== ADMIN_ID) {
+        document.body.innerHTML = `
+            <div style="
+                text-align:center;
+                padding:80px 20px;
+                font-family:Arial;
+            ">
+                <h2>Access Denied</h2>
+                <p>This page is restricted to the administrator.</p>
+                <a href="index.html">Return Home</a>
+            </div>
+        `;
+
+        return false;
+    }
+
+    currentUser = user;
+
+    return true;
+}
+
+
+// =====================================
+// LOAD REFUND REQUESTS
+// =====================================
+
+async function loadRefunds() {
+
+    hideError();
+    hideInfo();
+
+    document.getElementById("refundRows").innerHTML = `
+        <tr>
+            <td colspan="7" class="empty">
+                Loading refund requests...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const authenticated = await checkAdmin();
+
+        if (!authenticated) return;
+
+        const { data, error } = await db
+            .from("refund_requests")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            throw new Error(error.message);
+        }
+
+        refundRequests = data || [];
+
+        updateStatistics();
+        renderRefunds();
+
+        if (refundRequests.length === 0) {
+            showInfo(
+                "There are currently no refund requests in the system."
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Refund loading error:", error);
+
+        showError(
+            "Unable to load refund requests: " + error.message
+        );
+
+        document.getElementById("refundRows").innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    Refund requests could not be loaded.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// =====================================
+// UPDATE STATISTICS
+// =====================================
+
+function updateStatistics() {
+
+    const statuses = refundRequests.map(request =>
+        normalizeStatus(request.status)
+    );
+
+    const totalAmount = refundRequests.reduce(
+        (sum, request) =>
+            sum + Number(
+                getValue(
+                    request,
+                    ["refund_amount", "requested_amount", "amount"],
+                    0
+                )
+            ),
+        0
+    );
+
+    document.getElementById("totalRequests").textContent =
+        refundRequests.length;
+
+    document.getElementById("pendingRequests").textContent =
+        statuses.filter(status => status === "pending").length;
+
+    document.getElementById("approvedRequests").textContent =
+        statuses.filter(status => status === "approved").length;
+
+    document.getElementById("rejectedRequests").textContent =
+        statuses.filter(status => status === "rejected").length;
+
+    document.getElementById("completedRequests").textContent =
+        statuses.filter(status =>
+            status === "completed" || status === "refunded"
+        ).length;
+
+    document.getElementById("totalAmount").textContent =
+        formatMoney(totalAmount);
+}
+
+
+// =====================================
+// RENDER REFUNDS
+// =====================================
+
+function renderRefunds() {
+
+    const search = document
+        .getElementById("searchInput")
+        .value.toLowerCase()
+        .trim();
+
+    const filter = document.getElementById("statusFilter").value;
+
+    const filtered = refundRequests.filter(request => {
+
+        const status = normalizeStatus(request.status);
+
+        const customer = getValue(
+            request,
+            ["customer_name", "full_name", "name"],
+            ""
+        );
+
+        const reason = getValue(
+            request,
+            ["reason", "refund_reason", "description"],
+            ""
+        );
+
+        const searchable = [
+            request.id,
+            request.order_id,
+            request.customer_id,
+            customer,
+            reason
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(search) &&
+            (filter === "all" || status === filter);
+    });
+
+    document.getElementById("recordCount").textContent =
+        filtered.length + " records";
+
+    const tbody = document.getElementById("refundRows");
+
+    if (filtered.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    No matching refund requests found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(request => {
+
+        const status = normalizeStatus(request.status);
+
+        const customer = getValue(
+            request,
+            ["customer_name", "full_name", "name", "customer_id"]
+        );
+
+        const reason = getValue(
+            request,
+            ["reason", "refund_reason", "description"]
+        );
+
+        const amount = getValue(
+            request,
+            ["refund_amount", "requested_amount", "amount"],
+            0
+        );
+
+        return `
+            <tr>
+
+                <td>
+                    ${escapeHTML(String(request.id).slice(0, 8))}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        String(request.order_id || "—").slice(0, 12)
+                    )}
+                </td>
+
+                <td>${escapeHTML(customer)}</td>
+
+                <td>${escapeHTML(reason)}</td>
+
+                <td>
+                    <strong>${escapeHTML(formatMoney(amount))}</strong>
+                </td>
+
+                <td>
+                    <span class="status ${statusClass(status)}">
+                        ${escapeHTML(status)}
+                    </span>
+                </td>
+
+                <td>
+                    ${escapeHTML(formatDate(request.created_at))}
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+}
+
+
+// =====================================
+// SEARCH AND FILTERS
+// =====================================
+
+document
+    .getElementById("searchInput")
+    .addEventListener("input", renderRefunds);
+
+document
+    .getElementById("statusFilter")
+    .addEventListener("change", renderRefunds);
+
+
+// =====================================
+// START PAGE
+// =====================================
+
+loadRefunds();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,794 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Individual Seller Registration | Malawi Market</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --dark-green:#063e32;
+    --green:#075c46;
+    --emerald:#087f5b;
+    --gold:#e5a93d;
+    --light:#f4f8f5;
+    --text:#182923;
+    --muted:#718078;
+    --border:#e1e9e4;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:'DM Sans',sans-serif;
+    background:var(--light);
+    color:var(--text);
+}
+
+a { text-decoration:none; }
+
+.top-strip {
+    background:var(--dark-green);
+    color:white;
+    text-align:center;
+    padding:10px;
+    font-size:11px;
+}
+
+.top-strip strong { color:var(--gold); }
+
+header {
+    background:white;
+    padding:18px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--border);
+}
+
+.brand {
+    font-family:Manrope,sans-serif;
+    font-size:23px;
+    font-weight:800;
+    color:var(--dark-green);
+    letter-spacing:-1px;
+}
+
+.brand span { color:var(--gold); }
+
+nav {
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+}
+
+nav a {
+    font-size:12px;
+    color:#526159;
+    font-weight:700;
+}
+
+nav a:hover { color:var(--emerald); }
+
+.login-button {
+    background:var(--green);
+    color:white;
+    padding:11px 17px;
+    border-radius:6px;
+    font-size:12px;
+    font-weight:700;
+}
+
+.hero {
+    background:
+        radial-gradient(circle at 15% 20%,rgba(229,169,61,.12),transparent 28%),
+        linear-gradient(120deg,#042f27,#075c46 70%,#087f5b);
+    color:white;
+    padding:65px 5%;
+}
+
+.layout {
+    max-width:1200px;
+    margin:auto;
+    display:grid;
+    grid-template-columns:.9fr 1.1fr;
+    gap:55px;
+    align-items:center;
+}
+
+.intro .eyebrow {
+    color:var(--gold);
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:2px;
+    margin-bottom:20px;
+    display:inline-block;
+}
+
+.intro h1 {
+    font-family:Manrope,sans-serif;
+    font-size:clamp(35px,4.5vw,54px);
+    line-height:1.15;
+    letter-spacing:-2px;
+    margin-bottom:20px;
+}
+
+.intro h1 span { color:var(--gold); }
+
+.intro > p {
+    color:#d5e6dc;
+    font-size:15px;
+    line-height:1.8;
+}
+
+.benefits {
+    display:grid;
+    gap:22px;
+    margin-top:35px;
+}
+
+.benefit {
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.benefit-icon {
+    width:43px;
+    height:43px;
+    flex-shrink:0;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:var(--gold);
+    color:var(--dark-green);
+    font-size:19px;
+    font-weight:800;
+}
+
+.benefit h3 {
+    font-size:14px;
+    margin-bottom:4px;
+}
+
+.benefit p {
+    font-size:11px;
+    color:#c6d9cf;
+}
+
+.card {
+    background:white;
+    padding:35px;
+    border-radius:12px;
+    box-shadow:0 20px 60px rgba(0,0,0,.18);
+    color:var(--text);
+}
+
+.card-heading {
+    text-align:center;
+    margin-bottom:28px;
+}
+
+.card-heading h2 {
+    font-family:Manrope,sans-serif;
+    font-size:28px;
+    color:var(--dark-green);
+    margin-bottom:8px;
+}
+
+.card-heading p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+}
+
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:17px;
+}
+
+.form-group {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.full { grid-column:1/-1; }
+
+label {
+    color:#34483e;
+    font-size:12px;
+    font-weight:700;
+}
+
+input,select,textarea {
+    width:100%;
+    border:1px solid #dce5df;
+    background:#fbfdfb;
+    padding:13px 14px;
+    border-radius:6px;
+    outline:none;
+    font-family:inherit;
+    font-size:12px;
+    color:var(--text);
+}
+
+input:focus,select:focus,textarea:focus {
+    border-color:var(--emerald);
+    box-shadow:0 0 0 3px rgba(8,127,91,.09);
+    background:white;
+}
+
+textarea {
+    min-height:100px;
+    resize:vertical;
+}
+
+.password-note {
+    font-size:10px;
+    color:var(--muted);
+    line-height:1.5;
+}
+
+.form-note {
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.7;
+    margin-top:17px;
+}
+
+.submit-button {
+    width:100%;
+    border:0;
+    background:var(--dark-green);
+    color:white;
+    padding:16px;
+    border-radius:7px;
+    margin-top:22px;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.submit-button:hover { background:var(--emerald); }
+
+.submit-button:disabled {
+    opacity:.65;
+    cursor:not-allowed;
+}
+
+#registrationMessage {
+    display:none;
+    padding:13px;
+    margin-top:16px;
+    border-radius:6px;
+    font-size:12px;
+    line-height:1.6;
+}
+
+#registrationMessage.success {
+    display:block;
+    background:#e8f6ed;
+    color:#17643e;
+    border:1px solid #c6e7d1;
+}
+
+#registrationMessage.error {
+    display:block;
+    background:#fff0ef;
+    color:#a12c26;
+    border:1px solid #f0ceca;
+}
+
+.login-prompt {
+    text-align:center;
+    border-top:1px solid var(--border);
+    margin-top:23px;
+    padding-top:20px;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.9;
+}
+
+.login-prompt a {
+    color:var(--emerald);
+    font-weight:800;
+}
+
+.trust-bar {
+    background:white;
+    border-bottom:1px solid var(--border);
+    padding:22px 5%;
+}
+
+.trust-inner {
+    max-width:1100px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.trust-item {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#405349;
+    font-size:11px;
+    font-weight:700;
+}
+
+.trust-item span {
+    color:var(--emerald);
+    font-size:19px;
+}
+
+footer {
+    background:#042e26;
+    padding:30px 5%;
+    color:white;
+    text-align:center;
+}
+
+.footer-brand {
+    font-family:Manrope,sans-serif;
+    font-size:20px;
+    font-weight:800;
+    margin-bottom:10px;
+}
+
+.footer-brand span { color:var(--gold); }
+
+footer p {
+    color:#b9cec3;
+    font-size:11px;
+    line-height:1.8;
+}
+
+.footer-links {
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+    margin:18px 0;
+}
+
+.footer-links a {
+    color:#d6e4dc;
+    font-size:11px;
+}
+
+@media(max-width:950px) {
+    .layout {
+        grid-template-columns:1fr;
+        gap:30px;
+        max-width:650px;
+    }
+
+    .intro { text-align:center; }
+
+    .benefits {
+        max-width:390px;
+        margin:30px auto 0;
+        text-align:left;
+    }
+
+    header { justify-content:center; }
+}
+
+@media(max-width:600px) {
+    header { padding:17px 4%; }
+
+    nav {
+        justify-content:center;
+        gap:13px;
+    }
+
+    nav a { font-size:10px; }
+
+    .hero { padding:45px 4%; }
+
+    .card { padding:23px 17px; }
+
+    .form-grid { grid-template-columns:1fr; }
+
+    .full { grid-column:auto; }
+
+    .trust-inner { justify-content:center; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-strip">
+    🇲🇼 <strong>Nationwide Shopping Across Malawi</strong> — One marketplace. Every shop.
+</div>
+
+<header>
+    <a href="index.html" class="brand">MALAWI<span> MARKET</span></a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="shops.html">Discover Shops</a>
+        <a href="compare.html">Compare Prices</a>
+        <a href="seller-register.html">Business Sellers</a>
+    </nav>
+
+    <a href="individual-seller-login.html" class="login-button">
+        Individual Seller Login
+    </a>
+</header>
+
+<main class="hero">
+
+<div class="layout">
+
+<section class="intro">
+
+    <span class="eyebrow">SELL ON MALAWI MARKET</span>
+
+    <h1>
+        Start Selling.
+        <span>Grow Your Reach.</span>
+    </h1>
+
+    <p>
+        You don't need a big shop to become a seller.
+        Bring your products online, connect with customers
+        across Malawi and grow your independent selling business.
+    </p>
+
+    <div class="benefits">
+
+        <div class="benefit">
+            <div class="benefit-icon">◎</div>
+            <div>
+                <h3>Sell Independently</h3>
+                <p>Start selling without needing a formal retail shop.</p>
+            </div>
+        </div>
+
+        <div class="benefit">
+            <div class="benefit-icon">▣</div>
+            <div>
+                <h3>Showcase Your Products</h3>
+                <p>Give customers a place to discover your products.</p>
+            </div>
+        </div>
+
+        <div class="benefit">
+            <div class="benefit-icon">↗</div>
+            <div>
+                <h3>Manage Your Orders</h3>
+                <p>Manage products and orders through your seller dashboard.</p>
+            </div>
+        </div>
+
+        <div class="benefit">
+            <div class="benefit-icon">✦</div>
+            <div>
+                <h3>Reach Customers Nationwide</h3>
+                <p>Make your products discoverable across Malawi.</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="card">
+
+    <div class="card-heading">
+        <h2>Individual Seller Registration</h2>
+        <p>Create your account and submit your seller application.</p>
+    </div>
+
+    <form id="individualSellerForm">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="ownerName">Full Name</label>
+                <input type="text" id="ownerName"
+                    placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="businessName">Seller / Store Name</label>
+                <input type="text" id="businessName"
+                    placeholder="e.g. Andy's Collections" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phoneNumber">Phone Number</label>
+                <input type="tel" id="phoneNumber"
+                    placeholder="Enter your phone number" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email"
+                    placeholder="Enter your email address" required>
+            </div>
+
+            <div class="form-group">
+                <label for="region">Region</label>
+                <select id="region" required>
+                    <option value="">Select Region</option>
+                    <option>Northern Region</option>
+                    <option>Central Region</option>
+                    <option>Southern Region</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="district">District</label>
+                <input type="text" id="district"
+                    placeholder="Enter your district" required>
+            </div>
+
+            <div class="form-group full">
+                <label for="businessCategory">What Do You Want to Sell?</label>
+                <select id="businessCategory" required>
+                    <option value="">Select Product Category</option>
+                    <option>Electronics</option>
+                    <option>Fashion</option>
+                    <option>Footwear</option>
+                    <option>Beauty</option>
+                    <option>Groceries</option>
+                    <option>Home Appliances</option>
+                    <option>Furniture</option>
+                    <option>Accessories</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group full">
+                <label for="businessDescription">About You and Your Products</label>
+                <textarea id="businessDescription"
+                    placeholder="Tell us about yourself and the products you intend to sell..."
+                    required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Create Password</label>
+                <input type="password" id="password"
+                    placeholder="Create a password"
+                    minlength="8" autocomplete="new-password" required>
+                <span class="password-note">
+                    Use at least 8 characters.
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword"
+                    placeholder="Enter your password again"
+                    minlength="8" autocomplete="new-password" required>
+            </div>
+
+        </div>
+
+        <p class="form-note">
+            By registering, you confirm that the information provided
+            is accurate. Your application must be reviewed and approved
+            before you receive seller access.
+        </p>
+
+        <button type="submit" class="submit-button" id="submitButton">
+            Create Account & Submit Application →
+        </button>
+
+        <div id="registrationMessage"
+             role="status"
+             aria-live="polite"></div>
+
+    </form>
+
+    <div class="login-prompt">
+        Already have an individual seller account?<br>
+        <a href="individual-seller-login.html">Individual Seller Login</a>
+
+        <br><br>
+
+        Registering an established business?
+        <a href="seller-register.html">Business Seller Registration</a>
+    </div>
+
+</section>
+
+</div>
+</main>
+
+<section class="trust-bar">
+    <div class="trust-inner">
+
+        <div class="trust-item">
+            <span>✓</span>
+            Applications reviewed
+        </div>
+
+        <div class="trust-item">
+            <span>◆</span>
+            Supporting independent sellers
+        </div>
+
+        <div class="trust-item">
+            <span>🇲🇼</span>
+            Built for Malawi
+        </div>
+
+    </div>
+</section>
+
+<footer>
+
+    <div class="footer-brand">MALAWI<span> MARKET</span></div>
+
+    <p>One marketplace. Every shop. Smarter shopping.</p>
+
+    <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="shops.html">Discover Shops</a>
+        <a href="seller-register.html">Business Sellers</a>
+        <a href="individual-seller-login.html">Individual Seller Login</a>
+        <a href="customer-login.html">Customer Login</a>
+    </div>
+
+    <p>© 2026 Malawi Market. All Rights Reserved.</p>
+
+</footer>
+
+<script>
+const individualSupabase = window.supabase.createClient(
+    "https://herakzhxduzvtxhkvbez.supabase.co",
+    "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F"
+);
+
+const form = document.getElementById("individualSellerForm");
+const submitButton = document.getElementById("submitButton");
+const messageBox = document.getElementById("registrationMessage");
+
+function showMessage(message, type) {
+    messageBox.textContent = message;
+    messageBox.className = type;
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const fullName = document.getElementById("ownerName").value.trim();
+    const storeName = document.getElementById("businessName").value.trim();
+    const phoneNumber = document.getElementById("phoneNumber").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const region = document.getElementById("region").value;
+    const district = document.getElementById("district").value.trim();
+    const category = document.getElementById("businessCategory").value;
+    const description = document.getElementById("businessDescription").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password.length < 8) {
+        showMessage(
+            "Your password must contain at least 8 characters.",
+            "error"
+        );
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showMessage(
+            "Your passwords do not match. Please check them.",
+            "error"
+        );
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Creating your account...";
+
+    messageBox.className = "";
+    messageBox.textContent = "";
+
+    try {
+
+        const { data, error } = await individualSupabase.auth.signUp({
+
+            email: email,
+
+            password: password,
+
+            options: {
+                data: {
+                    seller_account_type: "individual",
+                    full_name: fullName,
+                    store_name: storeName,
+                    phone_number: phoneNumber,
+                    region: region,
+                    district: district,
+                    business_category: category,
+                    business_description: description
+                }
+            }
+
+        });
+
+        if (error) {
+            console.error("Individual seller signup error:", error);
+
+            showMessage(
+                error.message,
+                "error"
+            );
+
+            return;
+        }
+
+        if (!data.user) {
+            showMessage(
+                "Your account could not be created. Please try again.",
+                "error"
+            );
+            return;
+        }
+
+        form.reset();
+
+        if (data.session) {
+
+            showMessage(
+                "Your account has been created and your individual seller application has been submitted. Your application is now awaiting admin review. You will receive seller access after approval.",
+                "success"
+            );
+
+        } else {
+
+            showMessage(
+                "Your account has been created! Please check your email for the Supabase confirmation link. Confirm your email to complete registration. Your individual seller application has been submitted and will await admin review.",
+                "success"
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Unexpected registration error:", error);
+
+        showMessage(
+            "Something went wrong. Please check your internet connection and try again.",
+            "error"
+        );
+
+    } finally {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Create Account & Submit Application →";
+
+    }
+
+});
+</script>
+
+</body>
+</html>

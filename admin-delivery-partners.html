@@ -1,0 +1,978 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Delivery Partner Management | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --dark: #063e32;
+    --green: #075c46;
+    --gold: #e5a93d;
+    --light: #f5f8f6;
+    --border: #e2eae5;
+    --text: #25372e;
+    --muted: #718078;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 21px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.header-subtitle {
+    color: #c5d8ce;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.header-actions a,
+.header-actions button {
+    background: white;
+    color: var(--dark);
+    padding: 11px 15px;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.container {
+    width: 92%;
+    max-width: 1450px;
+    margin: 35px auto;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    color: var(--dark);
+    font-size: 29px;
+    margin-bottom: 9px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.notice {
+    background: #fff7e8;
+    border-left: 4px solid var(--gold);
+    padding: 16px;
+    margin-bottom: 25px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #73551f;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.error {
+    background: #ffe8e8;
+    color: #a52d2d;
+}
+
+.success {
+    background: #e5f5e9;
+    color: #176c36;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 17px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    padding: 22px;
+    border-radius: 6px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    color: var(--dark);
+    font-size: 26px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 23px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+    font-size: 19px;
+    color: var(--dark);
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filters input,
+.filters select {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 13px;
+    background: white;
+}
+
+.filters input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.filters select {
+    min-width: 165px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 1150px;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #f0f5f2;
+}
+
+th {
+    text-align: left;
+    padding: 15px 12px;
+    font-size: 12px;
+    color: var(--dark);
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.pending {
+    background: #fff2d9;
+    color: #986000;
+}
+
+.approved {
+    background: #e3f5e9;
+    color: #18733a;
+}
+
+.rejected {
+    background: #ffe6e6;
+    color: #a52d2d;
+}
+
+.suspended {
+    background: #e8e8ed;
+    color: #4c4c60;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    border: none;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.approve-btn {
+    background: #e3f5e9;
+    color: #18733a;
+}
+
+.reject-btn {
+    background: #ffe6e6;
+    color: #a52d2d;
+}
+
+.suspend-btn {
+    background: #eeeeF2;
+    color: #4c4c60;
+}
+
+.restore-btn {
+    background: #e5efff;
+    color: #245a9c;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+.small {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.loading {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+}
+
+footer {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 38px 15px;
+    margin-top: 55px;
+}
+
+.footer-brand {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.footer-brand span {
+    color: var(--gold);
+}
+
+footer p {
+    color: #c8d9d1;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        width: 94%;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <div class="logo">MALAWI <span>MARKET</span></div>
+        <div class="header-subtitle">Administration Centre</div>
+    </div>
+
+    <div class="header-actions">
+        <a href="admin.html">Admin Dashboard</a>
+        <button onclick="loadPartners()">Refresh Data</button>
+    </div>
+
+</header>
+
+
+<main class="container">
+
+    <section class="page-heading">
+        <h1>Delivery Partner Management</h1>
+
+        <p>
+            Review applications and manage delivery partners
+            operating across Malawi.
+        </p>
+    </section>
+
+
+    <div class="notice">
+        <strong>Administration notice:</strong>
+        Only approved delivery partners should receive delivery
+        assignments. Review applications before changing their status.
+    </div>
+
+
+    <div id="errorMessage" class="message error"></div>
+    <div id="successMessage" class="message success"></div>
+
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Applications</p>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending Applications</p>
+            <h2 id="pendingCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Approved Partners</p>
+            <h2 id="approvedCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Rejected Applications</p>
+            <h2 id="rejectedCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Suspended Partners</p>
+            <h2 id="suspendedCount">0</h2>
+        </div>
+
+    </section>
+
+
+    <!-- PARTNER TABLE -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h2>Delivery Partner Applications</h2>
+            <span class="small" id="recordCount">0 records</span>
+        </div>
+
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search name, email, phone or district..."
+            >
+
+            <select id="statusFilter">
+                <option value="all">All Applications</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="suspended">Suspended</option>
+            </select>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Contact</th>
+                        <th>Location</th>
+                        <th>Vehicle</th>
+                        <th>Application Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="partnerRows">
+
+                    <tr>
+                        <td colspan="7" class="loading">
+                            Loading applications...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <div class="footer-brand">
+        MALAWI <span>MARKET</span>
+    </div>
+
+    <p>One marketplace. Every shop. Smarter shopping.</p>
+
+    <p>© 2026 Malawi Market. All rights reserved.</p>
+
+</footer>
+
+
+<script>
+
+// =====================================
+// SUPABASE CONFIGURATION
+// =====================================
+
+const SUPABASE_URL =
+"https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const ADMIN_ID =
+"815474dc-ddda-4e37-ae89-56aa0ff3ad80";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// =====================================
+// DATA
+// =====================================
+
+let partners = [];
+let currentUser = null;
+
+
+// =====================================
+// HELPERS
+// =====================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+
+}
+
+
+function formatDate(value) {
+
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "—";
+
+    return date.toLocaleDateString("en-MW", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+
+}
+
+
+function statusClass(status) {
+
+    return ["pending", "approved", "rejected", "suspended"]
+        .includes(status) ? status : "pending";
+
+}
+
+
+// =====================================
+// MESSAGES
+// =====================================
+
+function showError(message) {
+
+    const box = document.getElementById("errorMessage");
+
+    box.textContent = message;
+
+    box.style.display = "block";
+
+    document.getElementById("successMessage").style.display = "none";
+
+}
+
+
+function showSuccess(message) {
+
+    const box = document.getElementById("successMessage");
+
+    box.textContent = message;
+
+    box.style.display = "block";
+
+    document.getElementById("errorMessage").style.display = "none";
+
+}
+
+
+// =====================================
+// ADMIN AUTHENTICATION
+// =====================================
+
+async function checkAdmin() {
+
+    const {
+        data: { user },
+        error
+    } = await db.auth.getUser();
+
+    if (error || !user) {
+
+        window.location.href = "seller-login.html";
+
+        return false;
+
+    }
+
+    currentUser = user;
+
+    if (user.id !== ADMIN_ID) {
+
+        document.querySelector(".container").innerHTML = `
+            <section class="panel" style="text-align:center;padding:50px;">
+                <h2 style="color:#a52d2d;margin-bottom:12px;">
+                    Access Denied
+                </h2>
+
+                <p>
+                    This page is restricted to authorised administrators.
+                </p>
+            </section>
+        `;
+
+        return false;
+
+    }
+
+    return true;
+
+}
+
+
+// =====================================
+// LOAD DELIVERY PARTNERS
+// =====================================
+
+async function loadPartners() {
+
+    document.getElementById("partnerRows").innerHTML = `
+        <tr>
+            <td colspan="7" class="loading">
+                Loading delivery partners...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const { data, error } = await db
+            .from("delivery_partners")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        partners = data || [];
+
+        updateStatistics();
+
+        renderPartners();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showError(
+            "Unable to load delivery partners: " + error.message
+        );
+
+        document.getElementById("partnerRows").innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    Unable to load applications.
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+// =====================================
+// UPDATE STATISTICS
+// =====================================
+
+function updateStatistics() {
+
+    const statuses = partners.map(partner => partner.status);
+
+    document.getElementById("totalCount").textContent =
+        partners.length;
+
+    document.getElementById("pendingCount").textContent =
+        statuses.filter(status => status === "pending").length;
+
+    document.getElementById("approvedCount").textContent =
+        statuses.filter(status => status === "approved").length;
+
+    document.getElementById("rejectedCount").textContent =
+        statuses.filter(status => status === "rejected").length;
+
+    document.getElementById("suspendedCount").textContent =
+        statuses.filter(status => status === "suspended").length;
+
+}
+
+
+// =====================================
+// RENDER PARTNERS
+// =====================================
+
+function renderPartners() {
+
+    const search = document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const filter = document.getElementById("statusFilter").value;
+
+    const filtered = partners.filter(partner => {
+
+        const searchable = [
+            partner.full_name,
+            partner.email,
+            partner.phone,
+            partner.region,
+            partner.district,
+            partner.vehicle_type
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(search) &&
+            (filter === "all" || partner.status === filter);
+
+    });
+
+    document.getElementById("recordCount").textContent =
+        filtered.length + " records";
+
+
+    const tbody = document.getElementById("partnerRows");
+
+
+    if (filtered.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    No delivery partner applications found.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+
+    tbody.innerHTML = filtered.map(partner => {
+
+        let actionButtons = "";
+
+        if (partner.status === "pending") {
+
+            actionButtons = `
+                <button class="action-btn approve-btn"
+                    onclick="updatePartnerStatus('${partner.id}', 'approved')">
+                    Approve
+                </button>
+
+                <button class="action-btn reject-btn"
+                    onclick="updatePartnerStatus('${partner.id}', 'rejected')">
+                    Reject
+                </button>
+            `;
+
+        } else if (partner.status === "approved") {
+
+            actionButtons = `
+                <button class="action-btn suspend-btn"
+                    onclick="updatePartnerStatus('${partner.id}', 'suspended')">
+                    Suspend
+                </button>
+            `;
+
+        } else if (
+            partner.status === "suspended" ||
+            partner.status === "rejected"
+        ) {
+
+            actionButtons = `
+                <button class="action-btn restore-btn"
+                    onclick="updatePartnerStatus('${partner.id}', 'approved')">
+                    Reinstate
+                </button>
+            `;
+
+        }
+
+
+        return `
+
+            <tr>
+
+                <td>
+                    <strong>${escapeHTML(partner.full_name)}</strong>
+
+                    <div class="small">
+                        ID: ${escapeHTML(partner.id.slice(0, 8))}
+                    </div>
+                </td>
+
+                <td>
+                    ${escapeHTML(partner.email)}
+
+                    <div class="small">
+                        ${escapeHTML(partner.phone)}
+                    </div>
+                </td>
+
+                <td>
+                    ${escapeHTML(partner.district)}
+
+                    <div class="small">
+                        ${escapeHTML(partner.region)}
+                    </div>
+                </td>
+
+                <td>
+                    ${escapeHTML(partner.vehicle_type)}
+                </td>
+
+                <td>
+                    ${escapeHTML(formatDate(partner.created_at))}
+                </td>
+
+                <td>
+                    <span class="status ${statusClass(partner.status)}">
+                        ${escapeHTML(partner.status)}
+                    </span>
+                </td>
+
+                <td>
+                    <div class="actions">
+                        ${actionButtons || "—"}
+                    </div>
+                </td>
+
+            </tr>
+
+        `;
+
+    }).join("");
+
+}
+
+
+// =====================================
+// CHANGE PARTNER STATUS
+// =====================================
+
+async function updatePartnerStatus(partnerId, newStatus) {
+
+    const partner = partners.find(item => item.id === partnerId);
+
+    if (!partner) return;
+
+
+    const confirmed = confirm(
+        "Are you sure you want to change " +
+        partner.full_name +
+        "'s status to " +
+        newStatus.toUpperCase() +
+        "?"
+    );
+
+    if (!confirmed) return;
+
+
+    try {
+
+        const { data, error } = await db
+            .from("delivery_partners")
+            .update({
+                status: newStatus,
+                updated_at: new Date().toISOString()
+            })
+            .eq("id", partnerId)
+            .select("id, status")
+            .single();
+
+
+        if (error) throw error;
+
+
+        if (!data || data.status !== newStatus) {
+
+            throw new Error(
+                "The database did not confirm the status update."
+            );
+
+        }
+
+
+        showSuccess(
+            partner.full_name +
+            " has been updated to " +
+            newStatus.toUpperCase() +
+            "."
+        );
+
+
+        await loadPartners();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showError(
+            "Unable to update partner status: " + error.message
+        );
+
+    }
+
+}
+
+
+// =====================================
+// SEARCH AND FILTERS
+// =====================================
+
+document
+    .getElementById("searchInput")
+    .addEventListener("input", renderPartners);
+
+
+document
+    .getElementById("statusFilter")
+    .addEventListener("change", renderPartners);
+
+
+// =====================================
+// START PAGE
+// =====================================
+
+async function initializePage() {
+
+    const authenticated = await checkAdmin();
+
+    if (!authenticated) return;
+
+    await loadPartners();
+
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1023 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Deliveries | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --dark: #063e32;
+    --green: #075c46;
+    --gold: #e5a93d;
+    --light: #f5f8f6;
+    --border: #e3eae6;
+    --text: #24352d;
+    --muted: #718078;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand span,
+.footer-brand span {
+    color: var(--gold);
+}
+
+.header-subtitle {
+    font-size: 12px;
+    color: #c8d9d1;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.header-actions a,
+.header-actions button {
+    padding: 10px 15px;
+    border-radius: 5px;
+    border: none;
+    background: white;
+    color: var(--dark);
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.container {
+    width: 92%;
+    max-width: 1400px;
+    margin: 35px auto;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    color: var(--dark);
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.error {
+    background: #ffe8e8;
+    color: #a52d2d;
+}
+
+.info {
+    background: #e5f0ff;
+    color: #245a9c;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 6px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 27px;
+    color: var(--dark);
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+    color: var(--dark);
+    font-size: 19px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filters input,
+.filters select {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 13px;
+    outline: none;
+    background: white;
+}
+
+.filters input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filters select {
+    min-width: 170px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #f0f5f2;
+}
+
+th {
+    color: var(--dark);
+    text-align: left;
+    padding: 14px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: top;
+}
+
+tbody tr:hover td {
+    background: #fafcfb;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #f0f1f2;
+    color: #606a64;
+}
+
+.status-confirmed {
+    background: #e5efff;
+    color: #245a9c;
+}
+
+.status-processing {
+    background: #fff2d9;
+    color: #986000;
+}
+
+.status-shipped {
+    background: #e5efff;
+    color: #245a9c;
+}
+
+.status-delivered {
+    background: #e3f5e9;
+    color: #18733a;
+}
+
+.status-cancelled {
+    background: #ffe6e6;
+    color: #a52d2d;
+}
+
+.status-other {
+    background: #edf1ef;
+    color: #52635a;
+}
+
+.small-text {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.empty-state,
+.loading {
+    text-align: center;
+    padding: 35px 15px;
+    color: var(--muted);
+}
+
+footer {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 38px 15px;
+    margin-top: 55px;
+}
+
+.footer-brand {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+footer p {
+    color: #c8d9d1;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 18px 4%;
+    }
+
+    .container {
+        width: 94%;
+        margin-top: 25px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="brand">MALAWI <span>MARKET</span></div>
+        <div class="header-subtitle">Seller Delivery Management</div>
+    </div>
+
+    <div class="header-actions">
+        <a href="seller-dashboard.html">Dashboard</a>
+        <button onclick="loadDeliveries()">Refresh</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <h1>My Deliveries</h1>
+        <p>
+            Monitor your customer orders and keep track of their delivery progress.
+        </p>
+    </section>
+
+    <div id="errorMessage" class="message error"></div>
+    <div id="infoMessage" class="message info"></div>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Order Items</p>
+            <h2 id="totalItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending</p>
+            <h2 id="pendingItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Processing</p>
+            <h2 id="processingItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Shipped</p>
+            <h2 id="shippedItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Delivered</p>
+            <h2 id="deliveredItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Delivery Confirmations</p>
+            <h2 id="confirmedItems">0</h2>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h2>Customer Delivery Records</h2>
+            <span class="small-text" id="recordCount">0 records</span>
+        </div>
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search customer, order, product or destination..."
+            >
+
+            <select id="statusFilter">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Destination</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Confirmation</th>
+                        <th>Order Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="deliveryRows">
+                    <tr>
+                        <td colspan="9" class="loading">
+                            Loading your deliveries...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-brand">MALAWI <span>MARKET</span></div>
+    <p>One marketplace. Every shop. Smarter shopping.</p>
+    <p>© 2026 Malawi Market. All rights reserved.</p>
+    <p>Proudly connecting businesses and shoppers across Malawi.</p>
+</footer>
+
+<script>
+
+// =====================================
+// SUPABASE CONFIGURATION
+// =====================================
+
+const SUPABASE_URL =
+"https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// =====================================
+// PAGE DATA
+// =====================================
+
+let currentUser = null;
+let sellerProfile = null;
+
+let sellerItems = [];
+let sellerOrders = [];
+let confirmations = [];
+let deliveryRecords = [];
+
+
+// =====================================
+// MESSAGES
+// =====================================
+
+function showError(message) {
+    const box = document.getElementById("errorMessage");
+    box.textContent = message;
+    box.style.display = "block";
+}
+
+function hideError() {
+    document.getElementById("errorMessage").style.display = "none";
+}
+
+function showInfo(message) {
+    const box = document.getElementById("infoMessage");
+    box.textContent = message;
+    box.style.display = "block";
+}
+
+function hideInfo() {
+    document.getElementById("infoMessage").style.display = "none";
+}
+
+
+// =====================================
+// HTML ESCAPING
+// =====================================
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+
+// =====================================
+// HELPERS
+// =====================================
+
+function getValue(object, keys, fallback = "—") {
+
+    for (const key of keys) {
+        if (
+            object &&
+            object[key] !== undefined &&
+            object[key] !== null &&
+            object[key] !== ""
+        ) {
+            return object[key];
+        }
+    }
+
+    return fallback;
+}
+
+function formatDate(value) {
+
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "—";
+
+    return date.toLocaleDateString("en-MW", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function normalizeStatus(status) {
+    return String(status || "pending")
+        .toLowerCase()
+        .replaceAll("_", " ");
+}
+
+function statusClass(status) {
+
+    const value = normalizeStatus(status);
+
+    if (value === "pending") return "status-pending";
+    if (value === "confirmed") return "status-confirmed";
+    if (value === "processing") return "status-processing";
+    if (value === "shipped") return "status-shipped";
+    if (value === "delivered") return "status-delivered";
+    if (value === "cancelled") return "status-cancelled";
+
+    return "status-other";
+}
+
+
+// =====================================
+// AUTHENTICATION
+// =====================================
+
+async function checkSeller() {
+
+    const {
+        data: { user },
+        error
+    } = await db.auth.getUser();
+
+    if (error || !user) {
+        window.location.href = "seller-login.html";
+        return false;
+    }
+
+    currentUser = user;
+
+    return true;
+}
+
+
+// =====================================
+// LOAD SELLER PROFILE
+// =====================================
+
+async function loadSellerProfile() {
+
+    if (!currentUser || !currentUser.email) {
+        throw new Error("Your account email could not be found.");
+    }
+
+    const { data, error } = await db
+        .from("seller_profiles")
+        .select("*")
+        .eq("email", currentUser.email)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error(
+            "Unable to load seller profile: " + error.message
+        );
+    }
+
+    if (!data) {
+        throw new Error(
+            "No seller profile was found for this account. Please log in using your registered seller account."
+        );
+    }
+
+    sellerProfile = data;
+}
+
+
+// =====================================
+// LOAD SELLER ORDER ITEMS
+// =====================================
+
+async function loadSellerOrders() {
+
+    const { data, error } = await db
+        .from("order_items")
+        .select("*")
+        .eq("seller_id", sellerProfile.id);
+
+    if (error) {
+        throw new Error(
+            "Unable to load your order items: " + error.message
+        );
+    }
+
+    sellerItems = data || [];
+
+    if (sellerItems.length === 0) {
+        sellerOrders = [];
+        confirmations = [];
+        return;
+    }
+
+    const orderIds = [
+        ...new Set(
+            sellerItems.map(item => item.order_id).filter(Boolean)
+        )
+    ];
+
+    const itemIds = sellerItems.map(item => item.id);
+
+    const [ordersResult, confirmationsResult] = await Promise.all([
+
+        db
+            .from("orders")
+            .select("*")
+            .in("id", orderIds),
+
+        db
+            .from("delivery_confirmations")
+            .select("*")
+            .in("order_item_id", itemIds)
+
+    ]);
+
+    if (ordersResult.error) {
+        throw new Error(
+            "Unable to load customer order details: " +
+            ordersResult.error.message
+        );
+    }
+
+    sellerOrders = ordersResult.data || [];
+
+    if (confirmationsResult.error) {
+        console.warn(
+            "Delivery confirmations could not be loaded:",
+            confirmationsResult.error.message
+        );
+
+        confirmations = [];
+    } else {
+        confirmations = confirmationsResult.data || [];
+    }
+}
+
+
+// =====================================
+// BUILD DELIVERY RECORDS
+// =====================================
+
+function buildDeliveryRecords() {
+
+    deliveryRecords = sellerItems.map(item => {
+
+        const order = sellerOrders.find(order =>
+            String(order.id) === String(item.order_id)
+        );
+
+        const confirmation = confirmations.find(record =>
+            String(record.order_item_id) === String(item.id)
+        );
+
+        return {
+            item,
+            order: order || {},
+            confirmation: confirmation || null
+        };
+    });
+}
+
+
+// =====================================
+// UPDATE STATISTICS
+// =====================================
+
+function updateStatistics() {
+
+    const statuses = deliveryRecords.map(record =>
+        normalizeStatus(
+            getValue(
+                record.item,
+                ["item_status", "status"],
+                "pending"
+            )
+        )
+    );
+
+    document.getElementById("totalItems").textContent =
+        deliveryRecords.length;
+
+    document.getElementById("pendingItems").textContent =
+        statuses.filter(status => status === "pending").length;
+
+    document.getElementById("processingItems").textContent =
+        statuses.filter(status => status === "processing").length;
+
+    document.getElementById("shippedItems").textContent =
+        statuses.filter(status => status === "shipped").length;
+
+    document.getElementById("deliveredItems").textContent =
+        statuses.filter(status => status === "delivered").length;
+
+    document.getElementById("confirmedItems").textContent =
+        confirmations.length;
+}
+
+
+// =====================================
+// RENDER DELIVERY TABLE
+// =====================================
+
+function renderDeliveries() {
+
+    const search = document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const filter = document.getElementById("statusFilter").value;
+
+    const filtered = deliveryRecords.filter(record => {
+
+        const item = record.item;
+        const order = record.order;
+
+        const status = normalizeStatus(
+            getValue(
+                item,
+                ["item_status", "status"],
+                "pending"
+            )
+        );
+
+        const customer = getValue(
+            order,
+            ["customer_name", "full_name", "name"],
+            ""
+        );
+
+        const phone = getValue(
+            order,
+            ["customer_phone", "phone", "phone_number"],
+            ""
+        );
+
+        const destination = [
+            getValue(order, ["region"], ""),
+            getValue(order, ["district"], ""),
+            getValue(order, ["address", "delivery_address"], "")
+        ].join(" ");
+
+        const product = getValue(
+            item,
+            ["product_name", "name", "title"],
+            ""
+        );
+
+        const searchable = [
+            item.order_id,
+            customer,
+            phone,
+            destination,
+            product
+        ].join(" ").toLowerCase();
+
+        let statusMatches =
+            filter === "all" || status === filter;
+
+        if (filter === "confirmed") {
+            statusMatches = Boolean(record.confirmation);
+        }
+
+        return searchable.includes(search) && statusMatches;
+    });
+
+    document.getElementById("recordCount").textContent =
+        filtered.length + " records";
+
+    const tbody = document.getElementById("deliveryRows");
+
+    if (filtered.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="empty-state">
+                    No delivery records found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(record => {
+
+        const item = record.item;
+        const order = record.order;
+        const confirmation = record.confirmation;
+
+        const customer = getValue(
+            order,
+            ["customer_name", "full_name", "name"]
+        );
+
+        const phone = getValue(
+            order,
+            ["customer_phone", "phone", "phone_number"]
+        );
+
+        const destination = [
+            getValue(order, ["region"], ""),
+            getValue(order, ["district"], ""),
+            getValue(order, ["address", "delivery_address"], "")
+        ].filter(value => value && value !== "—").join(", ") || "—";
+
+        const product = getValue(
+            item,
+            ["product_name", "name", "title"],
+            "Order item"
+        );
+
+        const quantity = getValue(item, ["quantity"]);
+
+        const status = getValue(
+            item,
+            ["item_status", "status"],
+            "pending"
+        );
+
+        return `
+            <tr>
+
+                <td>
+                    <strong>
+                        ${escapeHTML(String(item.order_id || "").slice(0, 8))}
+                    </strong>
+                </td>
+
+                <td>${escapeHTML(customer)}</td>
+
+                <td>${escapeHTML(phone)}</td>
+
+                <td>${escapeHTML(destination)}</td>
+
+                <td>${escapeHTML(product)}</td>
+
+                <td>${escapeHTML(quantity)}</td>
+
+                <td>
+                    <span class="status ${statusClass(status)}">
+                        ${escapeHTML(normalizeStatus(status))}
+                    </span>
+                </td>
+
+                <td>
+                    ${
+                        confirmation
+                        ? `
+                            <span class="status status-delivered">
+                                Confirmed
+                            </span>
+                            <div class="small-text">
+                                ${escapeHTML(formatDate(confirmation.created_at))}
+                            </div>
+                        `
+                        : `
+                            <span class="status status-pending">
+                                Not confirmed
+                            </span>
+                        `
+                    }
+                </td>
+
+                <td>
+                    ${escapeHTML(formatDate(order.created_at))}
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+}
+
+
+// =====================================
+// MAIN LOADING FUNCTION
+// =====================================
+
+async function loadDeliveries() {
+
+    hideError();
+    hideInfo();
+
+    document.getElementById("deliveryRows").innerHTML = `
+        <tr>
+            <td colspan="9" class="loading">
+                Loading your deliveries...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const authenticated = await checkSeller();
+
+        if (!authenticated) return;
+
+        await loadSellerProfile();
+
+        await loadSellerOrders();
+
+        buildDeliveryRecords();
+
+        updateStatistics();
+
+        renderDeliveries();
+
+        if (deliveryRecords.length === 0) {
+            showInfo(
+                "You currently have no customer order items assigned to your shop."
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Seller delivery error:", error);
+
+        showError(
+            error.message ||
+            "Something went wrong while loading your deliveries."
+        );
+
+        document.getElementById("deliveryRows").innerHTML = `
+            <tr>
+                <td colspan="9" class="empty-state">
+                    Unable to load delivery records.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// =====================================
+// SEARCH AND FILTERS
+// =====================================
+
+document
+    .getElementById("searchInput")
+    .addEventListener("input", renderDeliveries);
+
+document
+    .getElementById("statusFilter")
+    .addEventListener("change", renderDeliveries);
+
+
+// =====================================
+// START PAGE
+// =====================================
+
+loadDeliveries();
+
+</script>
+
+</body>
+</html>

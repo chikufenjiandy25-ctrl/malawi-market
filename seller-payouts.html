@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Payouts | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --dark: #063e32;
+    --green: #075c46;
+    --gold: #e5a93d;
+    --background: #f5f7f6;
+    --white: #ffffff;
+    --text: #172b25;
+    --muted: #73817b;
+    --border: #e5ebe8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.header-actions a,
+.header-actions button {
+    padding: 10px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,.25);
+    color: white;
+    background: transparent;
+    cursor: pointer;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-size: 29px;
+    margin-bottom: 9px;
+}
+
+.heading p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 17px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: white;
+    padding: 23px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.summary-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.summary-card h2 {
+    font-size: 25px;
+    color: var(--dark);
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-header h2 {
+    font-size: 18px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    padding: 17px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    background: #f8faf9;
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+td {
+    color: var(--text);
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.status-paid {
+    color: #087443;
+    background: #e7f7ee;
+}
+
+.status-pending {
+    color: #996000;
+    background: #fff3d9;
+}
+
+.status-processing {
+    color: #2459a6;
+    background: #eaf1ff;
+}
+
+.status-failed {
+    color: #b42318;
+    background: #ffeded;
+}
+
+.empty {
+    padding: 45px 20px;
+    text-align: center;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.notice {
+    margin-top: 22px;
+    padding: 16px 18px;
+    background: #fff8e9;
+    border-left: 4px solid var(--gold);
+    border-radius: 5px;
+    color: #75531c;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.message {
+    margin-bottom: 18px;
+    padding: 13px 16px;
+    border-radius: 6px;
+    display: none;
+    font-size: 13px;
+}
+
+.error {
+    display: block;
+    color: #a32222;
+    background: #fff0f0;
+}
+
+footer {
+    text-align: center;
+    padding: 30px 15px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width:600px) {
+    .heading h1 {
+        font-size: 24px;
+    }
+
+    .container {
+        margin-top: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MALAWI <span>MARKET</span></div>
+
+    <div class="header-actions">
+        <a href="seller-dashboard.html">Dashboard</a>
+        <a href="seller-products.html">My Products</a>
+        <button onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>My Payouts</h1>
+        <p>Track your recorded seller payouts and payment history.</p>
+    </section>
+
+    <div id="message" class="message"></div>
+
+    <section class="summary">
+
+        <div class="summary-card">
+            <p>Total Completed Payouts</p>
+            <h2 id="completedTotal">MK 0.00</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Pending Payouts</p>
+            <h2 id="pendingTotal">MK 0.00</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Processing Payouts</p>
+            <h2 id="processingTotal">MK 0.00</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Failed Payouts</p>
+            <h2 id="failedTotal">MK 0.00</h2>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-header">
+            <h2>Payout History</h2>
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Reference</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Payment Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="payoutRows">
+                    <tr>
+                        <td colspan="5" class="empty">
+                            Loading payout history...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="notice">
+        <strong>Important:</strong> This page displays payout records stored in Malawi Market.
+        A payout marked as completed represents a recorded database status, not independent
+        proof that money reached a seller's account. Actual transfers must be completed and
+        verified through an authorised payment process.
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Malawi Market. One marketplace. Every shop. Smarter shopping.
+</footer>
+
+<script>
+const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentSellerId = null;
+
+function money(value) {
+    return "MK " + Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function showError(message) {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message error";
+}
+
+function statusClass(status) {
+    const classes = {
+        paid: "status-paid",
+        pending: "status-pending",
+        processing: "status-processing",
+        failed: "status-failed"
+    };
+
+    return classes[status] || "status-pending";
+}
+
+async function loadPayouts() {
+
+    const {
+        data: { user },
+        error: authError
+    } = await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+        window.location.href = "seller-login.html";
+        return;
+    }
+
+    const { data: seller, error: sellerError } =
+        await supabaseClient
+            .from("seller_profiles")
+            .select("id")
+            .eq("id", user.id)
+            .maybeSingle();
+
+    if (sellerError || !seller) {
+        showError("Unable to load your seller profile.");
+        return;
+    }
+
+    currentSellerId = seller.id;
+
+    const { data, error } = await supabaseClient
+        .from("seller_payouts")
+        .select("id, payout_amount, payout_status, payout_reference, created_at, paid_at")
+        .eq("seller_id", currentSellerId)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        showError("Unable to load payout history. Please check your database permissions.");
+        document.getElementById("payoutRows").innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">
+                    Payout history could not be loaded.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    renderPayouts(data || []);
+}
+
+function renderPayouts(payouts) {
+
+    let completed = 0;
+    let pending = 0;
+    let processing = 0;
+    let failed = 0;
+
+    payouts.forEach(payout => {
+
+        const amount = Number(payout.payout_amount || 0);
+
+        if (payout.payout_status === "paid") completed += amount;
+        if (payout.payout_status === "pending") pending += amount;
+        if (payout.payout_status === "processing") processing += amount;
+        if (payout.payout_status === "failed") failed += amount;
+
+    });
+
+    document.getElementById("completedTotal").textContent = money(completed);
+    document.getElementById("pendingTotal").textContent = money(pending);
+    document.getElementById("processingTotal").textContent = money(processing);
+    document.getElementById("failedTotal").textContent = money(failed);
+
+    const rows = document.getElementById("payoutRows");
+
+    if (!payouts.length) {
+        rows.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">
+                    <strong>No payout records yet.</strong><br>
+                    Your payout history will appear here when records are created.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    rows.innerHTML = payouts.map(payout => {
+
+        const created = payout.created_at
+            ? new Date(payout.created_at).toLocaleDateString()
+            : "—";
+
+        const paid = payout.paid_at
+            ? new Date(payout.paid_at).toLocaleDateString()
+            : "—";
+
+        const reference = payout.payout_reference || "Not provided";
+
+        const status = payout.payout_status || "pending";
+
+        return `
+            <tr>
+                <td>${created}</td>
+                <td>${escapeHTML(reference)}</td>
+                <td><strong>${money(payout.payout_amount)}</strong></td>
+                <td>
+                    <span class="status ${statusClass(status)}">
+                        ${escapeHTML(status)}
+                    </span>
+                </td>
+                <td>${paid}</td>
+            </tr>
+        `;
+
+    }).join("");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+async function logout() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        showError("Logout failed. Please try again.");
+        return;
+    }
+
+    window.location.href = "seller-login.html";
+}
+
+loadPayouts();
+</script>
+
+</body>
+</html>

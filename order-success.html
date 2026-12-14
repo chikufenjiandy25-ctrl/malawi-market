@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Confirmed | Malawi Market</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #222;
+        }
+
+        .success-container {
+            width: 92%;
+            max-width: 850px;
+            margin: 40px auto;
+        }
+
+        .success-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 85px;
+            height: 85px;
+            background: #dcfce7;
+            color: #087b45;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            margin: 0 auto 20px;
+        }
+
+        .success-card h1 {
+            font-size: 29px;
+            margin-bottom: 12px;
+            color: #087b45;
+        }
+
+        .success-subtitle {
+            color: #777;
+            line-height: 1.7;
+        }
+
+        .order-reference-box {
+            background: #f0faf5;
+            border: 1px dashed #087b45;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .order-reference-box h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .order-reference {
+            font-size: 16px;
+            font-weight: bold;
+            color: #087b45;
+            overflow-wrap: anywhere;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .detail-card {
+            background: #f9fafb;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .detail-card h3 {
+            font-size: 15px;
+            margin-bottom: 15px;
+            color: #087b45;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row span:first-child {
+            color: #777;
+        }
+
+        .detail-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .order-total {
+            font-size: 20px;
+            color: #087b45;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #fef3c7;
+            color: #92400e;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .products-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .products-section h2 {
+            font-size: 19px;
+            margin-bottom: 15px;
+        }
+
+        .product-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .product-row:last-child {
+            border-bottom: none;
+        }
+
+        .product-info {
+            min-width: 0;
+        }
+
+        .product-info strong {
+            display: block;
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .product-info small {
+            color: #777;
+        }
+
+        .product-price {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .payment-action {
+            margin: 25px auto;
+        }
+
+        .payment-action button {
+            padding: 13px 25px;
+            border: none;
+            border-radius: 7px;
+            background: #087b45;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .payment-action button:hover {
+            background: #066638;
+        }
+
+        .payment-action button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #paymentMessage {
+            margin: 15px;
+            font-size: 13px;
+            font-weight: bold;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .sandbox-notice {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            padding: 14px;
+            border-radius: 8px;
+            color: #9a3412;
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .action-buttons a {
+            display: inline-block;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .track-button {
+            background: #087b45;
+            color: white;
+        }
+
+        .shopping-button {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .account-button {
+            background: #111827;
+            color: white;
+        }
+
+        .loading {
+            padding: 50px 15px;
+            color: #777;
+        }
+
+        .error-box {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 20px;
+            border-radius: 9px;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media(max-width: 600px) {
+
+            .success-card {
+                padding: 30px 16px;
+            }
+
+            .success-card h1 {
+                font-size: 23px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .success-container {
+                width: 94%;
+            }
+
+            .product-row {
+                font-size: 12px;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header class="header">
+
+        <a href="index.html" class="logo">MALAWI MARKET</a>
+
+        <nav class="navigation">
+            <a href="index.html">Home</a>
+            <a href="shops.html">Discover Shops</a>
+            <a href="my-orders.html">My Orders</a>
+            <a href="customer-notification.html">Notifications</a>
+            <a href="customer-account.html">My Account</a>
+        </nav>
+
+    </header>
+
+
+    <main class="success-container">
+
+        <div class="success-card" id="successCard">
+
+            <div class="loading" id="loadingMessage">
+                Loading your order information...
+            </div>
+
+
+            <div id="orderContent" class="hidden">
+
+                <div class="success-icon">✓</div>
+
+                <h1>Order Successfully Placed!</h1>
+
+                <p class="success-subtitle">
+                    Thank you for shopping with Malawi Market.
+                    Your order has been received successfully.
+                </p>
+
+
+                <div class="order-reference-box">
+
+                    <h3>YOUR ORDER REFERENCE</h3>
+
+                    <p class="order-reference" id="orderReference">
+                        Loading...
+                    </p>
+
+                </div>
+
+
+                <!-- ORDER AND PAYMENT DETAILS -->
+
+                <div class="details-grid">
+
+                    <div class="detail-card">
+
+                        <h3>📦 Order Information</h3>
+
+                        <div class="detail-row">
+                            <span>Order Status</span>
+                            <strong id="orderStatus">Loading...</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>Order Date</span>
+                            <strong id="orderDate">Loading...</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>Order Total</span>
+                            <strong class="order-total" id="orderTotal">
+                                Loading...
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-card">
+
+                        <h3>💳 Payment Information</h3>
+
+                        <div class="detail-row">
+                            <span>Payment Method</span>
+                            <strong id="paymentMethod">Loading...</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>Payment Status</span>
+                            <strong id="paymentStatus">Loading...</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>Payment Type</span>
+                            <strong>Sandbox Demo</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DELIVERY INFORMATION -->
+
+                <div class="products-section">
+
+                    <h2>🚚 Delivery Information</h2>
+
+                    <div class="detail-card">
+
+                        <div class="detail-row">
+                            <span>Recipient</span>
+                            <strong id="deliveryName">Loading...</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>Phone Number</span>
+                            <strong id="deliveryPhone">Loading...</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>Region</span>
+                            <strong id="deliveryRegion">Loading...</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>District</span>
+                            <strong id="deliveryDistrict">Loading...</strong>
+                        </div>
+
+                        <div class="detail-row">
+                            <span>Address</span>
+                            <strong id="deliveryAddress">Loading...</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ORDERED PRODUCTS -->
+
+                <div class="products-section">
+
+                    <h2>🛍️ Ordered Products</h2>
+
+                    <div id="orderedProducts" class="detail-card">
+                        Loading products...
+                    </div>
+
+                </div>
+
+
+                <!-- PAYMENT ACTION -->
+
+                <div class="payment-action">
+
+                    <button id="sandboxPaymentButton" hidden>
+                        Create Sandbox Payment
+                    </button>
+
+                    <p id="paymentMessage"></p>
+
+                </div>
+
+
+                <div class="sandbox-notice">
+
+                    <strong>Sandbox Environment:</strong>
+
+                    This payment system is for testing only.
+                    No real money will be transferred.
+                    Payment records created here are simulated.
+
+                </div>
+
+
+                <p class="success-subtitle">
+                    Keep your order reference for future tracking.
+                </p>
+
+
+                <!-- PAGE ACTIONS -->
+
+                <div class="action-buttons">
+
+                    <a href="#" id="trackOrderButton" class="track-button">
+                        Track My Order
+                    </a>
+
+                    <a href="index.html" class="shopping-button">
+                        Continue Shopping
+                    </a>
+
+                    <a href="customer-account.html" class="account-button">
+                        My Account
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <div id="errorMessage" class="error-box hidden"></div>
+
+        </div>
+
+    </main>
+
+
+    <footer class="footer">
+
+        <p>© 2026 Malawi Market. All rights reserved.</p>
+
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <script>
+
+        // =========================================
+        // MALAWI MARKET - ORDER SUCCESS SYSTEM
+        // =========================================
+
+
+        // =========================================
+        // 1. SUPABASE CONNECTION
+        // =========================================
+
+        const supabaseClient = window.supabase.createClient(
+
+            "https://herakzhxduzvtxhkvbez.supabase.co",
+
+            "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F"
+
+        );
+
+
+        // =========================================
+        // 2. PAGE ELEMENTS
+        // =========================================
+
+        const loadingMessage =
+            document.getElementById("loadingMessage");
+
+        const orderContent =
+            document.getElementById("orderContent");
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+        const orderReference =
+            document.getElementById("orderReference");
+
+        const orderStatus =
+            document.getElementById("orderStatus");
+
+        const orderDate =
+            document.getElementById("orderDate");
+
+        const orderTotal =
+            document.getElementById("orderTotal");
+
+        const paymentMethod =
+            document.getElementById("paymentMethod");
+
+        const paymentStatus =
+            document.getElementById("paymentStatus");
+
+        const deliveryName =
+            document.getElementById("deliveryName");
+
+        const deliveryPhone =
+            document.getElementById("deliveryPhone");
+
+        const deliveryRegion =
+            document.getElementById("deliveryRegion");
+
+        const deliveryDistrict =
+            document.getElementById("deliveryDistrict");
+
+        const deliveryAddress =
+            document.getElementById("deliveryAddress");
+
+        const orderedProducts =
+            document.getElementById("orderedProducts");
+
+        const paymentButton =
+            document.getElementById("sandboxPaymentButton");
+
+        const paymentMessage =
+            document.getElementById("paymentMessage");
+
+        const trackOrderButton =
+            document.getElementById("trackOrderButton");
+
+
+        // =========================================
+        // 3. PAYMENT NAMES
+        // =========================================
+
+        const paymentNames = {
+
+            airtel_money: "Airtel Money",
+
+            tnm_mpamba: "TNM Mpamba",
+
+            visa: "Visa",
+
+            mastercard: "Mastercard",
+
+            bank_transfer: "Bank Transfer",
+
+            cash_on_delivery: "Cash on Delivery"
+
+        };
+
+
+        // =========================================
+        // 4. STATUS NAMES
+        // =========================================
+
+        const paymentStatusNames = {
+
+            unpaid: "Unpaid",
+
+            pending: "Awaiting Payment",
+
+            successful: "Payment Successful",
+
+            failed: "Payment Failed",
+
+            refunded: "Refunded"
+
+        };
+
+
+        const orderStatusNames = {
+
+            pending: "Pending",
+
+            confirmed: "Confirmed",
+
+            processing: "Processing",
+
+            shipped: "Shipped",
+
+            delivered: "Delivered",
+
+            cancelled: "Cancelled"
+
+        };
+
+
+        // =========================================
+        // 5. GLOBAL VARIABLES
+        // =========================================
+
+        let currentOrder = null;
+
+        let paymentInProgress = false;
+
+
+        // =========================================
+        // 6. FORMAT CURRENCY
+        // =========================================
+
+        function formatCurrency(amount) {
+
+            return "MWK " + Number(amount || 0).toLocaleString(
+                "en-US",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            );
+
+        }
+
+
+        // =========================================
+        // 7. FORMAT DATE
+        // =========================================
+
+        function formatDate(date) {
+
+            if (!date) return "Unavailable";
+
+            return new Date(date).toLocaleString("en-GB", {
+
+                day: "2-digit",
+
+                month: "short",
+
+                year: "numeric",
+
+                hour: "2-digit",
+
+                minute: "2-digit"
+
+            });
+
+        }
+
+
+        // =========================================
+        // 8. SHOW ERROR
+        // =========================================
+
+        function showError(message) {
+
+            loadingMessage.classList.add("hidden");
+
+            orderContent.classList.add("hidden");
+
+            errorMessage.textContent = message;
+
+            errorMessage.classList.remove("hidden");
+
+        }
+
+
+        // =========================================
+        // 9. LOAD ORDER INFORMATION
+        // =========================================
+
+        async function loadOrderInformation() {
+
+            const orderId = new URLSearchParams(
+
+                window.location.search
+
+            ).get("id");
+
+
+            if (!orderId) {
+
+                showError(
+                    "No order reference was found. Please check your order history."
+                );
+
+                return;
+
+            }
+
+
+            orderReference.textContent = orderId;
+
+            trackOrderButton.href =
+                "order-details.html?id=" +
+                encodeURIComponent(orderId);
+
+
+            try {
+
+                // Check authenticated customer.
+
+                const {
+
+                    data: userData,
+
+                    error: authError
+
+                } = await supabaseClient.auth.getUser();
+
+
+                if (authError) throw authError;
+
+
+                if (!userData.user) {
+
+                    showError(
+                        "Please log in using the account that placed this order to view its details."
+                    );
+
+                    return;
+
+                }
+
+
+                // Fetch the customer's order.
+
+                const {
+
+                    data: order,
+
+                    error: orderError
+
+                } = await supabaseClient
+
+                    .from("orders")
+
+                    .select(`
+                        id,
+                        customer_id,
+                        order_status,
+                        payment_method,
+                        payment_status,
+                        total_amount,
+                        created_at,
+                        delivery_name,
+                        delivery_phone,
+                        delivery_region,
+                        delivery_district,
+                        delivery_address
+                    `)
+
+                    .eq("id", orderId)
+
+                    .eq("customer_id", userData.user.id)
+
+                    .maybeSingle();
+
+
+                if (orderError) throw orderError;
+
+
+                if (!order) {
+
+                    showError(
+                        "This order could not be found in your account."
+                    );
+
+                    return;
+
+                }
+
+
+                currentOrder = order;
+
+
+                // Load order items.
+
+                const {
+
+                    data: items,
+
+                    error: itemsError
+
+                } = await supabaseClient
+
+                    .from("order_items")
+
+                    .select(`
+                        id,
+                        product_name,
+                        quantity,
+                        unit_price,
+                        item_status
+                    `)
+
+                    .eq("order_id", order.id);
+
+
+                if (itemsError) throw itemsError;
+
+
+                // Display information.
+
+                displayOrder(order, items || []);
+
+
+                loadingMessage.classList.add("hidden");
+
+                errorMessage.classList.add("hidden");
+
+                orderContent.classList.remove("hidden");
+
+
+            } catch (error) {
+
+                console.error("Order loading error:", error);
+
+                showError(
+                    "Unable to load order information: " + error.message
+                );
+
+            }
+
+        }
+
+
+        // =========================================
+        // 10. DISPLAY ORDER INFORMATION
+        // =========================================
+
+        function displayOrder(order, items) {
+
+            orderReference.textContent = order.id;
+
+
+            // Order information.
+
+            orderStatus.textContent =
+
+                orderStatusNames[order.order_status] ||
+
+                order.order_status ||
+
+                "Unknown";
+
+
+            orderDate.textContent =
+                formatDate(order.created_at);
+
+
+            orderTotal.textContent =
+                formatCurrency(order.total_amount);
+
+
+            // Payment information.
+
+            paymentMethod.textContent =
+
+                paymentNames[order.payment_method] ||
+
+                "Not specified";
+
+
+            paymentStatus.textContent =
+
+                paymentStatusNames[order.payment_status] ||
+
+                "Unknown";
+
+
+            // Delivery information.
+
+            deliveryName.textContent =
+                order.delivery_name || "Not provided";
+
+
+            deliveryPhone.textContent =
+                order.delivery_phone || "Not provided";
+
+
+            deliveryRegion.textContent =
+                order.delivery_region || "Not provided";
+
+
+            deliveryDistrict.textContent =
+                order.delivery_district || "Not provided";
+
+
+            deliveryAddress.textContent =
+                order.delivery_address || "Not provided";
+
+
+            // Display ordered products.
+
+            displayProducts(items);
+
+
+            // Update payment button.
+
+            updatePaymentButton();
+
+        }
+
+
+        // =========================================
+        // 11. DISPLAY ORDERED PRODUCTS
+        // =========================================
+
+        function displayProducts(items) {
+
+            orderedProducts.innerHTML = "";
+
+
+            if (!items.length) {
+
+                orderedProducts.textContent =
+                    "No order items were found.";
+
+                return;
+
+            }
+
+
+            items.forEach(item => {
+
+                const row = document.createElement("div");
+
+                row.className = "product-row";
+
+
+                const info = document.createElement("div");
+
+                info.className = "product-info";
+
+
+                const name = document.createElement("strong");
+
+                name.textContent =
+                    item.product_name || "Product";
+
+
+                const quantity = document.createElement("small");
+
+                quantity.textContent =
+                    "Quantity: " + item.quantity;
+
+
+                const status = document.createElement("small");
+
+                status.style.display = "block";
+
+                status.style.marginTop = "5px";
+
+                status.textContent =
+                    "Status: " +
+                    (orderStatusNames[item.item_status] ||
+                    item.item_status ||
+                    "Pending");
+
+
+                info.append(name, quantity, status);
+
+
+                const price = document.createElement("div");
+
+                price.className = "product-price";
+
+                price.textContent = formatCurrency(
+
+                    Number(item.unit_price) *
+
+                    Number(item.quantity)
+
+                );
+
+
+                row.append(info, price);
+
+                orderedProducts.appendChild(row);
+
+            });
+
+        }
+
+
+        // =========================================
+        // 12. UPDATE PAYMENT BUTTON
+        // =========================================
+
+        function updatePaymentButton() {
+
+            if (!currentOrder) return;
+
+
+            const method = currentOrder.payment_method;
+
+            const status = currentOrder.payment_status;
+
+
+            const isCashOnDelivery =
+
+                method === "cash_on_delivery";
+
+
+            const canCreatePayment =
+
+                !isCashOnDelivery &&
+
+                ["unpaid", "failed"].includes(status);
+
+
+            paymentButton.hidden = !canCreatePayment;
+
+
+            if (isCashOnDelivery) {
+
+                paymentMessage.textContent =
+                    "Payment is due on delivery.";
+
+            }
+
+            else if (status === "pending") {
+
+                paymentMessage.textContent =
+                    "A sandbox payment attempt is already pending.";
+
+            }
+
+            else if (status === "successful") {
+
+                paymentMessage.textContent =
+                    "Payment has been confirmed.";
+
+            }
+
+            else if (status === "failed") {
+
+                paymentMessage.textContent =
+                    "The previous payment attempt failed. You can create another sandbox payment record.";
+
+            }
+
+            else if (status === "refunded") {
+
+                paymentMessage.textContent =
+                    "This payment has been refunded.";
+
+            }
+
+            else {
+
+                paymentMessage.textContent =
+                    "Your order is awaiting payment.";
+
+            }
+
+        }
+
+
+        // =========================================
+        // 13. CREATE SANDBOX PAYMENT
+        // =========================================
+
+        paymentButton.addEventListener("click", async function() {
+
+            if (!currentOrder || paymentInProgress) return;
+
+
+            paymentInProgress = true;
+
+
+            paymentButton.disabled = true;
+
+            paymentButton.textContent =
+                "Creating Sandbox Payment...";
+
+
+            paymentMessage.textContent =
+                "Creating simulated payment record...";
+
+
+            try {
+
+                const {
+
+                    data,
+
+                    error
+
+                } = await supabaseClient.rpc(
+
+                    "create_sandbox_payment",
+
+                    {
+
+                        p_order_id: currentOrder.id
+
+                    }
+
+                );
+
+
+                if (error) throw error;
+
+
+                if (!data) {
+
+                    throw new Error(
+                        "No sandbox payment reference was returned."
+                    );
+
+                }
+
+
+                paymentMessage.textContent =
+
+                    "Sandbox payment record created successfully. Reference: " +
+
+                    data;
+
+
+                // Refresh order information.
+
+                await loadOrderInformation();
+
+
+            } catch (error) {
+
+                console.error("Sandbox payment error:", error);
+
+
+                paymentMessage.textContent =
+
+                    "Sandbox payment could not be created: " +
+
+                    error.message;
+
+            }
+
+
+            finally {
+
+                paymentInProgress = false;
+
+
+                paymentButton.disabled = false;
+
+
+                paymentButton.textContent =
+                    "Create Sandbox Payment";
+
+
+                updatePaymentButton();
+
+            }
+
+        });
+
+
+        // =========================================
+        // 14. INITIALIZE PAGE
+        // =========================================
+
+        loadOrderInformation();
+
+
+    </script>
+
+</body>
+
+</html>

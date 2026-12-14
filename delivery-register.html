@@ -1,0 +1,808 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Become a Delivery Partner | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --dark: #063e32;
+    --green: #075c46;
+    --gold: #e5a93d;
+    --light: #f5f8f6;
+    --border: #e1e9e4;
+    --text: #26372e;
+    --muted: #718078;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+}
+
+header {
+    background: var(--dark);
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    color: white;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+header a {
+    background: white;
+    color: var(--dark);
+    text-decoration: none;
+    padding: 11px 17px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.hero {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 55px 20px 85px;
+}
+
+.hero h1 {
+    font-size: 34px;
+    margin-bottom: 13px;
+}
+
+.hero p {
+    color: #d0e0d8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.container {
+    width: 92%;
+    max-width: 760px;
+    margin: -45px auto 55px;
+    position: relative;
+}
+
+.form-card {
+    background: white;
+    padding: 35px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 35px rgba(0,0,0,.06);
+}
+
+.form-card h2 {
+    color: var(--dark);
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 27px;
+    line-height: 1.6;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 19px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--dark);
+}
+
+input,
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 13px;
+    background: white;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--green);
+}
+
+input[readonly] {
+    background: #f0f4f1;
+    color: var(--muted);
+}
+
+.submit-btn {
+    width: 100%;
+    background: var(--dark);
+    color: white;
+    padding: 15px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 25px;
+}
+
+.submit-btn:hover {
+    background: var(--green);
+}
+
+.submit-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.success {
+    background: #e5f5e9;
+    color: #176c36;
+}
+
+.error {
+    background: #ffe8e8;
+    color: #a52d2d;
+}
+
+.notice {
+    margin-top: 22px;
+    padding: 15px;
+    background: #fff7e8;
+    border-left: 4px solid var(--gold);
+    color: #76571f;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+footer {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+.footer-brand {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.footer-brand span {
+    color: var(--gold);
+}
+
+footer p {
+    color: #c8d9d1;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@media(max-width: 600px) {
+    .form-card {
+        padding: 23px 17px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+
+    .hero h1 {
+        font-size: 26px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        MALAWI <span>MARKET</span>
+    </div>
+
+    <a href="index.html">Back to Marketplace</a>
+
+</header>
+
+
+<section class="hero">
+
+    <h1>Become a Delivery Partner</h1>
+
+    <p>
+        Join Malawi Market's delivery network and help connect
+        shoppers with businesses across Malawi.
+    </p>
+
+</section>
+
+
+<main class="container">
+
+    <div class="form-card">
+
+        <h2>Delivery Partner Application</h2>
+
+        <p class="description">
+            Complete the information below to apply to become
+            a Malawi Market delivery partner.
+        </p>
+
+        <div id="successMessage" class="message success"></div>
+        <div id="errorMessage" class="message error"></div>
+
+        <form id="registrationForm">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+
+                    <label>Full Name</label>
+
+                    <input
+                        type="text"
+                        id="fullName"
+                        placeholder="Enter your full name"
+                        maxlength="100"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        readonly
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        placeholder="e.g. 0991234567"
+                        maxlength="20"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Region</label>
+
+                    <select id="region" required>
+
+                        <option value="">Select region</option>
+
+                        <option value="Central Region">
+                            Central Region
+                        </option>
+
+                        <option value="Northern Region">
+                            Northern Region
+                        </option>
+
+                        <option value="Southern Region">
+                            Southern Region
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>District</label>
+
+                    <select id="district" required disabled>
+
+                        <option value="">Select district</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>Vehicle Type</label>
+
+                    <select id="vehicleType" required>
+
+                        <option value="">Select vehicle</option>
+
+                        <option value="bicycle">Bicycle</option>
+
+                        <option value="motorcycle">Motorcycle</option>
+
+                        <option value="car">Car</option>
+
+                        <option value="van">Van</option>
+
+                        <option value="other">Other</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="submit-btn"
+                id="submitBtn"
+            >
+                Submit Application
+            </button>
+
+        </form>
+
+
+        <div class="notice">
+
+            <strong>Application information</strong><br>
+
+            Submitting an application does not automatically
+            make you an approved delivery partner.
+
+            Your application will be reviewed by Malawi Market
+            administration before you can receive delivery assignments.
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<footer>
+
+    <div class="footer-brand">
+        MALAWI <span>MARKET</span>
+    </div>
+
+    <p>One marketplace. Every shop. Smarter shopping.</p>
+
+    <p>© 2026 Malawi Market. All rights reserved.</p>
+
+</footer>
+
+
+<script>
+
+// ======================================
+// SUPABASE CONFIGURATION
+// ======================================
+
+const SUPABASE_URL =
+"https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// ======================================
+// MALAWI DISTRICTS
+// ======================================
+
+const districts = {
+
+    "Central Region": [
+        "Dedza",
+        "Dowa",
+        "Kasungu",
+        "Lilongwe",
+        "Mchinji",
+        "Nkhotakota",
+        "Ntcheu",
+        "Ntchisi",
+        "Salima"
+    ],
+
+    "Northern Region": [
+        "Chitipa",
+        "Karonga",
+        "Likoma",
+        "Mzimba",
+        "Nkhata Bay",
+        "Rumphi"
+    ],
+
+    "Southern Region": [
+        "Balaka",
+        "Blantyre",
+        "Chikwawa",
+        "Chiradzulu",
+        "Machinga",
+        "Mangochi",
+        "Mulanje",
+        "Mwanza",
+        "Nsanje",
+        "Phalombe",
+        "Thyolo",
+        "Zomba",
+        "Neno"
+    ]
+
+};
+
+
+// ======================================
+// ELEMENTS
+// ======================================
+
+const form = document.getElementById("registrationForm");
+
+const submitBtn = document.getElementById("submitBtn");
+
+const regionSelect = document.getElementById("region");
+
+const districtSelect = document.getElementById("district");
+
+let currentUser = null;
+
+
+// ======================================
+// MESSAGES
+// ======================================
+
+function showError(message) {
+
+    const box = document.getElementById("errorMessage");
+
+    box.textContent = message;
+
+    box.style.display = "block";
+
+    document.getElementById("successMessage").style.display = "none";
+}
+
+
+function showSuccess(message) {
+
+    const box = document.getElementById("successMessage");
+
+    box.textContent = message;
+
+    box.style.display = "block";
+
+    document.getElementById("errorMessage").style.display = "none";
+}
+
+
+// ======================================
+// AUTHENTICATION
+// ======================================
+
+async function checkAuthentication() {
+
+    const {
+        data: { user },
+        error
+    } = await db.auth.getUser();
+
+    if (error || !user) {
+
+        showError(
+            "Please log in using your Malawi Market account before applying."
+        );
+
+        form.querySelectorAll("input, select, button")
+            .forEach(element => element.disabled = true);
+
+        return false;
+    }
+
+    currentUser = user;
+
+    document.getElementById("email").value = user.email || "";
+
+    return true;
+}
+
+
+// ======================================
+// LOAD DISTRICTS
+// ======================================
+
+regionSelect.addEventListener("change", function() {
+
+    const selectedRegion = this.value;
+
+    districtSelect.innerHTML =
+        '<option value="">Select district</option>';
+
+    if (!selectedRegion || !districts[selectedRegion]) {
+
+        districtSelect.disabled = true;
+
+        return;
+    }
+
+    districts[selectedRegion].forEach(district => {
+
+        const option = document.createElement("option");
+
+        option.value = district;
+
+        option.textContent = district;
+
+        districtSelect.appendChild(option);
+
+    });
+
+    districtSelect.disabled = false;
+
+});
+
+
+// ======================================
+// CHECK EXISTING APPLICATION
+// ======================================
+
+async function checkExistingApplication() {
+
+    const { data, error } = await db
+        .from("delivery_partners")
+        .select("id, status")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+
+        throw new Error(error.message);
+
+    }
+
+    if (data) {
+
+        form.querySelectorAll("input, select, button")
+            .forEach(element => element.disabled = true);
+
+        const status = data.status;
+
+        showSuccess(
+            "You have already submitted a delivery partner application. Current application status: " +
+            status.toUpperCase() +
+            "."
+        );
+
+        return true;
+
+    }
+
+    return false;
+
+}
+
+
+// ======================================
+// SUBMIT APPLICATION
+// ======================================
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!currentUser) {
+
+        showError("Please log in before submitting your application.");
+
+        return;
+
+    }
+
+    const fullName =
+        document.getElementById("fullName").value.trim();
+
+    const email = currentUser.email;
+
+    const phone =
+        document.getElementById("phone").value.trim();
+
+    const region =
+        document.getElementById("region").value;
+
+    const district =
+        document.getElementById("district").value;
+
+    const vehicleType =
+        document.getElementById("vehicleType").value;
+
+
+    if (!fullName || !phone || !region || !district || !vehicleType) {
+
+        showError("Please complete all required fields.");
+
+        return;
+
+    }
+
+
+    if (!/^[0-9+()\-\s]{7,20}$/.test(phone)) {
+
+        showError("Please enter a valid phone number.");
+
+        return;
+
+    }
+
+
+    submitBtn.disabled = true;
+
+    submitBtn.textContent = "Submitting Application...";
+
+
+    try {
+
+        const alreadyApplied = await checkExistingApplication();
+
+        if (alreadyApplied) return;
+
+
+        const { error } = await db
+            .from("delivery_partners")
+            .insert({
+
+                user_id: currentUser.id,
+
+                full_name: fullName,
+
+                email: email,
+
+                phone: phone,
+
+                region: region,
+
+                district: district,
+
+                vehicle_type: vehicleType,
+
+                status: "pending"
+
+            });
+
+
+        if (error) {
+
+            throw error;
+
+        }
+
+
+        form.reset();
+
+        document.getElementById("email").value = email;
+
+        form.querySelectorAll("input, select, button")
+            .forEach(element => element.disabled = true);
+
+        showSuccess(
+            "Your application has been submitted successfully! " +
+            "Malawi Market administration will review it before approval."
+        );
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        showError(
+            "Application submission failed: " + error.message
+        );
+
+        submitBtn.disabled = false;
+
+        submitBtn.textContent = "Submit Application";
+
+    }
+
+});
+
+
+// ======================================
+// START PAGE
+// ======================================
+
+async function initializePage() {
+
+    try {
+
+        const authenticated = await checkAuthentication();
+
+        if (!authenticated) return;
+
+        await checkExistingApplication();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showError(
+            "Unable to load your application details: " +
+            error.message
+        );
+
+    }
+
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>

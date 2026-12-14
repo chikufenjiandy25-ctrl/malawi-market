@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Seller Orders | Malawi Market</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">MALAWI MARKET</a>
+
+        <nav class="navigation">
+            <a href="seller-dashboard.html">Dashboard</a>
+            <a href="seller-products.html">My Products</a>
+            <a href="seller-orders.html">Orders</a>
+        </nav>
+    </header>
+
+    <main class="directory-container">
+
+        <h1>Seller Orders 📦</h1>
+
+        <p>Manage orders containing your products.</p>
+
+        <div id="sellerOrdersMessage">
+            Loading orders...
+        </div>
+
+        <div id="sellerOrdersContainer"></div>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Malawi Market. All rights reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        const sellerOrdersSupabase = window.supabase.createClient(
+            "https://herakzhxduzvtxhkvbez.supabase.co",
+            "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F"
+        );
+
+        const sellerOrdersMessage =
+            document.getElementById("sellerOrdersMessage");
+
+        const sellerOrdersContainer =
+            document.getElementById("sellerOrdersContainer");
+
+        const allowedStatuses = [
+            "pending",
+            "confirmed",
+            "processing",
+            "shipped",
+            "delivered",
+            "cancelled"
+        ];
+
+        async function loadSellerOrders() {
+
+            const { data: userData, error: userError } =
+                await sellerOrdersSupabase.auth.getUser();
+
+            if (userError || !userData.user) {
+                sellerOrdersMessage.textContent =
+                    "Please log in to your seller account.";
+
+                return;
+            }
+
+            const sellerId = userData.user.id;
+
+            const { data: items, error } = await sellerOrdersSupabase
+                .from("order_items")
+                .select(`
+                    id,
+                    order_id,
+                    product_name,
+                    quantity,
+                    unit_price,
+                    item_status,
+                    created_at,
+                    orders (
+                        id,
+                        total_amount,
+                        delivery_name,
+                        delivery_phone,
+                        delivery_region,
+                        delivery_district,
+                        delivery_address,
+                        created_at
+                    )
+                `)
+                .eq("seller_id", sellerId)
+                .order("created_at", { ascending: false });
+
+            if (error) {
+
+                console.error(error);
+
+                sellerOrdersMessage.textContent =
+                    "Unable to load orders: " + error.message;
+
+                return;
+            }
+
+            sellerOrdersContainer.innerHTML = "";
+
+            if (!items || items.length === 0) {
+
+                sellerOrdersMessage.textContent =
+                    "You haven't received any orders yet.";
+
+                return;
+            }
+
+            sellerOrdersMessage.textContent =
+                "You have " + items.length + " ordered product item(s).";
+
+            items.forEach(item => {
+
+                const order = item.orders;
+
+                if (!order) return;
+
+                const card = document.createElement("div");
+
+                card.style.cssText =
+                    "background:white;padding:20px;margin:20px 0;border-radius:12px;border:1px solid #ddd;";
+
+                const heading = document.createElement("h2");
+                heading.textContent =
+                    "Order #" + item.order_id.substring(0, 8);
+
+                const product = document.createElement("h3");
+                product.textContent = item.product_name;
+
+                const quantity = document.createElement("p");
+                quantity.textContent = "Quantity: " + item.quantity;
+
+                const price = document.createElement("p");
+                price.textContent =
+                    "Unit Price: MK " +
+                    Number(item.unit_price).toLocaleString();
+
+                const subtotal = document.createElement("p");
+                subtotal.textContent =
+                    "Your Product Total: MK " +
+                    (Number(item.unit_price) * Number(item.quantity))
+                    .toLocaleString();
+
+                const customer = document.createElement("h3");
+                customer.textContent = "Delivery Details";
+
+                const customerName = document.createElement("p");
+                customerName.textContent =
+                    "Customer: " + order.delivery_name;
+
+                const phone = document.createElement("p");
+                phone.textContent =
+                    "Phone: " + order.delivery_phone;
+
+                const location = document.createElement("p");
+                location.textContent =
+                    order.delivery_region + " Region, " +
+                    order.delivery_district;
+
+                const address = document.createElement("p");
+                address.textContent =
+                    "Address: " + order.delivery_address;
+
+                const statusHeading = document.createElement("h3");
+                statusHeading.textContent = "Update Product Status";
+
+                const statusSelect = document.createElement("select");
+
+                allowedStatuses.forEach(status => {
+
+                    const option = document.createElement("option");
+
+                    option.value = status;
+                    option.textContent =
+                        status.charAt(0).toUpperCase() + status.slice(1);
+
+                    statusSelect.appendChild(option);
+
+                });
+
+                statusSelect.value =
+                    allowedStatuses.includes(item.item_status)
+                    ? item.item_status
+                    : "pending";
+
+                const updateButton = document.createElement("button");
+
+                updateButton.textContent = "Update Status";
+                updateButton.className = "product-button";
+
+                const resultMessage = document.createElement("p");
+
+                updateButton.addEventListener("click", async function() {
+
+                    updateButton.disabled = true;
+                    updateButton.textContent = "Updating...";
+
+                    const { error: updateError } =
+                        await sellerOrdersSupabase.rpc(
+                            "update_seller_order_item_status",
+                            {
+                                p_item_id: item.id,
+                                p_status: statusSelect.value
+                            }
+                        );
+
+                    if (updateError) {
+
+                        console.error(updateError);
+
+                        resultMessage.textContent =
+                            "Update failed: " + updateError.message;
+
+                    } else {
+
+                        resultMessage.textContent =
+                            "Product status updated successfully!";
+
+                        item.item_status = statusSelect.value;
+
+                    }
+
+                    updateButton.disabled = false;
+                    updateButton.textContent = "Update Status";
+
+                });
+
+                card.append(
+                    heading,
+                    product,
+                    quantity,
+                    price,
+                    subtotal,
+                    customer,
+                    customerName,
+                    phone,
+                    location,
+                    address,
+                    statusHeading,
+                    statusSelect,
+                    updateButton,
+                    resultMessage
+                );
+
+                sellerOrdersContainer.appendChild(card);
+
+            });
+
+        }
+
+        loadSellerOrders();
+
+    </script>
+
+</body>
+</html>

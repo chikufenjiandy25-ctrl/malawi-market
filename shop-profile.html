@@ -1,0 +1,2431 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Shop Profile | Malawi Market</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --green: #075c46;
+    --green-dark: #063e32;
+    --green-light: #e9f5ef;
+    --gold: #e5a93d;
+    --dark: #17231f;
+    --muted: #718078;
+    --border: #e5ece7;
+    --background: #f6f8f7;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--dark);
+    font-family: 'DM Sans', sans-serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+/* TOP BAR */
+
+.top-bar {
+    background: var(--green-dark);
+    color: white;
+    padding: 10px 4%;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* HEADER */
+
+.header {
+    background: white;
+    padding: 18px 4%;
+    min-height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-family: 'Manrope', sans-serif;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--green-dark);
+    letter-spacing: -1.5px;
+    white-space: nowrap;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.search-box {
+    display: flex;
+    width: min(450px, 40%);
+    height: 46px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    overflow: hidden;
+    background: #f8faf9;
+}
+
+.search-box input {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0 18px;
+    flex: 1;
+    min-width: 0;
+}
+
+.search-box button {
+    width: 55px;
+    border: none;
+    color: white;
+    background: var(--green);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.header-actions a {
+    color: var(--dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.header-actions a:hover {
+    color: var(--green);
+}
+
+/* NAVIGATION */
+
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 15px 4%;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.navigation a {
+    color: #435149;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.navigation a:hover {
+    color: var(--green);
+}
+
+/* SHOP COVER */
+
+.shop-cover {
+    position: relative;
+    min-height: 240px;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(229,169,61,.25), transparent 25%),
+        linear-gradient(115deg, #052e25, #075c46 65%, #087b59);
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+}
+
+.shop-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(3,35,27,.68),
+        rgba(3,35,27,.15)
+    );
+    pointer-events: none;
+}
+
+.cover-decoration {
+    position: absolute;
+    width: 370px;
+    height: 370px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+    right: 7%;
+    top: -190px;
+}
+
+.cover-decoration.second {
+    width: 260px;
+    height: 260px;
+    right: 25%;
+    top: 100px;
+}
+
+.cover-content {
+    position: relative;
+    z-index: 2;
+    width: min(1200px, 92%);
+    min-height: 240px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    color: white;
+    gap: 28px;
+}
+
+/* SHOP BRANDING */
+
+.shop-logo {
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: white;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 12px 35px rgba(0,0,0,.2);
+    border: 4px solid white;
+}
+
+.shop-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+}
+
+.logo-placeholder {
+    font-size: 55px;
+}
+
+.shop-identity {
+    flex: 1;
+    min-width: 0;
+    padding: 20px 0;
+}
+
+.shop-name-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.shop-name-line h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(27px, 4vw, 42px);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.verified-icon {
+    background: #9be8bd;
+    color: #075c46;
+    width: 29px;
+    height: 29px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 900;
+}
+
+.verified-label {
+    display: inline-block;
+    background: rgba(155,232,189,.17);
+    border: 1px solid rgba(155,232,189,.4);
+    color: #baf0d0;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.shop-location {
+    margin: 12px 0;
+    font-size: 14px;
+    color: rgba(255,255,255,.9);
+}
+
+.shop-category {
+    display: inline-block;
+    background: #baf0d0;
+    color: #064a35;
+    padding: 7px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.shop-description {
+    color: rgba(255,255,255,.9);
+    line-height: 1.7;
+    max-width: 650px;
+    font-size: 13px;
+    margin: 13px 0;
+}
+
+.hero-rating {
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.hero-rating span {
+    color: var(--gold);
+    font-size: 18px;
+}
+
+/* FOLLOW SHOP */
+
+.follow-area {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 17px;
+}
+
+.follow-button {
+    border: 1px solid white;
+    background: white;
+    color: var(--green-dark);
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+    min-width: 145px;
+}
+
+.follow-button:hover:not(:disabled) {
+    background: #e9f5ef;
+    transform: translateY(-1px);
+}
+
+.follow-button.following {
+    background: transparent;
+    color: white;
+    border-color: rgba(255,255,255,.75);
+}
+
+.follow-button.following:hover:not(:disabled) {
+    background: rgba(255,255,255,.13);
+}
+
+.follow-button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.follow-count {
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.follow-message {
+    width: 100%;
+    font-size: 11px;
+    color: #d8f5e4;
+    min-height: 15px;
+}
+
+/* TRUST STRIP */
+
+.trust-strip {
+    width: min(1200px, 92%);
+    margin: -25px auto 30px;
+    position: relative;
+    z-index: 3;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.06);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 20px;
+}
+
+.trust-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 5px 15px;
+    border-right: 1px solid var(--border);
+}
+
+.trust-item:last-child {
+    border-right: none;
+}
+
+.trust-icon {
+    font-size: 27px;
+}
+
+.trust-item strong {
+    display: block;
+    font-size: 13px;
+}
+
+.trust-item small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* MAIN CONTENT */
+
+.profile-container {
+    width: min(1200px, 92%);
+    margin: 0 auto 65px;
+}
+
+.content-layout {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.left-column {
+    display: grid;
+    gap: 18px;
+}
+
+.panel,
+.products-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(20,50,35,.025);
+}
+
+.section-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+}
+
+/* RATINGS */
+
+.rating-overview {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 18px 0 22px;
+}
+
+.big-star {
+    font-size: 50px;
+    color: var(--gold);
+}
+
+.rating-number {
+    font-family: 'Manrope', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.rating-number small {
+    font-size: 17px;
+}
+
+.rating-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.rating-row {
+    display: grid;
+    grid-template-columns: 16px 18px 1fr 35px;
+    gap: 7px;
+    align-items: center;
+    margin: 12px 0;
+    font-size: 12px;
+}
+
+.rating-row .star {
+    color: var(--gold);
+}
+
+.rating-track {
+    height: 9px;
+    background: #e8ece9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.rating-fill {
+    height: 100%;
+    background: var(--green);
+}
+
+/* REVIEWS */
+
+.review-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.review-heading h3 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 17px;
+    margin: 0;
+}
+
+.review-card {
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+}
+
+.review-card:first-child {
+    border-top: none;
+    padding-top: 0;
+}
+
+.review-top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.review-avatar {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    background: var(--green-light);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+.review-author {
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.review-stars {
+    color: var(--gold);
+    font-size: 14px;
+    margin-top: 3px;
+}
+
+.review-text {
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 12px 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.review-date {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* PRODUCTS */
+
+.products-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.products-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.product-count {
+    background: var(--green-light);
+    color: var(--green);
+    padding: 7px 12px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.shop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.shop-product-card {
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: white;
+    transition: .2s ease;
+}
+
+.shop-product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.07);
+}
+
+.shop-product-image {
+    width: 100%;
+    height: 165px;
+    background: #f2f5f3;
+    overflow: hidden;
+}
+
+.shop-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+    transition: transform .3s;
+}
+
+.shop-product-card:hover .shop-product-image img {
+    transform: scale(1.03);
+}
+
+.shop-product-details {
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.shop-product-category {
+    display: inline-block;
+    align-self: flex-start;
+    background: var(--green-light);
+    color: var(--green);
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+
+.shop-product-name {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.shop-product-description {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.shop-product-price {
+    font-family: 'Manrope', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 3px 0 8px;
+}
+
+.shop-stock {
+    font-size: 10px;
+    font-weight: 800;
+    display: inline-block;
+    align-self: flex-start;
+    padding: 5px 9px;
+    margin-bottom: 12px;
+}
+
+.shop-stock.available {
+    background: #dff6e6;
+    color: #167044;
+}
+
+.shop-stock.unavailable {
+    background: #ffe5e5;
+    color: #c62828;
+}
+
+.shop-view-product {
+    display: block;
+    background: var(--green);
+    color: white;
+    text-align: center;
+    padding: 11px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: auto;
+    transition: .2s;
+}
+
+.shop-view-product:hover {
+    background: var(--green-dark);
+}
+
+.empty-message {
+    grid-column: 1 / -1;
+    padding: 30px 15px;
+    text-align: center;
+    color: var(--muted);
+    background: #f8faf9;
+    font-size: 13px;
+}
+
+/* ABOUT */
+
+.about-panel {
+    margin-top: 20px;
+}
+
+.about-panel p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 12px 0 0;
+    overflow-wrap: anywhere;
+}
+
+/* REVIEW FORM */
+
+.write-review {
+    margin-top: 20px;
+}
+
+.write-review > p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.write-review form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.write-review label {
+    font-size: 12px;
+    font-weight: 800;
+    margin-top: 8px;
+}
+
+.write-review select,
+.write-review textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    background: #fbfdfb;
+    outline: none;
+    font-size: 13px;
+}
+
+.write-review select:focus,
+.write-review textarea:focus {
+    border-color: var(--green);
+}
+
+.write-review textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.submit-button {
+    border: none;
+    background: var(--green);
+    color: white;
+    padding: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 7px;
+}
+
+.submit-button:hover {
+    background: var(--green-dark);
+}
+
+.submit-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+#reviewMessage {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* FOOTER */
+
+.footer {
+    background: var(--green-dark);
+    color: white;
+    text-align: center;
+    padding: 28px 15px;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 950px) {
+    .content-layout {
+        grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    .shop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .header {
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        order: 3;
+        width: 100%;
+    }
+}
+
+@media(max-width: 650px) {
+    .top-bar {
+        flex-direction: column;
+        text-align: center;
+        gap: 5px;
+    }
+
+    .header {
+        justify-content: center;
+        padding: 18px 15px;
+    }
+
+    .header-actions {
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .navigation {
+        gap: 20px;
+        padding: 14px 17px;
+    }
+
+    .shop-cover {
+        min-height: 0;
+    }
+
+    .cover-content {
+        flex-direction: column;
+        text-align: center;
+        padding: 30px 0 45px;
+        gap: 15px;
+    }
+
+    .shop-logo {
+        width: 120px;
+        height: 120px;
+    }
+
+    .logo-placeholder {
+        font-size: 43px;
+    }
+
+    .shop-name-line {
+        justify-content: center;
+    }
+
+    .shop-description {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .follow-area {
+        justify-content: center;
+    }
+
+    .trust-strip {
+        grid-template-columns: 1fr;
+        padding: 12px 20px;
+        margin-top: -22px;
+    }
+
+    .trust-item {
+        justify-content: flex-start;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 13px 5px;
+    }
+
+    .trust-item:last-child {
+        border-bottom: none;
+    }
+
+    .profile-container {
+        width: 94%;
+    }
+
+    .content-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .shop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+
+    .products-panel {
+        padding: 15px;
+    }
+
+    .shop-product-image {
+        height: 145px;
+    }
+
+    .shop-product-details {
+        padding: 10px;
+    }
+
+    .shop-product-name {
+        font-size: 12px;
+    }
+
+    .shop-product-price {
+        font-size: 15px;
+    }
+
+    .panel {
+        padding: 19px;
+    }
+}
+
+@media(max-width: 360px) {
+    .shop-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .shop-product-image {
+        height: 210px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <div>📍 Nationwide Shopping Across Malawi 🇲🇼</div>
+    <span>One marketplace. Every shop. Smarter shopping.</span>
+</div>
+
+<header class="header">
+
+    <a href="index.html" class="logo">
+        MALAWI<span>MARKET</span>
+    </a>
+
+    <form class="search-box" id="profileSearchForm">
+        <input
+            type="search"
+            id="profileSearchInput"
+            placeholder="Search products or shops..."
+        >
+        <button type="submit" aria-label="Search">⌕</button>
+    </form>
+
+    <div class="header-actions">
+        <a href="customer-dashboard.html">Account</a>
+        <a href="wishlist.html">♡ Wishlist</a>
+        <a href="cart.html">🛒 Cart</a>
+    </div>
+
+</header>
+
+<nav class="navigation">
+    <a href="index.html">Home</a>
+    <a href="shops.html">Discover Shops</a>
+    <a href="compare.html">Compare Prices</a>
+    <a href="seller-register.html">Become a Seller</a>
+    <a href="seller-login.html">Seller Login</a>
+    <a href="customer-login.html">Customer Login</a>
+</nav>
+
+<!-- SHOP COVER -->
+
+<section class="shop-cover" id="shopCover">
+
+    <div class="cover-decoration"></div>
+    <div class="cover-decoration second"></div>
+
+    <div class="cover-content">
+
+        <div class="shop-logo" id="shopLogo">
+            <span class="logo-placeholder">🏪</span>
+        </div>
+
+        <div class="shop-identity">
+
+            <div class="shop-name-line">
+
+                <h1 id="profileName">Loading shop...</h1>
+
+                <span id="verifiedBadge" class="verified-icon" hidden>
+                    ✓
+                </span>
+
+            </div>
+
+            <p class="shop-location" id="profileLocation">
+                📍 Loading location...
+            </p>
+
+            <span class="shop-category" id="profileCategory">
+                General Shop
+            </span>
+
+            <p class="shop-description" id="profileDescription">
+                Loading shop information...
+            </p>
+
+            <div class="hero-rating" id="heroRating">
+                <span>★</span> Loading ratings...
+            </div>
+
+            <div class="follow-area">
+
+                <button
+                    type="button"
+                    id="followShopButton"
+                    class="follow-button"
+                    disabled
+                >
+                    Loading...
+                </button>
+
+                <span class="follow-count" id="followCount">
+                    Loading followers...
+                </span>
+
+                <div
+                    class="follow-message"
+                    id="followMessage"
+                    role="status"
+                ></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- TRUST STRIP -->
+
+<section class="trust-strip">
+
+    <div class="trust-item">
+        <span class="trust-icon">🛡️</span>
+        <div>
+            <strong id="trustVerification">Marketplace Seller</strong>
+            <small id="trustVerificationText">Shop information available</small>
+        </div>
+    </div>
+
+    <div class="trust-item">
+        <span class="trust-icon">📦</span>
+        <div>
+            <strong>Shop Products</strong>
+            <small>Explore available listings</small>
+        </div>
+    </div>
+
+    <div class="trust-item">
+        <span class="trust-icon">⭐</span>
+        <div>
+            <strong>Customer Reviews</strong>
+            <small>Read approved customer feedback</small>
+        </div>
+    </div>
+
+</section>
+
+<main class="profile-container">
+
+    <div class="content-layout">
+
+        <aside class="left-column">
+
+            <section class="panel">
+
+                <h2 class="section-title">Shop Ratings</h2>
+
+                <div class="rating-overview">
+
+                    <div class="big-star">★</div>
+
+                    <div>
+                        <div class="rating-number" id="averageRating">
+                            0.0 <small>/ 5</small>
+                        </div>
+
+                        <div class="rating-count" id="ratingCount">
+                            No reviews yet
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="ratingBreakdown">
+                    <p style="color:#718078;font-size:12px;">
+                        Rating breakdown will appear here.
+                    </p>
+                </div>
+
+            </section>
+
+            <section class="panel">
+
+                <div class="review-heading">
+                    <h3>Customer Reviews</h3>
+                </div>
+
+                <div id="reviewsList">
+                    <p class="empty-message">Loading reviews...</p>
+                </div>
+
+            </section>
+
+        </aside>
+
+        <div class="right-column">
+
+            <section class="products-panel">
+
+                <div class="products-heading">
+
+                    <div>
+                        <h2 class="section-title">Shop Products</h2>
+                        <p>Discover products available from this shop.</p>
+                    </div>
+
+                    <span class="product-count" id="productCount">
+                        0 Products
+                    </span>
+
+                </div>
+
+                <div class="shop-grid" id="profileProducts">
+
+                    <p class="empty-message">
+                        Loading shop products...
+                    </p>
+
+                </div>
+
+            </section>
+
+            <section class="panel about-panel">
+
+                <h2 class="section-title">About This Shop</h2>
+
+                <p id="aboutDescription">
+                    Loading shop information...
+                </p>
+
+            </section>
+
+            <section class="panel write-review">
+
+                <h2 class="section-title">Share Your Experience</h2>
+
+                <p>
+                    Have you shopped here? Share your experience
+                    and help other customers shop confidently.
+                </p>
+
+                <form id="shopReviewForm">
+
+                    <label for="reviewRating">Your Rating</label>
+
+                    <select id="reviewRating" required>
+                        <option value="">Choose a rating</option>
+                        <option value="5">★★★★★ Excellent</option>
+                        <option value="4">★★★★ Very Good</option>
+                        <option value="3">★★★ Good</option>
+                        <option value="2">★★ Fair</option>
+                        <option value="1">★ Poor</option>
+                    </select>
+
+                    <label for="reviewText">Your Review</label>
+
+                    <textarea
+                        id="reviewText"
+                        placeholder="Tell other customers about your shopping experience..."
+                        maxlength="1000"
+                    ></textarea>
+
+                    <button type="submit" class="submit-button">
+                        Submit Review
+                    </button>
+
+                    <p id="reviewMessage" role="status"></p>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer class="footer">
+    © 2026 Malawi Market.
+    One marketplace. Every shop. Smarter shopping.
+</footer>
+
+<script>
+
+// ==========================================
+// SUPABASE CONNECTION
+// ==========================================
+
+const SUPABASE_URL =
+    "https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const profileSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// ==========================================
+// PAGE ELEMENTS
+// ==========================================
+
+const profileName = document.getElementById("profileName");
+const profileLocation = document.getElementById("profileLocation");
+const profileCategory = document.getElementById("profileCategory");
+const profileDescription = document.getElementById("profileDescription");
+
+const verifiedBadge = document.getElementById("verifiedBadge");
+
+const profileProducts = document.getElementById("profileProducts");
+const reviewsList = document.getElementById("reviewsList");
+
+const followShopButton =
+    document.getElementById("followShopButton");
+
+const followCount =
+    document.getElementById("followCount");
+
+const followMessage =
+    document.getElementById("followMessage");
+
+
+// ==========================================
+// PAGE STATE
+// ==========================================
+
+let currentShop = null;
+let currentCustomer = null;
+let isFollowingShop = false;
+let followActionInProgress = false;
+
+
+// ==========================================
+// AUTOMATIC SHOP VIEW TRACKING
+// ==========================================
+
+async function trackShopView() {
+
+    if (!sellerId) return;
+
+    // Avoid counting repeated refreshes in the same tab session.
+    const trackingKey = "mm_shop_view_" + sellerId;
+
+    if (sessionStorage.getItem(trackingKey)) {
+        return;
+    }
+
+    try {
+
+        const { error } = await profileSupabase
+            .from("shop_analytics_events")
+            .insert({
+                seller_id: sellerId,
+                event_type: "shop_view",
+                product_id: null
+            });
+
+        if (error) {
+
+            console.error("Shop view tracking error:", error);
+
+            return;
+
+        }
+
+        // Remember that this shop was tracked in this tab session.
+        sessionStorage.setItem(trackingKey, "tracked");
+
+        console.log("Shop view recorded successfully.");
+
+    } catch (error) {
+
+        console.error("Shop tracking failed:", error);
+
+    }
+
+}
+
+
+// ==========================================
+// GET SELLER ID FROM URL
+// ==========================================
+
+const urlParams = new URLSearchParams(window.location.search);
+
+const sellerId =
+    urlParams.get("seller_id") ||
+    urlParams.get("sellerId") ||
+    urlParams.get("id");
+
+
+// ==========================================
+// FORMAT PRICE
+// ==========================================
+
+function formatShopPrice(price) {
+
+    return "MK " + Number(price || 0).toLocaleString("en-MW");
+
+}
+
+
+// ==========================================
+// DISPLAY FOLLOWER COUNT
+// ==========================================
+
+function displayFollowerCount(count) {
+
+    const total = Number(count || 0);
+
+    followCount.textContent =
+        total.toLocaleString("en-MW") +
+        (total === 1 ? " follower" : " followers");
+
+}
+
+
+// ==========================================
+// LOAD FOLLOWER COUNT
+// ==========================================
+
+async function loadFollowerCount() {
+
+    if (!sellerId) {
+        displayFollowerCount(0);
+        return;
+    }
+
+    const { data, error } =
+        await profileSupabase.rpc(
+            "get_shop_follower_count",
+            {
+                p_seller_id: sellerId
+            }
+        );
+
+    if (error) {
+
+        console.error("Follower count error:", error);
+
+        followCount.textContent =
+            "Follower count unavailable";
+
+        return;
+
+    }
+
+    displayFollowerCount(data);
+
+}
+
+
+// ==========================================
+// UPDATE FOLLOW BUTTON
+// ==========================================
+
+function updateFollowButton() {
+
+    if (!currentCustomer) {
+
+        followShopButton.textContent =
+            "Log in to Follow";
+
+        followShopButton.classList.remove("following");
+
+        followShopButton.disabled = false;
+
+        return;
+
+    }
+
+    if (isFollowingShop) {
+
+        followShopButton.textContent =
+            "✓ Following";
+
+        followShopButton.classList.add("following");
+
+    } else {
+
+        followShopButton.textContent =
+            "+ Follow Shop";
+
+        followShopButton.classList.remove("following");
+
+    }
+
+    followShopButton.disabled =
+        followActionInProgress;
+
+}
+
+
+// ==========================================
+// CHECK CUSTOMER FOLLOW STATUS
+// ==========================================
+
+async function loadFollowStatus() {
+
+    if (!sellerId) {
+        return;
+    }
+
+    followShopButton.disabled = true;
+
+    followShopButton.textContent = "Loading...";
+
+    followMessage.textContent = "";
+
+    try {
+
+        const { data: sessionData, error: sessionError } =
+            await profileSupabase.auth.getSession();
+
+        if (sessionError) {
+            throw sessionError;
+        }
+
+        currentCustomer =
+            sessionData.session?.user || null;
+
+
+        if (!currentCustomer) {
+
+            isFollowingShop = false;
+
+            updateFollowButton();
+
+            return;
+
+        }
+
+
+        const { data, error } =
+            await profileSupabase
+                .from("shop_followers")
+                .select("id")
+                .eq("seller_id", sellerId)
+                .eq("customer_id", currentCustomer.id)
+                .maybeSingle();
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        isFollowingShop = Boolean(data);
+
+        updateFollowButton();
+
+    } catch (error) {
+
+        console.error("Follow status error:", error);
+
+        followShopButton.textContent =
+            "Follow Shop";
+
+        followShopButton.disabled = true;
+
+        followMessage.textContent =
+            "Could not check your follow status. Refresh the page.";
+
+    }
+
+}
+
+
+// ==========================================
+// FOLLOW OR UNFOLLOW SHOP
+// ==========================================
+
+async function toggleShopFollow() {
+
+    if (!sellerId || !currentShop) {
+        return;
+    }
+
+    if (followActionInProgress) {
+        return;
+    }
+
+
+    followMessage.textContent = "";
+
+
+    const { data: sessionData, error: sessionError } =
+        await profileSupabase.auth.getSession();
+
+    if (sessionError) {
+
+        console.error(sessionError);
+
+        followMessage.textContent =
+            "Could not check your account. Please try again.";
+
+        return;
+
+    }
+
+
+    currentCustomer =
+        sessionData.session?.user || null;
+
+
+    if (!currentCustomer) {
+
+        followMessage.textContent =
+            "Please log in to follow this shop.";
+
+        window.location.href = "customer-login.html";
+
+        return;
+
+    }
+
+
+    followActionInProgress = true;
+
+    followShopButton.disabled = true;
+
+    followShopButton.textContent =
+        isFollowingShop ? "Unfollowing..." : "Following...";
+
+
+    try {
+
+        if (isFollowingShop) {
+
+            const { error } =
+                await profileSupabase
+                    .from("shop_followers")
+                    .delete()
+                    .eq("seller_id", sellerId)
+                    .eq("customer_id", currentCustomer.id);
+
+
+            if (error) {
+                throw error;
+            }
+
+
+            isFollowingShop = false;
+
+            followMessage.textContent =
+                "You have unfollowed this shop.";
+
+        } else {
+
+            const { error } =
+                await profileSupabase
+                    .from("shop_followers")
+                    .insert({
+
+                        seller_id: sellerId,
+
+                        customer_id: currentCustomer.id
+
+                    });
+
+
+            if (error) {
+
+                if (error.code === "23505") {
+
+                    isFollowingShop = true;
+
+                } else {
+
+                    throw error;
+
+                }
+
+            } else {
+
+                isFollowingShop = true;
+
+                followMessage.textContent =
+                    "You are now following this shop!";
+
+            }
+
+        }
+
+
+        await loadFollowerCount();
+
+    } catch (error) {
+
+        console.error("Follow action error:", error);
+
+        followMessage.textContent =
+            "Could not update your follow status. Please try again.";
+
+    } finally {
+
+        followActionInProgress = false;
+
+        updateFollowButton();
+
+    }
+
+}
+
+
+// ==========================================
+// FOLLOW BUTTON EVENT
+// ==========================================
+
+followShopButton.addEventListener(
+    "click",
+    toggleShopFollow
+);
+
+
+// ==========================================
+// UPDATE LOGIN STATE
+// ==========================================
+
+profileSupabase.auth.onAuthStateChange(
+    async function(event, session) {
+
+        currentCustomer = session?.user || null;
+
+        if (currentShop) {
+            await loadFollowStatus();
+        }
+
+    }
+);
+
+
+// ==========================================
+// SHOW SHOP LOGO
+// ==========================================
+
+function displayShopLogo(logoUrl) {
+
+    const logoContainer = document.getElementById("shopLogo");
+
+    logoContainer.innerHTML = "";
+
+    if (!logoUrl) {
+
+        const placeholder = document.createElement("span");
+
+        placeholder.className = "logo-placeholder";
+        placeholder.textContent = "🏪";
+
+        logoContainer.appendChild(placeholder);
+
+        return;
+
+    }
+
+    const image = document.createElement("img");
+
+    image.src = logoUrl;
+    image.alt = "Shop logo";
+
+    image.onerror = function() {
+
+        this.onerror = null;
+
+        logoContainer.innerHTML =
+            '<span class="logo-placeholder">🏪</span>';
+
+    };
+
+    logoContainer.appendChild(image);
+
+}
+
+
+// ==========================================
+// SHOW SHOP COVER
+// ==========================================
+
+function displayShopCover(coverUrl) {
+
+    const cover = document.getElementById("shopCover");
+
+    if (!coverUrl) {
+        return;
+    }
+
+    cover.style.backgroundImage =
+        `url("${coverUrl.replace(/"/g, "%22")}")`;
+
+    cover.style.backgroundSize = "cover";
+    cover.style.backgroundPosition = "center";
+
+}
+
+
+// ==========================================
+// DISPLAY RATING BREAKDOWN
+// ==========================================
+
+function displayRatingBreakdown(reviews) {
+
+    const breakdown =
+        document.getElementById("ratingBreakdown");
+
+    breakdown.innerHTML = "";
+
+    for (let rating = 5; rating >= 1; rating--) {
+
+        const count = reviews.filter(
+            review => Number(review.rating) === rating
+        ).length;
+
+        const percentage = reviews.length
+            ? (count / reviews.length) * 100
+            : 0;
+
+        const row = document.createElement("div");
+        row.className = "rating-row";
+
+        const number = document.createElement("span");
+        number.textContent = rating;
+
+        const star = document.createElement("span");
+        star.className = "star";
+        star.textContent = "★";
+
+        const track = document.createElement("div");
+        track.className = "rating-track";
+
+        const fill = document.createElement("div");
+        fill.className = "rating-fill";
+        fill.style.width = percentage + "%";
+
+        track.appendChild(fill);
+
+        const percent = document.createElement("span");
+        percent.textContent = Math.round(percentage) + "%";
+
+        row.append(number, star, track, percent);
+
+        breakdown.appendChild(row);
+
+    }
+
+}
+
+
+// ==========================================
+// LOAD SHOP INFORMATION
+// ==========================================
+
+async function loadShopProfile() {
+
+    if (!sellerId) {
+
+        profileName.textContent = "Shop not found";
+
+        profileLocation.textContent =
+            "No shop was selected.";
+
+        profileProducts.innerHTML =
+            '<p class="empty-message">Return to Discover Shops and select a shop.</p>';
+
+        reviewsList.innerHTML =
+            '<p class="empty-message">No shop selected.</p>';
+
+        followShopButton.disabled = true;
+
+        followShopButton.textContent = "Unavailable";
+
+        followCount.textContent = "No shop selected";
+
+        return;
+
+    }
+
+
+    const { data: shop, error: shopError } =
+        await profileSupabase
+            .from("approved_shops")
+            .select("*")
+            .eq("seller_id", sellerId)
+            .maybeSingle();
+
+
+    if (shopError || !shop) {
+
+        console.error("Shop profile error:", shopError);
+
+        profileName.textContent = "Shop not found";
+
+        profileLocation.textContent =
+            "This shop is currently unavailable.";
+
+        profileProducts.innerHTML =
+            '<p class="empty-message">We could not find this shop.</p>';
+
+        reviewsList.innerHTML =
+            '<p class="empty-message">Shop reviews are unavailable.</p>';
+
+        followShopButton.disabled = true;
+
+        followShopButton.textContent = "Unavailable";
+
+        followCount.textContent = "Shop unavailable";
+
+        return;
+
+    }
+
+
+    currentShop = shop;
+
+
+    // RECORD SHOP VIEW
+    // One count per shop per browser tab session.
+
+    trackShopView();
+
+
+    // SHOP INFORMATION
+
+    const businessName =
+        shop.business_name || "Malawi Market Shop";
+
+    const description =
+        shop.business_description ||
+        "Welcome to our shop! Explore our available products.";
+
+    profileName.textContent = businessName;
+
+    profileLocation.textContent = [
+        "📍",
+        shop.district,
+        shop.region
+    ].filter(Boolean).join(" ");
+
+    profileCategory.textContent =
+        shop.business_category || "General Shop";
+
+    profileDescription.textContent = description;
+
+    document.getElementById("aboutDescription").textContent =
+        description;
+
+
+    // SHOP LOGO AND COVER
+
+    displayShopLogo(shop.logo_url);
+
+    displayShopCover(shop.cover_image_url);
+
+
+    // VERIFICATION STATUS
+
+    const isVerified = shop.is_verified === true;
+
+    verifiedBadge.hidden = !isVerified;
+
+    document.getElementById("trustVerification").textContent =
+        isVerified ? "Verified Shop" : "Marketplace Seller";
+
+    document.getElementById("trustVerificationText").textContent =
+        isVerified
+            ? "Seller verification completed"
+            : "Seller not yet verified";
+
+
+    // LOAD PRODUCTS, REVIEWS AND FOLLOW INFORMATION
+
+    await Promise.all([
+        loadShopProducts(),
+        loadShopReviews(),
+        loadFollowerCount(),
+        loadFollowStatus()
+    ]);
+
+}
+
+
+// ==========================================
+// LOAD SHOP PRODUCTS
+// ==========================================
+
+async function loadShopProducts() {
+
+    const { data: products, error } =
+        await profileSupabase
+            .from("approved_products_with_shop")
+            .select("*")
+            .eq("seller_id", sellerId)
+            .order("created_at", { ascending: false });
+
+
+    if (error) {
+
+        console.error("Product loading error:", error);
+
+        profileProducts.innerHTML =
+            '<p class="empty-message">Could not load shop products. Please refresh.</p>';
+
+        return;
+
+    }
+
+
+    profileProducts.innerHTML = "";
+
+    document.getElementById("productCount").textContent =
+        (products?.length || 0) + " Products";
+
+
+    if (!products || products.length === 0) {
+
+        profileProducts.innerHTML =
+            '<p class="empty-message">This shop has no approved products yet.</p>';
+
+        return;
+
+    }
+
+
+    products.forEach(product => {
+
+        const card = document.createElement("article");
+        card.className = "shop-product-card";
+
+
+        // IMAGE
+
+        const imageContainer = document.createElement("div");
+
+        imageContainer.className = "shop-product-image";
+
+        const image = document.createElement("img");
+
+        image.src =
+            product.image_url || "images/placeholder.png";
+
+        image.alt =
+            product.product_name || "Shop product";
+
+        image.loading = "lazy";
+
+        image.onerror = function() {
+
+            this.onerror = null;
+            this.src = "images/placeholder.png";
+
+        };
+
+        imageContainer.appendChild(image);
+
+
+        // DETAILS
+
+        const details = document.createElement("div");
+
+        details.className = "shop-product-details";
+
+
+        // CATEGORY
+
+        const category = document.createElement("span");
+
+        category.className = "shop-product-category";
+
+        category.textContent =
+            product.category || "General";
+
+
+        // NAME
+
+        const name = document.createElement("h3");
+
+        name.className = "shop-product-name";
+
+        name.textContent =
+            product.product_name || "Unnamed Product";
+
+
+        // DESCRIPTION
+
+        const description = document.createElement("p");
+
+        description.className = "shop-product-description";
+
+        description.textContent =
+            product.description ||
+            "No product description available.";
+
+
+        // PRICE
+
+        const price = document.createElement("div");
+
+        price.className = "shop-product-price";
+
+        price.textContent =
+            formatShopPrice(product.price);
+
+
+        // STOCK
+
+        const stock = document.createElement("span");
+
+        const stockAmount =
+            Number(product.stock || 0);
+
+        stock.className =
+            stockAmount > 0
+                ? "shop-stock available"
+                : "shop-stock unavailable";
+
+        stock.textContent =
+            stockAmount > 0
+                ? "✓ In Stock"
+                : "Out of Stock";
+
+
+        // VIEW PRODUCT
+
+        const link = document.createElement("a");
+
+        link.href =
+            "product-details.html?id=" +
+            encodeURIComponent(product.id);
+
+        link.className = "shop-view-product";
+
+        link.textContent = "View Product →";
+
+
+        details.append(
+            category,
+            name,
+            description,
+            price,
+            stock,
+            link
+        );
+
+        card.append(imageContainer, details);
+
+        profileProducts.appendChild(card);
+
+    });
+
+}
+
+
+// ==========================================
+// LOAD SHOP REVIEWS
+// ==========================================
+
+async function loadShopReviews() {
+
+    const { data: reviews, error } =
+    await profileSupabase
+        .from("public_shop_reviews")
+        .select("seller_id, rating, review_text, created_at")
+        .eq("seller_id", sellerId)
+        .order("created_at", { ascending: false });
+
+
+    if (error) {
+
+        console.error("Review loading error:", error);
+
+        document.getElementById("averageRating").innerHTML =
+            "— <small>/ 5</small>";
+
+        document.getElementById("ratingCount").textContent =
+            "Ratings unavailable";
+
+        document.getElementById("heroRating").textContent =
+            "Ratings unavailable";
+
+        reviewsList.innerHTML =
+            '<p class="empty-message">Could not load customer reviews.</p>';
+
+        return;
+
+    }
+
+
+    if (!reviews || reviews.length === 0) {
+
+        document.getElementById("averageRating").innerHTML =
+            '0.0 <small>/ 5</small>';
+
+        document.getElementById("ratingCount").textContent =
+            "No reviews yet";
+
+        document.getElementById("heroRating").innerHTML =
+            '<span>★</span> No ratings yet';
+
+        reviewsList.innerHTML =
+            '<p class="empty-message">Be the first to review this shop!</p>';
+
+        displayRatingBreakdown([]);
+
+        return;
+
+    }
+
+
+    // CALCULATE AVERAGE
+
+    const totalRating = reviews.reduce(
+        (total, review) =>
+            total + Number(review.rating),
+        0
+    );
+
+    const averageRating =
+        totalRating / reviews.length;
+
+
+    // DISPLAY SUMMARY
+
+    document.getElementById("averageRating").innerHTML =
+        averageRating.toFixed(1) + ' <small>/ 5</small>';
+
+    document.getElementById("ratingCount").textContent =
+        "(" + reviews.length + " reviews)";
+
+    document.getElementById("heroRating").innerHTML =
+        '<span>★</span> ' +
+        averageRating.toFixed(1) +
+        " / 5 (" + reviews.length + " reviews)";
+
+
+    displayRatingBreakdown(reviews);
+
+
+    // DISPLAY REVIEW CARDS
+
+    reviewsList.innerHTML = "";
+
+    reviews.forEach(review => {
+
+        const card = document.createElement("article");
+
+        card.className = "review-card";
+
+
+        const top = document.createElement("div");
+
+        top.className = "review-top";
+
+
+        const avatar = document.createElement("div");
+
+        avatar.className = "review-avatar";
+
+        avatar.textContent = "C";
+
+
+        const information = document.createElement("div");
+
+
+        const author = document.createElement("div");
+
+        author.className = "review-author";
+
+        author.textContent = "Customer";
+
+
+        const stars = document.createElement("div");
+
+        stars.className = "review-stars";
+
+        stars.textContent =
+            "★".repeat(Number(review.rating));
+
+
+        information.append(author, stars);
+
+        top.append(avatar, information);
+
+
+        const text = document.createElement("p");
+
+        text.className = "review-text";
+
+        text.textContent =
+            review.review_text || "No written comment.";
+
+
+        const date = document.createElement("small");
+
+        date.className = "review-date";
+
+        date.textContent =
+            new Date(review.created_at).toLocaleDateString(
+                "en-MW",
+                {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric"
+                }
+            );
+
+
+        card.append(top, text, date);
+
+        reviewsList.appendChild(card);
+
+    });
+
+}
+
+
+// ==========================================
+// SUBMIT SHOP REVIEW
+// ==========================================
+
+document.getElementById("shopReviewForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const reviewMessage =
+        document.getElementById("reviewMessage");
+
+    const submitButton =
+        this.querySelector('button[type="submit"]');
+
+    submitButton.disabled = true;
+
+    reviewMessage.textContent =
+        "Submitting your review...";
+
+
+    try {
+
+        if (!sellerId) {
+            throw new Error("No shop was selected.");
+        }
+
+
+        const { data: sessionData, error: sessionError } =
+            await profileSupabase.auth.getSession();
+
+        if (sessionError) {
+            throw sessionError;
+        }
+
+
+        const customer =
+            sessionData.session?.user;
+
+
+        if (!customer) {
+
+            reviewMessage.textContent =
+                "Please log in before submitting a review.";
+
+            return;
+
+        }
+
+
+        const rating = Number(
+            document.getElementById("reviewRating").value
+        );
+
+        const reviewText =
+            document.getElementById("reviewText").value.trim();
+
+
+        if (!rating || rating < 1 || rating > 5) {
+
+            reviewMessage.textContent =
+                "Please select a rating.";
+
+            return;
+
+        }
+
+
+        const { error } =
+            await profileSupabase
+                .from("shop_reviews")
+                .insert({
+
+                    seller_id: sellerId,
+
+                    customer_id: customer.id,
+
+                    rating: rating,
+
+                    review_text: reviewText,
+
+                    review_status: "pending"
+
+                });
+
+
+        if (error) {
+
+            console.error("Review submission error:", error);
+
+            reviewMessage.textContent =
+                error.code === "23505"
+                    ? "You have already reviewed this shop."
+                    : "Could not submit your review. Please try again.";
+
+            return;
+
+        }
+
+
+        reviewMessage.textContent =
+            "Thank you! Your review has been submitted for approval.";
+
+        this.reset();
+
+    } catch (error) {
+
+        console.error("Review error:", error);
+
+        reviewMessage.textContent =
+            "Something went wrong. Please try again.";
+
+    } finally {
+
+        submitButton.disabled = false;
+
+    }
+
+});
+
+
+// ==========================================
+// HEADER SEARCH
+// ==========================================
+
+document.getElementById("profileSearchForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const searchTerm =
+        document.getElementById("profileSearchInput")
+            .value.trim();
+
+    if (!searchTerm) {
+        return;
+    }
+
+    window.location.href =
+        "index.html?search=" +
+        encodeURIComponent(searchTerm);
+
+});
+
+
+// ==========================================
+// INITIALIZE PAGE
+// ==========================================
+
+loadShopProfile().catch(error => {
+
+    console.error("Shop profile initialization error:", error);
+
+    profileName.textContent = "Something went wrong.";
+
+    profileProducts.innerHTML =
+        '<p class="empty-message">Unable to load this shop. Please refresh the page.</p>';
+
+});
+
+</script>
+
+</body>
+</html>

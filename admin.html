@@ -1,0 +1,3500 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard | Malawi Market</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+:root {
+    --dark-green: #063e32;
+    --green: #075c46;
+    --emerald: #0b795b;
+    --gold: #e5a93d;
+    --background: #f4f7f5;
+    --white: #ffffff;
+    --text: #18352c;
+    --muted: #718078;
+    --border: #e5ebe7;
+    --red: #c62828;
+    --blue: #1769aa;
+    --shadow: 0 8px 28px rgba(6,62,50,.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+.header {
+    min-height: 76px;
+    padding: 15px 5%;
+    background: var(--dark-green);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 15px rgba(0,0,0,.12);
+}
+
+.logo {
+    color: white;
+    text-decoration: none;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.navigation a {
+    color: #e8f2ed;
+    text-decoration: none;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.navigation a:hover {
+    color: var(--gold);
+    background: rgba(255,255,255,.08);
+}
+
+.seller-registration-hero {
+    padding: 65px 20px;
+    text-align: center;
+    color: white;
+    background: linear-gradient(125deg,#063e32,#087458);
+    border-bottom: 5px solid var(--gold);
+}
+
+.seller-registration-hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(30px,5vw,43px);
+    font-weight: 800;
+}
+
+.seller-registration-hero p {
+    margin: 0;
+    color: #d8e9e1;
+}
+
+.seller-registration-container,
+.admin-section {
+    width: min(1200px,92%);
+    margin: 30px auto;
+    padding: 28px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+}
+
+.admin-login {
+    width: min(440px,100%);
+    margin: 25px auto;
+    padding: 30px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.admin-login h2 {
+    margin: 0 0 24px;
+    color: var(--dark-green);
+    text-align: center;
+}
+
+.admin-login label {
+    display: block;
+    margin: 15px 0 7px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.admin-login input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.admin-login button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    color: white;
+    background: var(--green);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-login button:hover {
+    background: var(--emerald);
+}
+
+#loginMessage {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.admin-section h2,
+.seller-registration-container h2 {
+    margin-top: 0;
+    color: var(--dark-green);
+    font-size: 24px;
+}
+
+.admin-section > p,
+.seller-registration-container > p {
+    color: var(--muted);
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 16px;
+    margin: 25px 0;
+}
+
+.stat-card {
+    padding: 22px;
+    background: #fbfdfc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--emerald);
+    border-radius: 11px;
+}
+
+.stat-card h3 {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat-card p {
+    margin: 0;
+    color: var(--dark-green);
+    font-size: 25px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.application-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.application-controls input,
+.application-controls select,
+.admin-section input,
+.admin-section select {
+    min-width: 170px;
+    max-width: 100%;
+    padding: 12px 14px;
+    color: var(--text);
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.application-controls input {
+    flex: 1;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 3px rgba(11,121,91,.1);
+}
+
+.application-card {
+    margin: 16px 0;
+    padding: 22px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.035);
+    overflow-wrap: anywhere;
+}
+
+.application-card h3 {
+    margin-top: 0;
+    color: var(--dark-green);
+}
+
+.application-card p {
+    margin: 8px 0;
+    color: #52645b;
+    font-size: 14px;
+}
+
+.admin-section button,
+.application-card button {
+    padding: 11px 16px;
+    margin: 8px 7px 5px 0;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.approve-button {
+    color: white;
+    background: #16834a;
+}
+
+.reject-button {
+    color: white;
+    background: var(--red);
+}
+
+.refresh-button {
+    color: white;
+    background: var(--blue);
+}
+
+.logout-button {
+    display: block;
+    margin: 25px auto 5px;
+    padding: 13px 28px;
+    color: white;
+    background: var(--red);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    margin: 10px 0;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.status-pending {
+    color: #856404;
+    background: #fff3cd;
+}
+
+.status-approved {
+    color: #155724;
+    background: #d4edda;
+}
+
+.status-rejected {
+    color: #721c24;
+    background: #f8d7da;
+}
+
+.review-management-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: #fbfdfc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.review-management-section h3 {
+    color: var(--dark-green);
+}
+
+.application-card img {
+    max-width: 100%;
+}
+
+.payout-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 16px;
+    margin: 25px 0;
+}
+
+.payout-card {
+    padding: 22px;
+    background: #fbfdfc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 11px;
+}
+
+.payout-card h3 {
+    margin-top: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.payout-card p {
+    margin: 0;
+    color: var(--dark-green);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.payout-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.payout-table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.payout-table th,
+.payout-table td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 13px;
+}
+
+.payout-table th {
+    color: var(--dark-green);
+    background: #f3f7f4;
+}
+
+.payout-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.payout-pending {
+    color: #856404;
+    background: #fff3cd;
+}
+
+.payout-processing {
+    color: #14549b;
+    background: #e4f0ff;
+}
+
+.payout-paid {
+    color: #167044;
+    background: #dff5e8;
+}
+
+.payout-failed {
+    color: #a32626;
+    background: #ffe5e5;
+}
+
+.payout-action-button {
+    padding: 8px 11px !important;
+    margin: 3px !important;
+}
+
+.payout-note {
+    padding: 15px;
+    background: #fff8e8;
+    border-left: 4px solid var(--gold);
+    border-radius: 7px;
+    color: #71551e;
+    font-size: 13px;
+    margin: 20px 0;
+}
+
+#analyticsMessage,
+#monthlySalesMessage,
+#financialOverviewMessage,
+#activityMessage,
+#bestSellingMessage,
+#salesChartMessage,
+#payoutMessage {
+    color: var(--emerald);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+footer {
+    margin-top: 50px;
+    padding: 25px 15px;
+    color: #dce9e2;
+    background: var(--dark-green);
+    text-align: center;
+    font-size: 13px;
+}
+
+@media(max-width:750px) {
+
+    .header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .navigation {
+        justify-content: center;
+    }
+
+    .seller-registration-container,
+    .admin-section {
+        width: 94%;
+        padding: 18px;
+        margin: 20px auto;
+    }
+
+    .admin-login {
+        padding: 22px;
+    }
+
+    .dashboard-stats,
+    .payout-summary {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px;
+    }
+
+    .stat-card,
+    .payout-card {
+        padding: 15px;
+    }
+
+    .application-card {
+        padding: 17px;
+    }
+
+    .application-controls {
+        flex-direction: column;
+    }
+
+    .application-controls input,
+    .application-controls select,
+    .admin-section input,
+    .admin-section select {
+        width: 100%;
+    }
+}
+
+@media(max-width:420px) {
+
+    .dashboard-stats,
+    .payout-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .navigation a {
+        font-size: 12px;
+        padding: 8px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <a href="index.html" class="logo">
+        MALAWI<span>MARKET</span>
+    </a>
+
+    <nav class="navigation">
+        <a href="index.html">Home</a>
+        <a href="shops.html">Discover Shops</a>
+        <a href="compare.html">Compare Prices</a>
+        <a href="admin.html">Admin Dashboard</a>
+        <a href="customer-register.html">Customer Registration</a>
+        <a href="customer-login.html">Customer Login</a>
+        <a href="admin-commissions.html">Commission Management</a>
+    </nav>
+
+</header>
+
+<main>
+
+<section class="seller-registration-hero">
+
+    <h1>Malawi Market Admin</h1>
+
+    <p>Manage sellers, customers, products and marketplace activity.</p>
+
+</section>
+
+
+<!-- ADMIN LOGIN -->
+
+<section class="seller-registration-container">
+
+    <div class="admin-login">
+
+        <h2>Administrator Login</h2>
+
+        <form id="adminLoginForm">
+
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                id="adminEmail"
+                placeholder="Enter admin email"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="Enter password"
+                required
+            >
+
+            <button type="submit">Login to Dashboard</button>
+
+        </form>
+
+        <p id="loginMessage"></p>
+
+    </div>
+
+
+    <!-- SELLER APPLICATIONS -->
+
+    <div id="applicationsList" style="display:none;">
+
+        <h2>Seller Applications</h2>
+
+        <p>Review and manage business and individual seller applications.</p>
+
+        <div class="application-controls">
+
+            <input
+                type="text"
+                id="applicationSearch"
+                placeholder="Search seller name, owner, contact or seller type..."
+            >
+
+            <select id="applicationFilter">
+
+                <option value="all">All Applications</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+
+            </select>
+
+        </div>
+
+        <div class="dashboard-stats">
+
+            <div class="stat-card">
+                <h3>Total Applications</h3>
+                <p id="totalApplications">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Approved Sellers</h3>
+                <p id="approvedApplications">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Applications</h3>
+                <p id="pendingApplications">0</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Rejected Applications</h3>
+                <p id="rejectedApplications">0</p>
+            </div>
+
+        </div>
+
+        <div id="applicationsData">Loading applications...</div>
+
+        <button type="button" class="refresh-button" id="refreshApplicationsButton">
+            Refresh Applications
+        </button>
+
+    </div>
+
+    <button
+        id="adminLogoutButton"
+        class="logout-button"
+        style="display:none;"
+    >
+        Logout
+    </button>
+
+</section>
+
+
+<!-- MARKETPLACE ANALYTICS -->
+
+<section class="admin-section" id="adminAnalyticsSection" style="display:none;">
+
+    <h2>Marketplace Analytics</h2>
+
+    <p>Monitor Malawi Market's overall performance.</p>
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>Total Customers</h3>
+            <p id="analyticsCustomers">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Sellers</h3>
+            <p id="analyticsSellers">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <p id="analyticsProducts">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <p id="analyticsOrders">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Delivered Orders</h3>
+            <p id="analyticsDelivered">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Cancelled Orders</h3>
+            <p id="analyticsCancelled">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Payments</h3>
+            <p id="analyticsPendingPayments">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Delivered Sales</h3>
+            <p id="analyticsSales">MK 0</p>
+        </div>
+
+    </div>
+
+    <button class="refresh-button" id="refreshAnalyticsButton">
+        Refresh Analytics
+    </button>
+
+    <p id="analyticsMessage"></p>
+
+</section>
+
+
+<!-- MONTHLY SALES -->
+
+<section class="admin-section" id="monthlySalesSection" style="display:none;">
+
+    <h2>Monthly Sales Insights</h2>
+
+    <p>Track delivered sales performance over the last six months.</p>
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>Sales This Month</h3>
+            <p id="currentMonthSales">MK 0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Orders This Month</h3>
+            <p id="currentMonthOrders">0</p>
+        </div>
+
+    </div>
+
+    <div id="monthlySalesData">Loading monthly sales...</div>
+
+    <button class="refresh-button" id="refreshMonthlySalesButton">
+        Refresh Sales Insights
+    </button>
+
+    <p id="monthlySalesMessage"></p>
+
+</section>
+
+
+<!-- FINANCIAL OVERVIEW -->
+
+<section class="admin-section" id="financialOverviewSection" style="display:none;">
+
+    <h2>Financial Overview</h2>
+
+    <p>Monitor Malawi Market's financial performance.</p>
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>Delivered Order Value</h3>
+            <p id="financialDeliveredValue">MK 0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending Payment Value</h3>
+            <p id="financialPendingValue">MK 0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Cancelled Order Value</h3>
+            <p id="financialCancelledValue">MK 0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Recorded Payments</h3>
+            <p id="financialRecordedPayments">MK 0</p>
+        </div>
+
+    </div>
+
+    <div class="application-card">
+        <h3>Payment Method Breakdown</h3>
+        <div id="financialMethodBreakdown">Loading...</div>
+    </div>
+
+    <div class="application-card">
+        <h3>Payment Status Breakdown</h3>
+        <div id="financialStatusBreakdown">Loading...</div>
+    </div>
+
+    <button class="refresh-button" id="refreshFinancialOverviewButton">
+        Refresh Financial Overview
+    </button>
+
+    <p id="financialOverviewMessage"></p>
+
+</section>
+
+
+<!-- ADMIN ACTIVITY LOG -->
+
+<section class="admin-section" id="adminActivitySection" style="display:none;">
+
+    <h2>Admin Activity Log</h2>
+
+    <p>Track important activities performed inside Malawi Market.</p>
+
+    <div class="application-card">
+
+        <input
+            type="text"
+            id="activitySearch"
+            placeholder="Search actions, descriptions or record IDs..."
+            style="width:100%;margin-bottom:15px;"
+        >
+
+        <select id="activityFilter" style="width:100%;margin-bottom:15px;">
+
+            <option value="all">All Activities</option>
+            <option value="seller">Seller Activities</option>
+            <option value="product">Product Activities</option>
+            <option value="review">Review Activities</option>
+            <option value="customer">Customer Activities</option>
+
+        </select>
+
+        <div id="adminActivityList">Loading activity logs...</div>
+
+    </div>
+
+    <button class="refresh-button" id="refreshActivityButton">
+        Refresh Activity Log
+    </button>
+
+    <p id="activityMessage"></p>
+
+</section>
+
+
+<!-- PRODUCT APPROVALS -->
+
+<section class="admin-section" id="productApprovalsSection" style="display:none;">
+
+    <h2>Product Approvals</h2>
+
+    <p>Review products submitted by Malawi Market sellers.</p>
+
+    <div id="adminProducts">Loading submitted products...</div>
+
+</section>
+
+
+<!-- BEST-SELLING PRODUCTS -->
+
+<section class="admin-section" id="bestSellingSection" style="display:none;">
+
+    <h2>🏆 Best-Selling Products</h2>
+
+    <p>Discover the top five products based on completed deliveries.</p>
+
+    <div id="bestSellingProducts">Loading best-selling products...</div>
+
+    <button class="refresh-button" id="refreshBestSellingButton">
+        Refresh Best Sellers
+    </button>
+
+    <p id="bestSellingMessage"></p>
+
+</section>
+
+
+<!-- SELLER PAYOUT MANAGEMENT -->
+
+<section class="admin-section" id="adminPayoutSection" style="display:none;">
+
+    <h2>Seller Payout Management</h2>
+
+    <p>
+        Review payout requests submitted by Malawi Market sellers.
+    </p>
+
+    <div class="payout-note">
+
+        <strong>Important:</strong>
+
+        Payout records are administrative records, not money transfers.
+        Only mark a request as paid after the payment has been independently
+        verified through the approved payment process. Use test records
+        while developing this feature.
+
+    </div>
+
+    <div class="payout-summary">
+
+        <div class="payout-card">
+            <h3>Total Requests</h3>
+            <p id="payoutTotalRequests">0</p>
+        </div>
+
+        <div class="payout-card">
+            <h3>Pending Requests</h3>
+            <p id="payoutPendingRequests">0</p>
+        </div>
+
+        <div class="payout-card">
+            <h3>Processing Requests</h3>
+            <p id="payoutProcessingRequests">0</p>
+        </div>
+
+        <div class="payout-card">
+            <h3>Paid Requests</h3>
+            <p id="payoutPaidRequests">0</p>
+        </div>
+
+        <div class="payout-card">
+            <h3>Failed Requests</h3>
+            <p id="payoutFailedRequests">0</p>
+        </div>
+
+        <div class="payout-card">
+            <h3>Total Recorded Payouts</h3>
+            <p id="payoutTotalPaid">MK 0</p>
+        </div>
+
+    </div>
+
+    <div class="application-controls">
+
+        <input
+            type="text"
+            id="payoutSearch"
+            placeholder="Search seller ID or payout reference..."
+        >
+
+        <select id="payoutStatusFilter">
+
+            <option value="all">All Payout Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="processing">Processing</option>
+            <option value="paid">Paid</option>
+            <option value="failed">Failed</option>
+
+        </select>
+
+    </div>
+
+    <button class="refresh-button" id="refreshPayoutsButton">
+        Refresh Payout Requests
+    </button>
+
+    <p id="payoutMessage"></p>
+
+    <div class="payout-table-wrapper">
+
+        <table class="payout-table">
+
+            <thead>
+
+                <tr>
+                    <th>Seller ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Reference</th>
+                    <th>Requested</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="adminPayouts">
+
+                <tr>
+                    <td colspan="6">Loading payout requests...</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- ORDER MANAGEMENT -->
+
+<section class="admin-section" id="adminOrdersSection" style="display:none;">
+
+    <h2>Order Management</h2>
+
+    <p>Monitor customer orders, delivery information and payment statuses.</p>
+
+    <div class="application-controls">
+
+        <input
+            type="text"
+            id="orderSearch"
+            placeholder="Search customer, phone or order ID..."
+        >
+
+        <select id="orderStatusFilter">
+
+            <option value="all">All Order Statuses</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+
+        </select>
+
+        <select id="paymentStatusFilter">
+
+            <option value="all">All Payment Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="failed">Failed</option>
+
+        </select>
+
+    </div>
+
+    <button class="refresh-button" id="refreshOrdersButton">
+        Refresh Orders
+    </button>
+
+    <div id="adminOrders">Loading orders...</div>
+
+</section>
+
+
+<!-- CUSTOMER REVIEWS -->
+
+<section class="admin-section" id="adminReviewsSection" style="display:none;">
+
+    <h2>Customer Reviews Management</h2>
+
+    <p>Review and moderate customer feedback across Malawi Market.</p>
+
+    <div class="review-management-section">
+
+        <h3>Product Reviews</h3>
+
+        <div id="adminProductReviews">Loading product reviews...</div>
+
+    </div>
+
+    <div class="review-management-section">
+
+        <h3>Shop Reviews</h3>
+
+        <div id="adminShopReviews">Loading shop reviews...</div>
+
+    </div>
+
+</section>
+
+
+<!-- CUSTOMER MANAGEMENT -->
+
+<section class="admin-section" id="adminCustomersSection" style="display:none;">
+
+    <h2>Customer Management</h2>
+
+    <p>View registered Malawi Market customers.</p>
+
+    <input
+        type="text"
+        id="customerSearch"
+        placeholder="Search customers..."
+    >
+
+    <div id="adminCustomers">Loading customers...</div>
+
+</section>
+
+
+<!-- SELLER MANAGEMENT -->
+
+<section class="admin-section" id="adminSellersSection" style="display:none;">
+
+    <h2>Seller Management</h2>
+
+    <p>View registered Malawi Market sellers.</p>
+
+    <input
+        type="text"
+        id="sellerSearch"
+        placeholder="Search sellers..."
+    >
+
+    <div id="adminSellers">Loading sellers...</div>
+
+</section>
+
+
+<!-- SALES PERFORMANCE CHART -->
+
+<section class="admin-section" id="salesChartSection" style="display:none;">
+
+    <h2>Sales Performance</h2>
+
+    <p>Visualise Malawi Market's monthly sales performance.</p>
+
+    <div class="application-card">
+
+        <h3>Monthly Revenue (MK)</h3>
+
+        <div
+            id="revenueChart"
+            style="display:flex;align-items:flex-end;justify-content:space-around;gap:12px;min-height:260px;padding:20px 10px;border-bottom:2px solid #ddd;overflow-x:auto;"
+        >
+            Loading revenue chart...
+        </div>
+
+    </div>
+
+    <div class="application-card">
+
+        <h3>Delivered Orders Per Month</h3>
+
+        <div id="ordersChart">Loading orders chart...</div>
+
+    </div>
+
+    <button class="refresh-button" id="refreshSalesChartButton">
+        Refresh Sales Chart
+    </button>
+
+    <p id="salesChartMessage"></p>
+
+</section>
+
+</main>
+
+<footer>
+
+    <p>© 2026 Malawi Market. All Rights Reserved.</p>
+
+</footer>
+
+
+<script>
+
+// ==========================================
+// SUPABASE CONFIGURATION
+// ==========================================
+
+const supabaseUrl = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+const supabaseKey = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const ADMIN_UID = "815474dc-ddda-4e37-ae89-56aa0ff3ad80";
+
+const supabaseClient = window.supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+);
+
+const loginForm = document.getElementById("adminLoginForm");
+
+const loginMessage = document.getElementById("loginMessage");
+
+let allApplications = [];
+let adminCustomersData = [];
+let adminSellersData = [];
+let adminOrdersData = [];
+let adminActivityData = [];
+let adminPayoutData = [];
+
+
+// ==========================================
+// GENERAL HELPERS
+// ==========================================
+
+function formatMoney(value) {
+
+    return "MK " + Number(value || 0).toLocaleString("en-MW", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+}
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    })[char]);
+
+}
+
+
+// ==========================================
+// ADMIN ACTIVITY LOGGER
+// ==========================================
+
+async function logAdminActivity(
+    actionType,
+    targetType,
+    targetId,
+    description
+) {
+
+    const { error } = await supabaseClient.rpc(
+        "admin_log_activity",
+        {
+            p_action_type: actionType,
+            p_target_type: targetType,
+            p_target_id: targetId || null,
+            p_description: description
+        }
+    );
+
+    if (error) {
+
+        console.error("Activity logging failed:", error.message);
+
+        return false;
+
+    }
+
+    return true;
+
+}
+
+
+// ==========================================
+// ADMIN ANALYTICS
+// ==========================================
+
+async function loadAdminAnalytics() {
+
+    if (!(await verifyAdmin())) return;
+
+    const message = document.getElementById("analyticsMessage");
+
+    message.textContent = "Loading analytics...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_analytics"
+    );
+
+    if (error) {
+
+        message.textContent = "Unable to load analytics: " + error.message;
+
+        return;
+
+    }
+
+    if (!data || data.length === 0) {
+
+        message.textContent = "No analytics data available.";
+
+        return;
+
+    }
+
+    const stats = data[0];
+
+    document.getElementById("analyticsCustomers").textContent =
+        Number(stats.total_customers || 0).toLocaleString();
+
+    document.getElementById("analyticsSellers").textContent =
+        Number(stats.total_sellers || 0).toLocaleString();
+
+    document.getElementById("analyticsProducts").textContent =
+        Number(stats.total_products || 0).toLocaleString();
+
+    document.getElementById("analyticsOrders").textContent =
+        Number(stats.total_orders || 0).toLocaleString();
+
+    document.getElementById("analyticsDelivered").textContent =
+        Number(stats.delivered_orders || 0).toLocaleString();
+
+    document.getElementById("analyticsCancelled").textContent =
+        Number(stats.cancelled_orders || 0).toLocaleString();
+
+    document.getElementById("analyticsPendingPayments").textContent =
+        Number(stats.pending_payments || 0).toLocaleString();
+
+    document.getElementById("analyticsSales").textContent =
+        formatMoney(stats.delivered_sales);
+
+    message.textContent = "Analytics updated successfully.";
+
+}
+
+
+// ==========================================
+// FINANCIAL OVERVIEW
+// ==========================================
+
+async function loadFinancialOverview() {
+
+    if (!(await verifyAdmin())) return;
+
+    const message = document.getElementById("financialOverviewMessage");
+
+    message.textContent = "Loading financial overview...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_financial_overview"
+    );
+
+    if (error) {
+
+        message.textContent =
+            "Unable to load financial overview: " + error.message;
+
+        return;
+
+    }
+
+    if (!data || data.length === 0) {
+
+        message.textContent = "No financial data available.";
+
+        return;
+
+    }
+
+    const finances = data[0];
+
+    document.getElementById("financialDeliveredValue").textContent =
+        formatMoney(finances.delivered_order_value);
+
+    document.getElementById("financialPendingValue").textContent =
+        formatMoney(finances.pending_payment_value);
+
+    document.getElementById("financialCancelledValue").textContent =
+        formatMoney(finances.cancelled_order_value);
+
+    document.getElementById("financialRecordedPayments").textContent =
+        formatMoney(finances.total_recorded_payments);
+
+    const methodContainer = document.getElementById(
+        "financialMethodBreakdown"
+    );
+
+    const statusContainer = document.getElementById(
+        "financialStatusBreakdown"
+    );
+
+    methodContainer.replaceChildren();
+    statusContainer.replaceChildren();
+
+    (finances.payment_method_breakdown || []).forEach(item => {
+
+        const row = document.createElement("p");
+
+        row.textContent =
+            String(item.payment_method || "Unknown")
+            .replace(/_/g, " ").toUpperCase() +
+            " — " + item.payment_count +
+            " payments — " + formatMoney(item.total_amount);
+
+        methodContainer.appendChild(row);
+
+    });
+
+    (finances.payment_status_breakdown || []).forEach(item => {
+
+        const row = document.createElement("p");
+
+        row.textContent =
+            String(item.payment_status || "Unknown").toUpperCase() +
+            " — " + item.payment_count +
+            " payments — " + formatMoney(item.total_amount);
+
+        statusContainer.appendChild(row);
+
+    });
+
+    if (!(finances.payment_method_breakdown || []).length) {
+
+        methodContainer.textContent = "No payment records yet.";
+
+    }
+
+    if (!(finances.payment_status_breakdown || []).length) {
+
+        statusContainer.textContent = "No payment records yet.";
+
+    }
+
+    message.textContent = "Financial overview updated successfully.";
+
+}
+
+
+// ==========================================
+// ADMIN ACTIVITY LOG
+// ==========================================
+
+async function loadAdminActivity() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("adminActivityList");
+
+    const message = document.getElementById("activityMessage");
+
+    container.textContent = "Loading activity logs...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_activity_logs"
+    );
+
+    if (error) {
+
+        container.textContent =
+            "Unable to load activity logs: " + error.message;
+
+        return;
+
+    }
+
+    adminActivityData = data || [];
+
+    displayAdminActivity();
+
+    message.textContent = "Activity logs updated successfully.";
+
+}
+
+
+function displayAdminActivity() {
+
+    const container = document.getElementById("adminActivityList");
+
+    const search = document.getElementById("activitySearch")
+        .value.toLowerCase().trim();
+
+    const filter = document.getElementById("activityFilter").value;
+
+    container.replaceChildren();
+
+    const filteredActivities = adminActivityData.filter(activity => {
+
+        const searchableText = [
+
+            activity.action_type,
+            activity.target_type,
+            activity.target_id,
+            activity.description
+
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchableText.includes(search);
+
+        const matchesFilter =
+            filter === "all" ||
+            String(activity.target_type || "").toLowerCase() === filter;
+
+        return matchesSearch && matchesFilter;
+
+    });
+
+    if (!filteredActivities.length) {
+
+        container.textContent = "No matching activity records found.";
+
+        return;
+
+    }
+
+    filteredActivities.forEach(activity => {
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            String(activity.action_type).replace(/_/g, " ").toUpperCase();
+
+        const description = document.createElement("p");
+
+        description.textContent = activity.description || "";
+
+        const target = document.createElement("p");
+
+        target.textContent =
+            "Target: " + activity.target_type +
+            (activity.target_id ? " | ID: " + activity.target_id : "");
+
+        const date = document.createElement("p");
+
+        date.textContent =
+            "Date: " + new Date(activity.created_at).toLocaleString();
+
+        card.append(heading, description, target, date);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ==========================================
+// MONTHLY SALES
+// ==========================================
+
+async function loadMonthlySales() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("monthlySalesData");
+
+    const message = document.getElementById("monthlySalesMessage");
+
+    container.textContent = "Loading monthly sales...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_monthly_sales"
+    );
+
+    if (error) {
+
+        container.textContent =
+            "Unable to load monthly sales: " + error.message;
+
+        return;
+
+    }
+
+    const sales = data || [];
+
+    const currentMonth = new Date().toISOString().slice(0, 7);
+
+    const thisMonth = sales.find(item =>
+        String(item.sales_month).slice(0, 7) === currentMonth
+    );
+
+    document.getElementById("currentMonthSales").textContent =
+        formatMoney(thisMonth?.total_sales);
+
+    document.getElementById("currentMonthOrders").textContent =
+        Number(thisMonth?.delivered_orders || 0).toLocaleString();
+
+    container.replaceChildren();
+
+    if (!sales.length) {
+
+        container.textContent =
+            "No delivered sales recorded in the last six months.";
+
+        message.textContent = "Sales insights updated.";
+
+        return;
+
+    }
+
+    sales.forEach(item => {
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        const month = document.createElement("h3");
+
+        month.textContent =
+            new Date(item.sales_month + "T00:00:00")
+            .toLocaleDateString("en", {
+                month: "long",
+                year: "numeric"
+            });
+
+        const amount = document.createElement("p");
+
+        amount.textContent =
+            "Delivered Sales: " + formatMoney(item.total_sales);
+
+        const orders = document.createElement("p");
+
+        orders.textContent =
+            "Delivered Orders: " +
+            Number(item.delivered_orders || 0).toLocaleString();
+
+        card.append(month, amount, orders);
+
+        container.appendChild(card);
+
+    });
+
+    message.textContent = "Monthly sales insights updated successfully.";
+
+}
+
+
+// ==========================================
+// BEST-SELLING PRODUCTS
+// ==========================================
+
+async function loadBestSellingProducts() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("bestSellingProducts");
+
+    const message = document.getElementById("bestSellingMessage");
+
+    container.textContent = "Loading best-selling products...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_best_selling_products"
+    );
+
+    if (error) {
+
+        container.textContent =
+            "Unable to load best-selling products: " + error.message;
+
+        return;
+
+    }
+
+    container.replaceChildren();
+
+    if (!data || !data.length) {
+
+        container.textContent =
+            "No delivered product sales recorded yet.";
+
+        message.textContent = "Sales insights updated.";
+
+        return;
+
+    }
+
+    data.forEach((product, index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            "#" + (index + 1) + " " + product.product_name;
+
+        const units = document.createElement("p");
+
+        units.textContent =
+            "Units Sold: " +
+            Number(product.total_units_sold).toLocaleString();
+
+        const revenue = document.createElement("p");
+
+        revenue.textContent =
+            "Revenue: " + formatMoney(product.total_revenue);
+
+        const orders = document.createElement("p");
+
+        orders.textContent =
+            "Orders: " +
+            Number(product.total_orders).toLocaleString();
+
+        card.append(heading, units, revenue, orders);
+
+        container.appendChild(card);
+
+    });
+
+    message.textContent = "Best-selling products updated successfully.";
+
+}
+
+
+// ==========================================
+// SALES PERFORMANCE CHART
+// ==========================================
+
+async function loadSalesChart() {
+
+    if (!(await verifyAdmin())) return;
+
+    const revenueContainer = document.getElementById("revenueChart");
+
+    const ordersContainer = document.getElementById("ordersChart");
+
+    const message = document.getElementById("salesChartMessage");
+
+    revenueContainer.textContent = "Loading revenue chart...";
+
+    ordersContainer.textContent = "Loading orders chart...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_monthly_sales"
+    );
+
+    if (error) {
+
+        revenueContainer.textContent =
+            "Unable to load revenue chart: " + error.message;
+
+        ordersContainer.textContent = "";
+
+        return;
+
+    }
+
+    const sales = data || [];
+
+    revenueContainer.replaceChildren();
+
+    ordersContainer.replaceChildren();
+
+    if (!sales.length) {
+
+        revenueContainer.textContent =
+            "No delivered sales available for charting.";
+
+        ordersContainer.textContent =
+            "No delivered orders available.";
+
+        message.textContent = "Charts updated.";
+
+        return;
+
+    }
+
+    const maximumRevenue = Math.max(
+        ...sales.map(item => Number(item.total_sales || 0)),
+        1
+    );
+
+    const maximumOrders = Math.max(
+        ...sales.map(item => Number(item.delivered_orders || 0)),
+        1
+    );
+
+    sales.forEach(item => {
+
+        const column = document.createElement("div");
+
+        column.style.cssText =
+            "display:flex;flex-direction:column;align-items:center;" +
+            "justify-content:flex-end;min-width:75px;height:230px;";
+
+        const amount = Number(item.total_sales || 0);
+
+        const bar = document.createElement("div");
+
+        bar.style.cssText =
+            "width:38px;background:#16834a;border-radius:6px 6px 0 0;" +
+            "min-height:4px;";
+
+        bar.style.height =
+            Math.max((amount / maximumRevenue) * 170, 4) + "px";
+
+        bar.title = formatMoney(amount);
+
+        const value = document.createElement("small");
+
+        value.textContent = formatMoney(amount);
+
+        value.style.cssText =
+            "font-size:10px;text-align:center;margin-bottom:6px;";
+
+        const label = document.createElement("small");
+
+        label.textContent =
+            new Date(item.sales_month + "T00:00:00")
+            .toLocaleDateString("en", {
+                month: "short",
+                year: "2-digit"
+            });
+
+        label.style.marginTop = "8px";
+
+        column.append(value, bar, label);
+
+        revenueContainer.appendChild(column);
+
+    });
+
+    sales.forEach(item => {
+
+        const row = document.createElement("div");
+
+        row.style.cssText =
+            "display:grid;grid-template-columns:90px 1fr 45px;" +
+            "align-items:center;gap:10px;margin:15px 0;";
+
+        const label = document.createElement("span");
+
+        label.textContent =
+            new Date(item.sales_month + "T00:00:00")
+            .toLocaleDateString("en", {
+                month: "short",
+                year: "numeric"
+            });
+
+        const track = document.createElement("div");
+
+        track.style.cssText =
+            "background:#e5e7eb;height:18px;border-radius:10px;" +
+            "overflow:hidden;";
+
+        const bar = document.createElement("div");
+
+        const count = Number(item.delivered_orders || 0);
+
+        bar.style.cssText =
+            "height:100%;background:#2878c8;border-radius:10px;";
+
+        bar.style.width =
+            (count / maximumOrders * 100) + "%";
+
+        track.appendChild(bar);
+
+        const value = document.createElement("strong");
+
+        value.textContent = count.toLocaleString();
+
+        row.append(label, track, value);
+
+        ordersContainer.appendChild(row);
+
+    });
+
+    message.textContent = "Sales performance charts updated successfully.";
+
+}
+
+
+// ==========================================
+// SELLER PAYOUT MANAGEMENT
+// ==========================================
+
+async function loadAdminPayouts() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("adminPayouts");
+
+    const message = document.getElementById("payoutMessage");
+
+    container.innerHTML = `
+        <tr>
+            <td colspan="6">Loading payout requests...</td>
+        </tr>
+    `;
+
+    message.textContent = "";
+
+    const { data, error } = await supabaseClient
+        .from("seller_payouts")
+        .select(`
+            id,
+            seller_id,
+            payout_amount,
+            payout_status,
+            payout_reference,
+            created_at,
+            paid_at
+        `)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        console.error("Payout loading error:", error);
+
+        container.innerHTML = `
+            <tr>
+                <td colspan="6">
+                    Unable to load payout requests:
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+        message.textContent = "Payout loading failed.";
+
+        return;
+
+    }
+
+    adminPayoutData = data || [];
+
+    updatePayoutStatistics();
+
+    displayAdminPayouts();
+
+    message.textContent = "Payout requests updated successfully.";
+
+}
+
+
+// UPDATE PAYOUT STATISTICS
+
+function updatePayoutStatistics() {
+
+    const payouts = adminPayoutData;
+
+    const pending = payouts.filter(
+        item => item.payout_status === "pending"
+    );
+
+    const processing = payouts.filter(
+        item => item.payout_status === "processing"
+    );
+
+    const paid = payouts.filter(
+        item => item.payout_status === "paid"
+    );
+
+    const failed = payouts.filter(
+        item => item.payout_status === "failed"
+    );
+
+    const totalPaid = paid.reduce(
+        (total, item) => total + Number(item.payout_amount || 0),
+        0
+    );
+
+    document.getElementById("payoutTotalRequests").textContent =
+        payouts.length;
+
+    document.getElementById("payoutPendingRequests").textContent =
+        pending.length;
+
+    document.getElementById("payoutProcessingRequests").textContent =
+        processing.length;
+
+    document.getElementById("payoutPaidRequests").textContent =
+        paid.length;
+
+    document.getElementById("payoutFailedRequests").textContent =
+        failed.length;
+
+    document.getElementById("payoutTotalPaid").textContent =
+        formatMoney(totalPaid);
+
+}
+
+
+// DISPLAY PAYOUT REQUESTS
+
+function displayAdminPayouts() {
+
+    const container = document.getElementById("adminPayouts");
+
+    const search = document.getElementById("payoutSearch")
+        .value.toLowerCase().trim();
+
+    const statusFilter = document.getElementById("payoutStatusFilter").value;
+
+    const filtered = adminPayoutData.filter(payout => {
+
+        const searchableText = [
+
+            payout.seller_id,
+            payout.payout_reference,
+            payout.id
+
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchableText.includes(search);
+
+        const matchesStatus =
+            statusFilter === "all" ||
+            payout.payout_status === statusFilter;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+    container.replaceChildren();
+
+    if (!filtered.length) {
+
+        const row = document.createElement("tr");
+
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+
+        cell.textContent = "No matching payout requests found.";
+
+        row.appendChild(cell);
+
+        container.appendChild(row);
+
+        return;
+
+    }
+
+    filtered.forEach(payout => {
+
+        const row = document.createElement("tr");
+
+        const sellerCell = document.createElement("td");
+
+        sellerCell.textContent = payout.seller_id;
+
+        const amountCell = document.createElement("td");
+
+        amountCell.textContent =
+            formatMoney(payout.payout_amount);
+
+        const statusCell = document.createElement("td");
+
+        const badge = document.createElement("span");
+
+        badge.className =
+            "payout-status payout-" + payout.payout_status;
+
+        badge.textContent = payout.payout_status;
+
+        statusCell.appendChild(badge);
+
+        const referenceCell = document.createElement("td");
+
+        referenceCell.textContent =
+            payout.payout_reference || "Not assigned";
+
+        const dateCell = document.createElement("td");
+
+        dateCell.textContent =
+            new Date(payout.created_at).toLocaleString();
+
+        const actionsCell = document.createElement("td");
+
+        const allowedActions = {
+
+            pending: ["processing", "failed"],
+
+            processing: ["paid", "failed"]
+
+        };
+
+        const actions = allowedActions[payout.payout_status] || [];
+
+        actions.forEach(status => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+
+            button.className = "payout-action-button";
+
+            button.textContent = {
+
+                processing: "Mark Processing",
+                paid: "Mark Paid",
+                failed: "Mark Failed"
+
+            }[status];
+
+            button.className +=
+                status === "paid"
+                    ? " approve-button"
+                    : status === "failed"
+                        ? " reject-button"
+                        : " refresh-button";
+
+            button.addEventListener("click", function() {
+
+                updateAdminPayoutStatus(payout, status);
+
+            });
+
+            actionsCell.appendChild(button);
+
+        });
+
+        if (!actions.length) {
+
+            actionsCell.textContent = "No available actions.";
+
+        }
+
+        row.append(
+            sellerCell,
+            amountCell,
+            statusCell,
+            referenceCell,
+            dateCell,
+            actionsCell
+        );
+
+        container.appendChild(row);
+
+    });
+
+}
+
+
+// UPDATE PAYOUT STATUS
+
+async function updateAdminPayoutStatus(payout, newStatus) {
+
+    if (!(await verifyAdmin())) return;
+
+    let reference = null;
+
+    if (newStatus === "paid") {
+
+        reference = prompt(
+            "Enter the independently verified payment reference:"
+        );
+
+        if (!reference || !reference.trim()) {
+
+            alert("A payment reference is required.");
+
+            return;
+
+        }
+
+        const confirmed = confirm(
+            "Confirm that this payment has already been independently verified. " +
+            "This action records the payout as paid; it does not transfer money."
+        );
+
+        if (!confirmed) return;
+
+    } else {
+
+        const confirmed = confirm(
+            "Change this payout request to " +
+            newStatus.toUpperCase() + "?"
+        );
+
+        if (!confirmed) return;
+
+    }
+
+    const message = document.getElementById("payoutMessage");
+
+    message.textContent = "Updating payout request...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_update_seller_payout",
+        {
+            p_payout_id: payout.id,
+            p_new_status: newStatus,
+            p_payout_reference: reference
+        }
+    );
+
+    if (error) {
+
+        console.error("Payout update error:", error);
+
+        message.textContent =
+            "Unable to update payout: " + error.message;
+
+        return;
+
+    }
+
+    if (data && data.success === false) {
+
+        message.textContent =
+            data.message || "Payout update failed.";
+
+        return;
+
+    }
+
+    await logAdminActivity(
+        "seller_payout_" + newStatus,
+        "payout",
+        payout.id,
+        "Updated seller payout status to " + newStatus +
+        ". Seller ID: " + payout.seller_id
+    );
+
+    message.textContent =
+        "Payout request successfully updated to " + newStatus + ".";
+
+    await loadAdminPayouts();
+
+    await loadAdminActivity();
+
+}
+
+
+// PAYOUT SEARCH AND FILTERS
+
+document.getElementById("payoutSearch")
+    .addEventListener("input", displayAdminPayouts);
+
+document.getElementById("payoutStatusFilter")
+    .addEventListener("change", displayAdminPayouts);
+
+document.getElementById("refreshPayoutsButton")
+    .addEventListener("click", loadAdminPayouts);
+
+
+// ==========================================
+// DASHBOARD VISIBILITY
+// ==========================================
+
+function setAdminView(isAdmin) {
+
+    document.querySelector(".admin-login").style.display =
+        isAdmin ? "none" : "block";
+
+    document.getElementById("applicationsList").style.display =
+        isAdmin ? "block" : "none";
+
+    document.getElementById("adminLogoutButton").style.display =
+        isAdmin ? "block" : "none";
+
+    document.querySelectorAll(".admin-section").forEach(section => {
+
+        section.style.display = isAdmin ? "block" : "none";
+
+    });
+
+}
+
+
+// ==========================================
+// VERIFY ADMIN IDENTITY
+// ==========================================
+
+async function verifyAdmin() {
+
+    const { data, error } = await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+
+        setAdminView(false);
+
+        return false;
+
+    }
+
+    if (data.user.id !== ADMIN_UID) {
+
+        await supabaseClient.auth.signOut();
+
+        setAdminView(false);
+
+        loginMessage.textContent =
+            "Access denied. Administrator privileges required.";
+
+        return false;
+
+    }
+
+    setAdminView(true);
+
+    return true;
+
+}
+
+
+// ==========================================
+// OPEN ADMIN DASHBOARD
+// ==========================================
+
+async function openAdminDashboard() {
+
+    const authorized = await verifyAdmin();
+
+    if (!authorized) return;
+
+    await Promise.all([
+
+        loadAdminProducts(),
+        loadSellerApplications(),
+        loadAdminReviews(),
+        loadAdminCustomers(),
+        loadAdminSellers(),
+        loadAdminOrders(),
+        loadAdminAnalytics(),
+        loadMonthlySales(),
+        loadBestSellingProducts(),
+        loadSalesChart(),
+        loadFinancialOverview(),
+        loadAdminActivity(),
+        loadAdminPayouts()
+
+    ]);
+
+}
+
+
+// ==========================================
+// CHECK EXISTING SESSION
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", async function() {
+
+    setAdminView(false);
+
+    const { data } = await supabaseClient.auth.getSession();
+
+    if (data.session) {
+
+        await openAdminDashboard();
+
+    }
+
+});
+
+
+// ==========================================
+// ADMIN LOGIN
+// ==========================================
+
+loginForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("adminEmail").value;
+
+    const password = document.getElementById("adminPassword").value;
+
+    loginMessage.textContent =
+        "Checking administrator credentials...";
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+
+        email,
+        password
+
+    });
+
+    if (error) {
+
+        loginMessage.textContent =
+            "Login failed. Check your details.";
+
+        return;
+
+    }
+
+    const authorized = await verifyAdmin();
+
+    if (!authorized) return;
+
+    loginMessage.textContent =
+        "Administrator login successful!";
+
+    await openAdminDashboard();
+
+});
+
+
+// ==========================================
+// SELLER APPLICATION MANAGEMENT
+// ==========================================
+
+async function updateApplicationStatus(applicationId, status) {
+
+    if (!(await verifyAdmin())) return;
+
+    const { error } = await supabaseClient
+        .from("seller_applications")
+        .update({
+            application_status: status
+        })
+        .eq("id", applicationId);
+
+    if (error) {
+
+        alert("Unable to update application: " + error.message);
+
+        return;
+
+    }
+
+    const application = allApplications.find(
+        item => item.id === applicationId
+    );
+
+    await logAdminActivity(
+        status === "approved"
+            ? "seller_approved"
+            : "seller_rejected",
+        "seller",
+        applicationId,
+        (status === "approved" ? "Approved" : "Rejected") +
+        " seller application for " +
+        (application?.business_name || "an unknown business")
+    );
+
+    alert("Application " + status + " successfully!");
+
+    await loadSellerApplications();
+
+    await loadAdminActivity();
+
+}
+
+
+async function loadSellerApplications() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("applicationsData");
+
+    container.textContent = "Loading applications...";
+
+    const { data, error } = await supabaseClient
+        .from("seller_applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        container.textContent =
+            "Unable to load applications: " + error.message;
+
+        return;
+
+    }
+
+    allApplications = data || [];
+
+    document.getElementById("totalApplications").textContent =
+        allApplications.length;
+
+    document.getElementById("approvedApplications").textContent =
+        allApplications.filter(app =>
+            app.application_status === "approved"
+        ).length;
+
+    document.getElementById("pendingApplications").textContent =
+        allApplications.filter(app =>
+            app.application_status === "pending"
+        ).length;
+
+    document.getElementById("rejectedApplications").textContent =
+        allApplications.filter(app =>
+            app.application_status === "rejected"
+        ).length;
+
+    displayApplications();
+
+}
+
+
+function displayApplications() {
+
+    const container = document.getElementById("applicationsData");
+
+    const searchTerm = document.getElementById("applicationSearch")
+        .value.toLowerCase().trim();
+
+    const selectedStatus =
+        document.getElementById("applicationFilter").value;
+
+    function getSellerApplicationInfo(application) {
+
+        const rawDescription = application.business_description || "";
+
+        const prefix = "[INDIVIDUAL SELLER APPLICATION]";
+
+        const isIndividual = rawDescription.startsWith(prefix);
+
+        return {
+
+            isIndividual,
+
+            sellerType: isIndividual
+                ? "Individual Seller"
+                : "Business Seller",
+
+            description: isIndividual
+                ? rawDescription.slice(prefix.length).trim()
+                : rawDescription
+
+        };
+
+    }
+
+    const filteredApplications = allApplications.filter(application => {
+
+        const info = getSellerApplicationInfo(application);
+
+        const searchableText = [
+
+            application.business_name,
+            application.owner_name,
+            application.phone_number,
+            application.email,
+            application.region,
+            application.district,
+            application.business_category,
+            info.sellerType,
+            info.description
+
+        ].join(" ").toLowerCase();
+
+        return searchableText.includes(searchTerm) &&
+            (
+                selectedStatus === "all" ||
+                application.application_status === selectedStatus
+            );
+
+    });
+
+    container.replaceChildren();
+
+    if (!filteredApplications.length) {
+
+        container.textContent = "No matching applications found.";
+
+        return;
+
+    }
+
+    filteredApplications.forEach(application => {
+
+        const info = getSellerApplicationInfo(application);
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            application.business_name ||
+            application.owner_name ||
+            "Seller Application";
+
+        card.appendChild(heading);
+
+        const typeBadge = document.createElement("span");
+
+        typeBadge.textContent = info.sellerType;
+
+        typeBadge.style.cssText =
+            "display:inline-block;padding:6px 12px;margin:3px 0 12px;" +
+            "border-radius:30px;background:#e0f2e9;color:#075c46;" +
+            "font-size:12px;font-weight:800;";
+
+        card.appendChild(typeBadge);
+
+        const details = [
+
+            "Seller: " + (
+                application.business_name ||
+                application.owner_name ||
+                "Not provided"
+            ),
+
+            "Owner / Contact Person: " +
+                (application.owner_name || "Not provided"),
+
+            "Phone: " +
+                (application.phone_number || "Not provided"),
+
+            "Email: " +
+                (application.email || "Not provided"),
+
+            "Region: " +
+                (application.region || "Not provided"),
+
+            "District: " +
+                (application.district || "Not provided"),
+
+            "Category: " +
+                (application.business_category || "Not provided"),
+
+            "Description: " +
+                (info.description || "Not provided")
+
+        ];
+
+        details.forEach(detail => {
+
+            const paragraph = document.createElement("p");
+
+            paragraph.textContent = detail;
+
+            card.appendChild(paragraph);
+
+        });
+
+        const date = document.createElement("p");
+
+        date.textContent =
+            "Applied: " +
+            new Date(application.created_at).toLocaleString();
+
+        card.appendChild(date);
+
+        const statusValue = application.application_status || "unknown";
+
+        const statusBadge = document.createElement("span");
+
+        statusBadge.textContent = statusValue.toUpperCase();
+
+        statusBadge.className =
+            "status-badge status-" + statusValue;
+
+        card.appendChild(statusBadge);
+
+        if (statusValue === "pending") {
+
+            const approveButton = document.createElement("button");
+
+            approveButton.textContent = "Approve Seller";
+
+            approveButton.className = "approve-button";
+
+            approveButton.addEventListener("click", () => {
+
+                updateApplicationStatus(application.id, "approved");
+
+            });
+
+            const rejectButton = document.createElement("button");
+
+            rejectButton.textContent = "Reject Seller";
+
+            rejectButton.className = "reject-button";
+
+            rejectButton.addEventListener("click", () => {
+
+                updateApplicationStatus(application.id, "rejected");
+
+            });
+
+            card.append(approveButton, rejectButton);
+
+        }
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// APPLICATION SEARCH
+
+document.getElementById("applicationSearch")
+    .addEventListener("input", displayApplications);
+
+document.getElementById("applicationFilter")
+    .addEventListener("change", displayApplications);
+
+document.getElementById("refreshApplicationsButton")
+    .addEventListener("click", loadSellerApplications);
+
+
+// ==========================================
+// PRODUCT APPROVAL MANAGEMENT
+// ==========================================
+
+async function loadAdminProducts() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("adminProducts");
+
+    container.textContent = "Loading products...";
+
+    const { data: products, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        container.textContent =
+            "Unable to load products: " + error.message;
+
+        return;
+
+    }
+
+    container.replaceChildren();
+
+    if (!products || !products.length) {
+
+        container.textContent = "No products submitted yet.";
+
+        return;
+
+    }
+
+    products.forEach(product => {
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        if (product.image_url) {
+
+            const image = document.createElement("img");
+
+            image.src = product.image_url;
+
+            image.alt = product.product_name || "Product";
+
+            image.style.cssText =
+                "width:150px;height:120px;object-fit:contain;";
+
+            image.onerror = function() {
+
+                this.style.display = "none";
+
+            };
+
+            card.appendChild(image);
+
+        }
+
+        const name = document.createElement("h3");
+
+        name.textContent =
+            product.product_name || "Unnamed product";
+
+        const price = document.createElement("p");
+
+        price.textContent =
+            "Price: " + formatMoney(product.price);
+
+        const stock = document.createElement("p");
+
+        stock.textContent = "Stock: " + product.stock;
+
+        const status = document.createElement("p");
+
+        status.textContent =
+            "Status: " +
+            (product.product_status || "unknown").toUpperCase();
+
+        card.append(name, price, stock, status);
+
+        if (product.product_status === "pending") {
+
+            ["approved", "rejected"].forEach(newStatus => {
+
+                const button = document.createElement("button");
+
+                button.textContent =
+                    newStatus === "approved"
+                        ? "Approve Product"
+                        : "Reject Product";
+
+                button.addEventListener("click", async function() {
+
+                    if (!(await verifyAdmin())) return;
+
+                    const { error } = await supabaseClient
+                        .from("products")
+                        .update({
+                            product_status: newStatus
+                        })
+                        .eq("id", product.id);
+
+                    if (error) {
+
+                        alert("Update failed: " + error.message);
+
+                        return;
+
+                    }
+
+                    await logAdminActivity(
+                        newStatus === "approved"
+                            ? "product_approved"
+                            : "product_rejected",
+                        "product",
+                        product.id,
+                        (newStatus === "approved" ? "Approved" : "Rejected") +
+                        " product: " + product.product_name
+                    );
+
+                    alert("Product " + newStatus + " successfully!");
+
+                    await loadAdminProducts();
+
+                    await loadAdminActivity();
+
+                });
+
+                card.appendChild(button);
+
+            });
+
+        }
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// ==========================================
+// CUSTOMER REVIEWS MANAGEMENT
+// ==========================================
+
+async function loadAdminReviews() {
+
+    if (!(await verifyAdmin())) return;
+
+    const productContainer =
+        document.getElementById("adminProductReviews");
+
+    const shopContainer =
+        document.getElementById("adminShopReviews");
+
+    productContainer.textContent = "Loading product reviews...";
+
+    shopContainer.textContent = "Loading shop reviews...";
+
+    const [productResult, shopResult] = await Promise.all([
+
+        supabaseClient.rpc("admin_get_product_reviews"),
+
+        supabaseClient.rpc("admin_get_shop_reviews")
+
+    ]);
+
+    if (productResult.error) {
+
+        productContainer.textContent =
+            "Unable to load product reviews: " +
+            productResult.error.message;
+
+    } else {
+
+        displayAdminReviews(
+            productContainer,
+            productResult.data,
+            "product"
+        );
+
+    }
+
+    if (shopResult.error) {
+
+        shopContainer.textContent =
+            "Unable to load shop reviews: " +
+            shopResult.error.message;
+
+    } else {
+
+        displayAdminReviews(
+            shopContainer,
+            shopResult.data,
+            "shop"
+        );
+
+    }
+
+}
+
+
+function displayAdminReviews(container, reviews, type) {
+
+    container.replaceChildren();
+
+    if (!reviews || !reviews.length) {
+
+        container.textContent = "No reviews found.";
+
+        return;
+
+    }
+
+    reviews.forEach(review => {
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        const title = document.createElement("h3");
+
+        title.textContent =
+            type === "product"
+                ? review.product_name || "Unknown product"
+                : review.business_name || "Unknown shop";
+
+        const customer = document.createElement("p");
+
+        customer.textContent =
+            "Customer: " + (review.customer_name || "Customer");
+
+        const rating = document.createElement("p");
+
+        rating.textContent =
+            "Rating: " +
+            "★".repeat(
+                Math.max(0, Math.min(5, Number(review.rating) || 0))
+            );
+
+        const comment = document.createElement("p");
+
+        comment.textContent =
+            review.review_text || "No written comment.";
+
+        const status = document.createElement("p");
+
+        status.textContent =
+            "Status: " + review.review_status;
+
+        const date = document.createElement("p");
+
+        date.textContent =
+            "Submitted: " +
+            new Date(review.created_at).toLocaleString();
+
+        card.append(title, customer, rating, comment, status, date);
+
+        if (type === "product" && review.product_image) {
+
+            const image = document.createElement("img");
+
+            image.src = review.product_image;
+
+            image.alt = "Product image";
+
+            image.style.cssText =
+                "width:100px;height:100px;object-fit:cover;";
+
+            image.onerror = function() {
+
+                this.style.display = "none";
+
+            };
+
+            card.insertBefore(image, title);
+
+        }
+
+        if (review.review_status === "pending") {
+
+            const approve = document.createElement("button");
+
+            approve.textContent = "Approve";
+
+            approve.className = "approve-button";
+
+            approve.addEventListener("click", () => {
+
+                updateAdminReviewStatus(
+                    review.review_id,
+                    "approved",
+                    type
+                );
+
+            });
+
+            const reject = document.createElement("button");
+
+            reject.textContent = "Reject";
+
+            reject.className = "reject-button";
+
+            reject.addEventListener("click", () => {
+
+                updateAdminReviewStatus(
+                    review.review_id,
+                    "rejected",
+                    type
+                );
+
+            });
+
+            card.append(approve, reject);
+
+        }
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// UPDATE REVIEW STATUS
+
+async function updateAdminReviewStatus(id, status, type) {
+
+    if (!(await verifyAdmin())) return;
+
+    const functionName = type === "shop"
+        ? "admin_update_shop_review_status"
+        : "admin_update_product_review_status";
+
+    const { error } = await supabaseClient.rpc(
+        functionName,
+        {
+            p_review_id: id,
+            p_status: status
+        }
+    );
+
+    if (error) {
+
+        alert("Unable to update review: " + error.message);
+
+        return;
+
+    }
+
+    await logAdminActivity(
+        status === "approved"
+            ? "review_approved"
+            : "review_rejected",
+        "review",
+        id,
+        (status === "approved" ? "Approved" : "Rejected") +
+        " a " + type + " review"
+    );
+
+    alert("Review " + status + " successfully!");
+
+    await loadAdminReviews();
+
+    await loadAdminActivity();
+
+}
+
+
+// ==========================================
+// CUSTOMER MANAGEMENT
+// ==========================================
+
+async function loadAdminCustomers() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("adminCustomers");
+
+    container.textContent = "Loading customers...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_customers"
+    );
+
+    if (error) {
+
+        container.textContent =
+            "Could not load customers: " + error.message;
+
+        return;
+
+    }
+
+    adminCustomersData = data || [];
+
+    displayAdminCustomers(adminCustomersData);
+
+}
+
+
+function displayAdminCustomers(customers) {
+
+    const container = document.getElementById("adminCustomers");
+
+    container.replaceChildren();
+
+    if (!customers || !customers.length) {
+
+        container.textContent = "No registered customers found.";
+
+        return;
+
+    }
+
+    customers.forEach(customer => {
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        const name = document.createElement("h3");
+
+        name.textContent =
+            customer.full_name || "Unnamed Customer";
+
+        const phone = document.createElement("p");
+
+        phone.textContent =
+            "Phone: " + (customer.phone_number || "Not provided");
+
+        const region = document.createElement("p");
+
+        region.textContent =
+            "Region: " + (customer.region || "Not provided");
+
+        const district = document.createElement("p");
+
+        district.textContent =
+            "District: " + (customer.district || "Not provided");
+
+        const address = document.createElement("p");
+
+        address.textContent =
+            "Delivery Address: " +
+            (customer.delivery_address || "Not provided");
+
+        const joined = document.createElement("p");
+
+        joined.textContent =
+            "Registered: " +
+            new Date(customer.created_at).toLocaleDateString();
+
+        card.append(name, phone, region, district, address, joined);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+document.getElementById("customerSearch")
+    .addEventListener("input", function() {
+
+        const searchTerm = this.value.toLowerCase().trim();
+
+        const filtered = adminCustomersData.filter(customer => {
+
+            return [
+
+                customer.full_name,
+                customer.phone_number,
+                customer.region,
+                customer.district
+
+            ].some(value =>
+                String(value || "").toLowerCase().includes(searchTerm)
+            );
+
+        });
+
+        displayAdminCustomers(filtered);
+
+    });
+
+
+// ==========================================
+// SELLER MANAGEMENT
+// ==========================================
+
+async function loadAdminSellers() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("adminSellers");
+
+    container.textContent = "Loading sellers...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_sellers"
+    );
+
+    if (error) {
+
+        container.textContent =
+            "Could not load sellers: " + error.message;
+
+        return;
+
+    }
+
+    adminSellersData = data || [];
+
+    displayAdminSellers(adminSellersData);
+
+}
+
+
+function displayAdminSellers(sellers) {
+
+    const container = document.getElementById("adminSellers");
+
+    container.replaceChildren();
+
+    if (!sellers || !sellers.length) {
+
+        container.textContent = "No registered sellers found.";
+
+        return;
+
+    }
+
+    sellers.forEach(seller => {
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        const name = document.createElement("h3");
+
+        name.textContent =
+            seller.business_name || "Unnamed Business";
+
+        const email = document.createElement("p");
+
+        email.textContent =
+            "Email: " + (seller.email || "Not provided");
+
+        const verification = document.createElement("p");
+
+        verification.textContent =
+            seller.is_verified
+                ? "Verification: Verified"
+                : "Verification: Not Verified";
+
+        const date = document.createElement("p");
+
+        date.textContent =
+            "Registered: " +
+            new Date(seller.created_at).toLocaleDateString();
+
+        card.append(name, email, verification, date);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+document.getElementById("sellerSearch")
+    .addEventListener("input", function() {
+
+        const searchTerm = this.value.toLowerCase().trim();
+
+        const filtered = adminSellersData.filter(seller => {
+
+            return [
+
+                seller.business_name,
+                seller.email
+
+            ].some(value =>
+                String(value || "").toLowerCase().includes(searchTerm)
+            );
+
+        });
+
+        displayAdminSellers(filtered);
+
+    });
+
+
+// ==========================================
+// ADMIN ORDER MANAGEMENT
+// ==========================================
+
+async function loadAdminOrders() {
+
+    if (!(await verifyAdmin())) return;
+
+    const container = document.getElementById("adminOrders");
+
+    container.textContent = "Loading orders...";
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_get_orders"
+    );
+
+    if (error) {
+
+        container.textContent =
+            "Unable to load orders: " + error.message;
+
+        return;
+
+    }
+
+    adminOrdersData = data || [];
+
+    displayAdminOrders();
+
+}
+
+
+function displayAdminOrders() {
+
+    const container = document.getElementById("adminOrders");
+
+    const searchTerm = document.getElementById("orderSearch")
+        .value.toLowerCase().trim();
+
+    const orderFilter =
+        document.getElementById("orderStatusFilter").value;
+
+    const paymentFilter =
+        document.getElementById("paymentStatusFilter").value;
+
+    const filteredOrders = adminOrdersData.filter(order => {
+
+        const matchesSearch = [
+
+            order.order_id,
+            order.delivery_name,
+            order.delivery_phone,
+            order.customer_id
+
+        ].some(value =>
+            String(value || "").toLowerCase().includes(searchTerm)
+        );
+
+        const matchesOrder =
+            orderFilter === "all" ||
+            order.order_status === orderFilter;
+
+        const matchesPayment =
+            paymentFilter === "all" ||
+            order.payment_status === paymentFilter;
+
+        return matchesSearch && matchesOrder && matchesPayment;
+
+    });
+
+    container.replaceChildren();
+
+    if (!filteredOrders.length) {
+
+        container.textContent = "No matching orders found.";
+
+        return;
+
+    }
+
+    filteredOrders.forEach(order => {
+
+        const card = document.createElement("div");
+
+        card.className = "application-card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+            "Order #" +
+            String(order.order_id).slice(0, 8).toUpperCase();
+
+        const details = [
+
+            "Customer: " +
+                (order.delivery_name || "Not provided"),
+
+            "Phone: " +
+                (order.delivery_phone || "Not provided"),
+
+            "Customer ID: " +
+                (order.customer_id || "Not provided"),
+
+            "Amount: " +
+                formatMoney(order.total_amount),
+
+            "Order Status: " +
+                (order.order_status || "Unknown").toUpperCase(),
+
+            "Payment Status: " +
+                (order.payment_status || "Unknown").toUpperCase(),
+
+            "Payment Method: " +
+                (order.payment_method || "Not provided"),
+
+            "Region: " +
+                (order.delivery_region || "Not provided"),
+
+            "District: " +
+                (order.delivery_district || "Not provided"),
+
+            "Delivery Address: " +
+                (order.delivery_address || "Not provided"),
+
+            "Created: " +
+                new Date(order.created_at).toLocaleString()
+
+        ];
+
+        card.appendChild(heading);
+
+        details.forEach(detail => {
+
+            const paragraph = document.createElement("p");
+
+            paragraph.textContent = detail;
+
+            card.appendChild(paragraph);
+
+        });
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+document.getElementById("orderSearch")
+    .addEventListener("input", displayAdminOrders);
+
+document.getElementById("orderStatusFilter")
+    .addEventListener("change", displayAdminOrders);
+
+document.getElementById("paymentStatusFilter")
+    .addEventListener("change", displayAdminOrders);
+
+document.getElementById("refreshOrdersButton")
+    .addEventListener("click", loadAdminOrders);
+
+
+// ==========================================
+// REFRESH BUTTONS
+// ==========================================
+
+document.getElementById("refreshAnalyticsButton")
+    .addEventListener("click", loadAdminAnalytics);
+
+document.getElementById("refreshMonthlySalesButton")
+    .addEventListener("click", loadMonthlySales);
+
+document.getElementById("refreshBestSellingButton")
+    .addEventListener("click", loadBestSellingProducts);
+
+document.getElementById("refreshSalesChartButton")
+    .addEventListener("click", loadSalesChart);
+
+document.getElementById("refreshFinancialOverviewButton")
+    .addEventListener("click", loadFinancialOverview);
+
+document.getElementById("refreshActivityButton")
+    .addEventListener("click", loadAdminActivity);
+
+document.getElementById("activitySearch")
+    .addEventListener("input", displayAdminActivity);
+
+document.getElementById("activityFilter")
+    .addEventListener("change", displayAdminActivity);
+
+
+// ==========================================
+// ADMIN LOGOUT
+// ==========================================
+
+document.getElementById("adminLogoutButton")
+    .addEventListener("click", async function() {
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+
+            alert("Unable to log out: " + error.message);
+
+            return;
+
+        }
+
+        setAdminView(false);
+
+        document.getElementById("adminEmail").value = "";
+
+        document.getElementById("adminPassword").value = "";
+
+        loginMessage.textContent =
+            "You have successfully logged out.";
+
+        allApplications = [];
+
+        adminCustomersData = [];
+
+        adminSellersData = [];
+
+        adminOrdersData = [];
+
+        adminActivityData = [];
+
+        adminPayoutData = [];
+
+    });
+
+</script>
+
+</body>
+</html>

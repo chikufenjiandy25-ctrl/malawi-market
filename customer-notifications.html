@@ -1,0 +1,1182 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Notifications | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #f4f7f5;
+    color: #18342c;
+}
+
+a {
+    text-decoration: none;
+}
+
+.top-bar {
+    background: #032e26;
+    color: #d9e8e1;
+    padding: 11px 7%;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+}
+
+header {
+    background: white;
+    padding: 19px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: #063e32;
+}
+
+.logo span {
+    color: #d99b2b;
+}
+
+nav {
+    display: flex;
+    gap: 23px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: #43554d;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+nav a:hover,
+nav a.active {
+    color: #087451;
+}
+
+.container {
+    width: 90%;
+    max-width: 1050px;
+    margin: 45px auto;
+}
+
+.hero {
+    background: linear-gradient(120deg, #063e32, #087451);
+    border-radius: 12px;
+    padding: 35px;
+    color: white;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::after {
+    content: "🔔";
+    position: absolute;
+    right: 55px;
+    top: 20px;
+    font-size: 85px;
+    opacity: 0.13;
+}
+
+.hero-label {
+    color: #e5b85c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.hero h1 {
+    font-size: 31px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    color: #d8e8df;
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 520px;
+}
+
+.unread-count {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 9px 15px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.13);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.toolbar {
+    background: white;
+    border: 1px solid #e7ece8;
+    border-radius: 10px;
+    padding: 19px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.toolbar h2 {
+    color: #063e32;
+    font-size: 18px;
+}
+
+.toolbar p {
+    color: #89948e;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.btn {
+    padding: 11px 15px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.btn-primary {
+    background: #075c46;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #063e32;
+}
+
+.btn-secondary {
+    background: #edf3ef;
+    color: #075c46;
+}
+
+.btn-secondary:hover {
+    background: #dfece4;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filter-button {
+    padding: 10px 18px;
+    border-radius: 5px;
+    background: white;
+    color: #59675f;
+    border: 1px solid #e3e9e5;
+    font-size: 13px;
+}
+
+.filter-button.active {
+    background: #075c46;
+    border-color: #075c46;
+    color: white;
+}
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.notification {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e8ede9;
+    border-left: 4px solid transparent;
+    border-radius: 9px;
+    display: flex;
+    gap: 17px;
+    align-items: flex-start;
+    transition: 0.2s;
+}
+
+.notification:hover {
+    box-shadow: 0 5px 18px rgba(0,0,0,0.045);
+}
+
+.notification.unread {
+    background: #fbfefc;
+    border-left-color: #087451;
+}
+
+.notification-icon {
+    width: 47px;
+    height: 47px;
+    min-width: 47px;
+    background: #eaf4ee;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 9px;
+}
+
+.notification h3 {
+    font-size: 15px;
+    color: #153a2d;
+}
+
+.new-label {
+    background: #e4f5eb;
+    color: #087451;
+    font-size: 9px;
+    padding: 4px 7px;
+    border-radius: 3px;
+    font-weight: 800;
+}
+
+.notification p {
+    color: #68766e;
+    line-height: 1.7;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.notification small {
+    display: block;
+    color: #9aa49e;
+    margin-top: 11px;
+    font-size: 11px;
+}
+
+.actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.view-order,
+.read-button {
+    padding: 9px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.view-order {
+    background: #075c46;
+    color: white;
+}
+
+.view-order:hover {
+    background: #063e32;
+}
+
+.read-button {
+    background: #edf1ee;
+    color: #43554d;
+}
+
+.read-button:hover {
+    background: #dfe8e2;
+}
+
+.empty-state,
+.loading {
+    background: white;
+    border: 1px solid #e7ece8;
+    border-radius: 10px;
+    padding: 55px 20px;
+    text-align: center;
+    color: #829087;
+    line-height: 1.8;
+}
+
+.empty-icon {
+    font-size: 43px;
+    margin-bottom: 12px;
+}
+
+.empty-state h3 {
+    color: #063e32;
+    margin-bottom: 7px;
+}
+
+.empty-state p {
+    font-size: 13px;
+}
+
+.message {
+    display: none;
+    margin-bottom: 18px;
+    padding: 13px 15px;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.message.success {
+    display: block;
+    background: #e5f5eb;
+    color: #17643e;
+}
+
+.message.error-message {
+    display: block;
+    background: #fdeaea;
+    color: #a52b2b;
+}
+
+.login-link {
+    display: inline-block;
+    margin-top: 15px;
+    background: #075c46;
+    color: white;
+    padding: 11px 17px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+footer {
+    background: #032e26;
+    color: #d6e2dc;
+    text-align: center;
+    padding: 27px;
+    margin-top: 65px;
+    font-size: 12px;
+}
+
+@media(max-width: 650px) {
+    .top-bar {
+        padding: 11px 5%;
+    }
+
+    header {
+        padding: 18px 5%;
+    }
+
+    nav {
+        gap: 13px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .container {
+        width: 93%;
+        margin: 28px auto;
+    }
+
+    .hero {
+        padding: 27px 22px;
+    }
+
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .hero::after {
+        right: 15px;
+        font-size: 55px;
+    }
+
+    .toolbar {
+        align-items: flex-start;
+    }
+
+    .notification {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .notification-icon {
+        width: 39px;
+        height: 39px;
+        min-width: 39px;
+        font-size: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <span>Nationwide Shopping Across Malawi</span>
+    <span>One marketplace. Every shop.</span>
+</div>
+
+<header>
+    <a href="index.html" class="logo">
+        Malawi <span>Market.</span>
+    </a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="shops.html">Shops</a>
+        <a href="compare.html">Compare</a>
+        <a href="cart.html">Cart</a>
+        <a href="my-orders.html">My Orders</a>
+        <a href="customer-dashboard.html">My Account</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="hero-label">Your Personal Updates</div>
+
+        <h1>Notifications</h1>
+
+        <p>
+            Stay informed about your orders, deliveries and important
+            updates from Malawi Market.
+        </p>
+
+        <span class="unread-count" id="unreadCount">
+            0 Unread Notifications
+        </span>
+    </section>
+
+    <div id="notificationMessage" class="message"></div>
+
+    <section class="toolbar">
+
+        <div>
+            <h2>Your Notifications</h2>
+            <p>All your important marketplace updates in one place.</p>
+        </div>
+
+        <div class="toolbar-actions">
+            <button class="btn btn-secondary" id="refreshButton">
+                ↻ Refresh
+            </button>
+
+            <button class="btn btn-primary" id="markAllButton">
+                Mark All as Read
+            </button>
+        </div>
+
+    </section>
+
+    <div class="filters">
+
+        <button class="filter-button active" data-filter="all">
+            All Notifications
+        </button>
+
+        <button class="filter-button" data-filter="unread">
+            Unread
+        </button>
+
+        <button class="filter-button" data-filter="read">
+            Read
+        </button>
+
+    </div>
+
+    <div class="notification-list" id="notificationsList">
+        <div class="loading">
+            Loading your notifications...
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Malawi Market. One marketplace. Every shop. Smarter shopping.
+</footer>
+
+<script>
+
+// ==========================================
+// MALAWI MARKET - CUSTOMER NOTIFICATIONS
+// ==========================================
+
+const SUPABASE_URL =
+    "https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const notificationSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const notificationList =
+    document.getElementById("notificationsList");
+
+const unreadCount =
+    document.getElementById("unreadCount");
+
+const markAllButton =
+    document.getElementById("markAllButton");
+
+const refreshButton =
+    document.getElementById("refreshButton");
+
+const messageBox =
+    document.getElementById("notificationMessage");
+
+let currentUser = null;
+let allNotifications = [];
+let activeFilter = "all";
+let realtimeChannel = null;
+let refreshInterval = null;
+
+
+// ==========================================
+// MESSAGE DISPLAY
+// ==========================================
+
+function showMessage(message, type = "success") {
+
+    messageBox.textContent = message;
+
+    messageBox.className =
+        "message " +
+        (type === "error" ? "error-message" : "success");
+
+    setTimeout(() => {
+        messageBox.className = "message";
+    }, 4000);
+
+}
+
+
+// ==========================================
+// DATE FORMATTING
+// ==========================================
+
+function formatDate(date) {
+
+    if (!date) return "Date unavailable";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return "Date unavailable";
+    }
+
+    return parsedDate.toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+}
+
+
+// ==========================================
+// NOTIFICATION ICONS
+// ==========================================
+
+function getIcon(title, message) {
+
+    const text =
+        (title + " " + message).toLowerCase();
+
+    if (text.includes("shipped")) return "🚚";
+
+    if (text.includes("delivered")) return "✅";
+
+    if (text.includes("confirmed")) return "📦";
+
+    if (text.includes("cancelled")) return "❌";
+
+    if (text.includes("processing")) return "⚙️";
+
+    if (text.includes("payment")) return "💳";
+
+    return "🔔";
+
+}
+
+
+// ==========================================
+// UNREAD COUNT
+// ==========================================
+
+function updateUnreadCount() {
+
+    const unread = allNotifications.filter(
+        notification => !notification.is_read
+    ).length;
+
+    unreadCount.textContent =
+        unread + (
+            unread === 1
+                ? " Unread Notification"
+                : " Unread Notifications"
+        );
+
+    markAllButton.disabled = unread === 0;
+
+}
+
+
+// ==========================================
+// EMPTY STATE
+// ==========================================
+
+function displayEmptyState(message) {
+
+    notificationList.replaceChildren();
+
+    const container = document.createElement("div");
+    container.className = "empty-state";
+
+    const icon = document.createElement("div");
+    icon.className = "empty-icon";
+    icon.textContent = "🔔";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Nothing Here";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+
+    container.append(icon, heading, paragraph);
+
+    notificationList.appendChild(container);
+
+}
+
+
+// ==========================================
+// RENDER NOTIFICATIONS
+// ==========================================
+
+function renderNotifications() {
+
+    updateUnreadCount();
+
+    notificationList.replaceChildren();
+
+    let filtered = allNotifications;
+
+    if (activeFilter === "unread") {
+
+        filtered = allNotifications.filter(
+            notification => !notification.is_read
+        );
+
+    }
+
+    if (activeFilter === "read") {
+
+        filtered = allNotifications.filter(
+            notification => notification.is_read
+        );
+
+    }
+
+    if (!filtered.length) {
+
+        displayEmptyState(
+            activeFilter === "unread"
+                ? "You have no unread notifications."
+                : activeFilter === "read"
+                    ? "You have no read notifications."
+                    : "Your order updates will appear here."
+        );
+
+        return;
+
+    }
+
+    filtered.forEach(notification => {
+
+        const isUnread = !notification.is_read;
+
+        const card = document.createElement("article");
+
+        card.className =
+            "notification" + (isUnread ? " unread" : "");
+
+        const icon = document.createElement("div");
+        icon.className = "notification-icon";
+
+        icon.textContent = getIcon(
+            notification.title || "",
+            notification.message || ""
+        );
+
+        const content = document.createElement("div");
+        content.className = "notification-content";
+
+        const heading = document.createElement("div");
+        heading.className = "notification-heading";
+
+        const title = document.createElement("h3");
+        title.textContent =
+            notification.title || "Notification";
+
+        heading.appendChild(title);
+
+        if (isUnread) {
+
+            const label = document.createElement("span");
+            label.className = "new-label";
+            label.textContent = "NEW";
+
+            heading.appendChild(label);
+
+        }
+
+        const description = document.createElement("p");
+
+        description.textContent =
+            notification.message || "You have a new update.";
+
+        const date = document.createElement("small");
+
+        date.textContent =
+            formatDate(notification.created_at);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        if (notification.order_id) {
+
+            const viewOrder = document.createElement("a");
+
+            viewOrder.className = "view-order";
+
+            viewOrder.href =
+                "order-confirmed.html?id=" +
+                encodeURIComponent(notification.order_id);
+
+            viewOrder.textContent = "Track Order";
+
+            actions.appendChild(viewOrder);
+
+        }
+
+        if (isUnread) {
+
+            const readButton = document.createElement("button");
+
+            readButton.className = "read-button";
+            readButton.textContent = "Mark as Read";
+
+            readButton.addEventListener("click", async () => {
+                await markAsRead(notification.id);
+            });
+
+            actions.appendChild(readButton);
+
+        }
+
+        content.append(
+            heading,
+            description,
+            date,
+            actions
+        );
+
+        card.append(icon, content);
+
+        notificationList.appendChild(card);
+
+    });
+
+}
+
+
+// ==========================================
+// LOAD NOTIFICATIONS
+// ==========================================
+
+async function loadNotifications(showLoading = true) {
+
+    try {
+
+        if (showLoading) {
+
+            notificationList.replaceChildren();
+
+            const loading = document.createElement("div");
+            loading.className = "loading";
+            loading.textContent = "Loading your notifications...";
+
+            notificationList.appendChild(loading);
+
+        }
+
+        const { data, error } =
+            await notificationSupabase.auth.getUser();
+
+        if (error) throw error;
+
+        if (!data.user) {
+
+            currentUser = null;
+            allNotifications = [];
+
+            unreadCount.textContent = "0 Unread Notifications";
+
+            markAllButton.disabled = true;
+
+            notificationList.replaceChildren();
+
+            const container = document.createElement("div");
+            container.className = "empty-state";
+
+            const icon = document.createElement("div");
+            icon.className = "empty-icon";
+            icon.textContent = "🔐";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Login Required";
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent =
+                "Please log in to your customer account to view your notifications.";
+
+            const loginLink = document.createElement("a");
+            loginLink.href = "customer-login.html";
+            loginLink.className = "login-link";
+            loginLink.textContent = "Log In to Your Account";
+
+            container.append(
+                icon,
+                heading,
+                paragraph,
+                loginLink
+            );
+
+            notificationList.appendChild(container);
+
+            return;
+
+        }
+
+        currentUser = data.user;
+
+        const { data: notifications, error: notificationError } =
+
+            await notificationSupabase
+
+                .from("customer_notifications")
+
+                .select("*")
+
+                .eq("customer_id", currentUser.id)
+
+                .order("created_at", { ascending: false });
+
+        if (notificationError) throw notificationError;
+
+        allNotifications = notifications || [];
+
+        renderNotifications();
+
+    }
+
+    catch (error) {
+
+        console.error("Notification error:", error);
+
+        notificationList.replaceChildren();
+
+        const errorContainer = document.createElement("div");
+        errorContainer.className = "empty-state";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Unable to Load Notifications";
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent =
+            "Please refresh the page and try again.";
+
+        errorContainer.append(heading, paragraph);
+
+        notificationList.appendChild(errorContainer);
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// ==========================================
+// MARK ONE NOTIFICATION AS READ
+// ==========================================
+
+async function markAsRead(notificationId) {
+
+    if (!currentUser) return;
+
+    try {
+
+        const { error } = await notificationSupabase
+
+            .from("customer_notifications")
+
+            .update({ is_read: true })
+
+            .eq("id", notificationId)
+
+            .eq("customer_id", currentUser.id);
+
+        if (error) throw error;
+
+        showMessage("Notification marked as read.");
+
+        await loadNotifications(false);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// ==========================================
+// MARK ALL AS READ
+// ==========================================
+
+markAllButton.addEventListener("click", async function() {
+
+    if (!currentUser) return;
+
+    markAllButton.disabled = true;
+    markAllButton.textContent = "Updating...";
+
+    try {
+
+        const { error } = await notificationSupabase
+
+            .from("customer_notifications")
+
+            .update({ is_read: true })
+
+            .eq("customer_id", currentUser.id)
+
+            .eq("is_read", false);
+
+        if (error) throw error;
+
+        showMessage("All notifications marked as read.");
+
+        await loadNotifications(false);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        showMessage(error.message, "error");
+
+    }
+
+    finally {
+
+        markAllButton.textContent = "Mark All as Read";
+
+    }
+
+});
+
+
+// ==========================================
+// REFRESH BUTTON
+// ==========================================
+
+refreshButton.addEventListener("click", async function() {
+
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Refreshing...";
+
+    await loadNotifications();
+
+    refreshButton.disabled = false;
+    refreshButton.textContent = "↻ Refresh";
+
+});
+
+
+// ==========================================
+// FILTER BUTTONS
+// ==========================================
+
+document.querySelectorAll(".filter-button").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll(".filter-button").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+
+        activeFilter = this.dataset.filter;
+
+        renderNotifications();
+
+    });
+
+});
+
+
+// ==========================================
+// REALTIME NOTIFICATION UPDATES
+// ==========================================
+
+function subscribeToNotifications() {
+
+    if (!currentUser) return;
+
+    if (realtimeChannel) {
+
+        notificationSupabase.removeChannel(realtimeChannel);
+
+    }
+
+    realtimeChannel = notificationSupabase
+
+        .channel("customer-notifications-" + currentUser.id)
+
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "customer_notifications",
+                filter: "customer_id=eq." + currentUser.id
+            },
+            async function() {
+
+                await loadNotifications(false);
+
+            }
+        )
+
+        .subscribe();
+
+}
+
+
+// ==========================================
+// INITIALIZE
+// ==========================================
+
+async function initializeNotifications() {
+
+    await loadNotifications();
+
+    if (currentUser) {
+        subscribeToNotifications();
+    }
+
+}
+
+initializeNotifications();
+
+
+// ==========================================
+// AUTOMATIC REFRESH
+// ==========================================
+
+refreshInterval = setInterval(function() {
+
+    if (
+        document.visibilityState === "visible" &&
+        currentUser
+    ) {
+
+        loadNotifications(false);
+
+    }
+
+}, 30000);
+
+
+// ==========================================
+// CLEANUP
+// ==========================================
+
+window.addEventListener("beforeunload", function() {
+
+    if (refreshInterval) {
+        clearInterval(refreshInterval);
+    }
+
+    if (realtimeChannel) {
+        notificationSupabase.removeChannel(realtimeChannel);
+    }
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,634 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Commission Management | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --dark: #063e32;
+    --green: #075c46;
+    --gold: #e5a93d;
+    --bg: #f5f7f6;
+    --white: #fff;
+    --text: #172b25;
+    --muted: #73817b;
+    --border: #e5ebe8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 20px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+nav {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+nav a, nav button {
+    text-decoration: none;
+    color: white;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 10px 14px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.container {
+    max-width: 1250px;
+    margin: 38px auto;
+    padding: 0 20px;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-size: 29px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.notice {
+    padding: 16px 18px;
+    background: #fff8e9;
+    border-left: 4px solid var(--gold);
+    border-radius: 5px;
+    color: #75531c;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 17px;
+    margin-bottom: 28px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 23px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.card h2 {
+    color: var(--dark);
+    font-size: 25px;
+    overflow-wrap: anywhere;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 21px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.panel-header h2 {
+    font-size: 18px;
+}
+
+.refresh {
+    border: none;
+    background: var(--green);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 16px 19px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    background: #f8faf9;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 11px;
+}
+
+.empty {
+    padding: 35px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.message {
+    display: none;
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.message.error {
+    display: block;
+    background: #fff0f0;
+    color: #a32222;
+}
+
+.message.success {
+    display: block;
+    background: #e8f7ee;
+    color: #087443;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 30px 15px;
+}
+
+@media(max-width:600px) {
+    .heading h1 {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MALAWI <span>MARKET</span></div>
+
+    <nav>
+        <a href="admin.html">Admin Dashboard</a>
+        <a href="index.html">Marketplace</a>
+        <button onclick="logout()">Logout</button>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Commission Management</h1>
+        <p>Monitor platform commissions, seller earnings and commission records.</p>
+    </section>
+
+    <div id="message" class="message"></div>
+
+    <div class="notice">
+        <strong>Commission policy:</strong>
+        Malawi Market currently uses a 5% platform commission and a 95% seller share
+        on eligible sales. Commission records are processed only after the required
+        verified payment and delivery conditions have been satisfied.
+    </div>
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Commission Rate</p>
+            <h2 id="commissionRate">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Platform Commission</p>
+            <h2 id="totalCommission">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Seller Earnings</p>
+            <h2 id="sellerEarnings">Loading...</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Recorded Sales</p>
+            <h2 id="totalSales">Loading...</h2>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-header">
+            <h2>Commission Overview</h2>
+            <button class="refresh" onclick="loadCommissionData()">
+                Refresh Data
+            </button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Recorded Value</th>
+                    </tr>
+                </thead>
+
+                <tbody id="overviewRows">
+                    <tr>
+                        <td colspan="2" class="empty">
+                            Loading commission overview...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="panel-header">
+            <h2>Commission History</h2>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Seller</th>
+                        <th>Order Amount</th>
+                        <th>Commission</th>
+                        <th>Seller Share</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyRows">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Loading commission history...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Malawi Market. Administrative commission management.
+</footer>
+
+<script>
+const SUPABASE_URL =
+    "https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const ADMIN_ID =
+    "815474dc-ddda-4e37-ae89-56aa0ff3ad80";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+function money(value) {
+    return "MK " + Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function showMessage(message, type = "error") {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message " + type;
+}
+
+function clearMessage() {
+    const box = document.getElementById("message");
+    box.textContent = "";
+    box.className = "message";
+}
+
+function normalizeObject(data) {
+    if (Array.isArray(data)) {
+        return data[0] || {};
+    }
+
+    return data || {};
+}
+
+function displayValue(value) {
+    if (value === null || value === undefined) return "—";
+
+    if (typeof value === "number") {
+        return money(value);
+    }
+
+    if (typeof value === "object") {
+        return JSON.stringify(value);
+    }
+
+    return String(value);
+}
+
+function readableLabel(key) {
+    return String(key)
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+async function checkAdmin() {
+
+    const {
+        data: { user },
+        error
+    } = await supabaseClient.auth.getUser();
+
+    if (error || !user) {
+        window.location.href = "admin-login.html";
+        return false;
+    }
+
+    if (user.id !== ADMIN_ID) {
+        showMessage("Access denied. This page is restricted to the authorised administrator.");
+        document.querySelector("main").style.display = "none";
+        return false;
+    }
+
+    return true;
+}
+
+async function loadCommissionData() {
+
+    clearMessage();
+
+    const allowed = await checkAdmin();
+
+    if (!allowed) return;
+
+    const overviewRows = document.getElementById("overviewRows");
+    const historyRows = document.getElementById("historyRows");
+
+    overviewRows.innerHTML = `
+        <tr><td colspan="2" class="empty">Loading...</td></tr>
+    `;
+
+    historyRows.innerHTML = `
+        <tr><td colspan="6" class="empty">Loading...</td></tr>
+    `;
+
+    const [overviewResult, historyResult] = await Promise.all([
+        supabaseClient.rpc("admin_get_commission_overview"),
+        supabaseClient.rpc("admin_get_commission_history")
+    ]);
+
+    if (overviewResult.error) {
+        console.error("Overview error:", overviewResult.error);
+        showMessage("Could not load commission overview: " +
+            overviewResult.error.message);
+    } else {
+        renderOverview(overviewResult.data);
+    }
+
+    if (historyResult.error) {
+        console.error("History error:", historyResult.error);
+
+        historyRows.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    Commission history could not be loaded.
+                </td>
+            </tr>
+        `;
+    } else {
+        renderHistory(historyResult.data);
+    }
+}
+
+function renderOverview(data) {
+
+    const overview = normalizeObject(data);
+
+    const rate =
+        overview.commission_rate ??
+        overview.platform_commission_percentage ??
+        overview.commission_percentage ??
+        5;
+
+    const commission =
+        overview.total_commission ??
+        overview.earned_commission ??
+        overview.total_platform_commission ??
+        0;
+
+    const earnings =
+        overview.total_seller_earnings ??
+        overview.seller_earnings ??
+        0;
+
+    const sales =
+        overview.total_sales ??
+        overview.total_order_amount ??
+        0;
+
+    document.getElementById("commissionRate").textContent =
+        Number(rate).toFixed(2) + "%";
+
+    document.getElementById("totalCommission").textContent =
+        money(commission);
+
+    document.getElementById("sellerEarnings").textContent =
+        money(earnings);
+
+    document.getElementById("totalSales").textContent =
+        money(sales);
+
+    const rows = document.getElementById("overviewRows");
+
+    const entries = Object.entries(overview);
+
+    if (!entries.length) {
+        rows.innerHTML = `
+            <tr><td colspan="2" class="empty">No overview data available.</td></tr>
+        `;
+        return;
+    }
+
+    rows.innerHTML = entries.map(([key, value]) => `
+        <tr>
+            <td><strong>${escapeHTML(readableLabel(key))}</strong></td>
+            <td>${escapeHTML(displayValue(value))}</td>
+        </tr>
+    `).join("");
+}
+
+function renderHistory(data) {
+
+    let history = data;
+
+    if (typeof history === "string") {
+        try {
+            history = JSON.parse(history);
+        } catch {
+            history = [];
+        }
+    }
+
+    if (!Array.isArray(history)) {
+        history = history?.records || history?.history || [];
+    }
+
+    const rows = document.getElementById("historyRows");
+
+    if (!history.length) {
+        rows.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    No commission records have been created yet.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    rows.innerHTML = history.map(item => {
+
+        const orderId = item.order_id || "—";
+
+        const seller =
+            item.business_name ||
+            item.seller_name ||
+            item.seller_email ||
+            item.seller_id ||
+            "—";
+
+        const amount =
+            item.order_amount ??
+            item.total_amount ??
+            0;
+
+        const commission =
+            item.commission_amount ??
+            0;
+
+        const sellerAmount =
+            item.seller_amount ??
+            0;
+
+        const status = item.commission_status || "—";
+
+        return `
+            <tr>
+                <td>${escapeHTML(orderId)}</td>
+                <td>${escapeHTML(seller)}</td>
+                <td>${money(amount)}</td>
+                <td>${money(commission)}</td>
+                <td>${money(sellerAmount)}</td>
+                <td>${escapeHTML(status)}</td>
+            </tr>
+        `;
+
+    }).join("");
+}
+
+async function logout() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        showMessage("Logout failed. Please try again.");
+        return;
+    }
+
+    window.location.href = "admin-login.html";
+}
+
+loadCommissionData();
+</script>
+
+</body>
+</html>

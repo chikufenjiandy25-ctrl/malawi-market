@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Refunds | Malawi Market</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --dark: #063e32;
+    --green: #075c46;
+    --gold: #e5a93d;
+    --light: #f5f8f6;
+    --border: #e3eae6;
+    --text: #24352d;
+    --muted: #718078;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+}
+
+header {
+    background: var(--dark);
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.brand {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand span,
+.footer-brand span {
+    color: var(--gold);
+}
+
+.subtitle {
+    color: #c8d9d1;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.header-actions a,
+.header-actions button {
+    background: white;
+    color: var(--dark);
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.container {
+    width: 92%;
+    max-width: 1150px;
+    margin: 35px auto;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    color: var(--dark);
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.notice {
+    background: #fff7e8;
+    border-left: 4px solid var(--gold);
+    padding: 15px;
+    margin-bottom: 25px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #70511c;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.error {
+    background: #ffe8e8;
+    color: #a52d2d;
+}
+
+.success {
+    background: #e3f5e9;
+    color: #18733a;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    color: var(--dark);
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--dark);
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    outline: none;
+    background: white;
+}
+
+textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--green);
+}
+
+.hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+.submit-btn {
+    background: var(--dark);
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: var(--green);
+}
+
+.submit-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #f0f5f2;
+}
+
+th {
+    padding: 14px;
+    text-align: left;
+    color: var(--dark);
+    font-size: 12px;
+}
+
+td {
+    padding: 15px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: top;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.pending {
+    background: #fff2d9;
+    color: #986000;
+}
+
+.approved {
+    background: #e3f5e9;
+    color: #18733a;
+}
+
+.rejected {
+    background: #ffe6e6;
+    color: #a52d2d;
+}
+
+.completed {
+    background: #e5efff;
+    color: #245a9c;
+}
+
+.other {
+    background: #edf1ef;
+    color: #52635a;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+footer {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+    padding: 38px 15px;
+    margin-top: 55px;
+}
+
+.footer-brand {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+footer p {
+    color: #c8d9d1;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        width: 94%;
+    }
+
+    .heading h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="brand">MALAWI <span>MARKET</span></div>
+        <div class="subtitle">Customer Refund Centre</div>
+    </div>
+
+    <div class="header-actions">
+        <a href="customer-dashboard.html">Dashboard</a>
+        <button onclick="loadPage()">Refresh</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>My Refund Requests</h1>
+        <p>
+            Submit a refund request and monitor its progress from your customer account.
+        </p>
+    </section>
+
+    <div class="notice">
+        <strong>Important:</strong>
+        Submitting a refund request does not guarantee approval.
+        Each request must be reviewed. Approved refunds are handled separately
+        through the authorised payment process.
+    </div>
+
+    <div id="errorMessage" class="message error"></div>
+    <div id="successMessage" class="message success"></div>
+
+    <section class="panel">
+
+        <h2>Submit a Refund Request</h2>
+
+        <form id="refundForm">
+
+            <div class="form-group">
+                <label for="orderSelect">Select Your Order</label>
+
+                <select id="orderSelect" required>
+                    <option value="">Loading your orders...</option>
+                </select>
+
+                <p class="hint">
+                    Only orders associated with your customer account will appear.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="refundAmount">Requested Refund Amount (MK)</label>
+
+                <input
+                    type="number"
+                    id="refundAmount"
+                    min="1"
+                    step="0.01"
+                    placeholder="Enter requested amount"
+                    required
+                >
+
+                <p class="hint" id="amountHint">
+                    Select an order to see its available order total.
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Reason for Refund</label>
+
+                <select id="reason" required>
+                    <option value="">Select a reason</option>
+                    <option value="Damaged product">Damaged product</option>
+                    <option value="Wrong product received">Wrong product received</option>
+                    <option value="Product not as described">Product not as described</option>
+                    <option value="Missing items">Missing items</option>
+                    <option value="Order not received">Order not received</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Additional Explanation</label>
+
+                <textarea
+                    id="description"
+                    placeholder="Explain your refund request..."
+                    required
+                    minlength="10"
+                    maxlength="1000"
+                ></textarea>
+            </div>
+
+            <button
+                type="submit"
+                class="submit-btn"
+                id="submitButton"
+            >
+                Submit Refund Request
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>My Refund History</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Order ID</th>
+                        <th>Reason</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date Submitted</th>
+                    </tr>
+                </thead>
+
+                <tbody id="refundRows">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Loading your refund history...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-brand">MALAWI <span>MARKET</span></div>
+    <p>One marketplace. Every shop. Smarter shopping.</p>
+    <p>© 2026 Malawi Market. All rights reserved.</p>
+    <p>Proudly connecting businesses and shoppers across Malawi.</p>
+</footer>
+
+<script>
+
+// =====================================
+// SUPABASE CONFIGURATION
+// =====================================
+
+const SUPABASE_URL =
+"https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// =====================================
+// PAGE DATA
+// =====================================
+
+let currentUser = null;
+let customerOrders = [];
+let refundRequests = [];
+
+
+// =====================================
+// HELPERS
+// =====================================
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function formatMoney(value) {
+    return "MK " + Number(value || 0).toLocaleString("en-MW", {
+        maximumFractionDigits: 2
+    });
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "—";
+
+    return date.toLocaleDateString("en-MW", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function normalizeStatus(status) {
+    return String(status || "pending")
+        .toLowerCase()
+        .replaceAll("_", " ");
+}
+
+function statusClass(status) {
+    const value = normalizeStatus(status);
+
+    if (value === "pending") return "pending";
+    if (value === "approved") return "approved";
+    if (value === "rejected") return "rejected";
+
+    if (value === "completed" || value === "refunded") {
+        return "completed";
+    }
+
+    return "other";
+}
+
+
+// =====================================
+// MESSAGES
+// =====================================
+
+function showError(message) {
+    const box = document.getElementById("errorMessage");
+    box.textContent = message;
+    box.style.display = "block";
+}
+
+function hideError() {
+    document.getElementById("errorMessage").style.display = "none";
+}
+
+function showSuccess(message) {
+    const box = document.getElementById("successMessage");
+    box.textContent = message;
+    box.style.display = "block";
+}
+
+function hideSuccess() {
+    document.getElementById("successMessage").style.display = "none";
+}
+
+
+// =====================================
+// AUTHENTICATION
+// =====================================
+
+async function checkCustomer() {
+
+    const {
+        data: { user },
+        error
+    } = await db.auth.getUser();
+
+    if (error || !user) {
+        window.location.href = "customer-login.html";
+        return false;
+    }
+
+    currentUser = user;
+
+    return true;
+}
+
+
+// =====================================
+// LOAD CUSTOMER ORDERS
+// =====================================
+
+async function loadOrders() {
+
+    const { data, error } = await db
+        .from("orders")
+        .select("*")
+        .eq("customer_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        throw new Error(
+            "Unable to load your orders: " + error.message
+        );
+    }
+
+    customerOrders = data || [];
+
+    const select = document.getElementById("orderSelect");
+
+    if (customerOrders.length === 0) {
+        select.innerHTML = `
+            <option value="">No orders found</option>
+        `;
+        return;
+    }
+
+    select.innerHTML = `
+        <option value="">Choose an order</option>
+        ${customerOrders.map(order => {
+
+            const id = String(order.id);
+
+            return `
+                <option value="${escapeHTML(id)}">
+                    Order ${escapeHTML(id.slice(0, 8))}
+                    — ${escapeHTML(formatMoney(order.total_amount))}
+                </option>
+            `;
+
+        }).join("")}
+    `;
+}
+
+
+// =====================================
+// ORDER SELECTION
+// =====================================
+
+function updateSelectedOrder() {
+
+    const orderId = document.getElementById("orderSelect").value;
+
+    const order = customerOrders.find(item =>
+        String(item.id) === String(orderId)
+    );
+
+    const amountInput = document.getElementById("refundAmount");
+    const hint = document.getElementById("amountHint");
+
+    if (!order) {
+        amountInput.value = "";
+        amountInput.removeAttribute("max");
+
+        hint.textContent =
+            "Select an order to see its available order total.";
+
+        return;
+    }
+
+    const total = Number(order.total_amount || 0);
+
+    amountInput.max = total;
+    amountInput.value = total > 0 ? total : "";
+
+    hint.textContent =
+        "Order total: " + formatMoney(total) +
+        ". Your requested amount cannot exceed this total.";
+}
+
+
+// =====================================
+// LOAD REFUND HISTORY
+// =====================================
+
+async function loadRefundHistory() {
+
+    const { data, error } = await db
+        .from("refund_requests")
+        .select("*")
+        .eq("customer_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        throw new Error(
+            "Unable to load refund history: " + error.message
+        );
+    }
+
+    refundRequests = data || [];
+
+    renderRefundHistory();
+}
+
+
+// =====================================
+// RENDER REFUND HISTORY
+// =====================================
+
+function renderRefundHistory() {
+
+    const tbody = document.getElementById("refundRows");
+
+    if (refundRequests.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    You haven't submitted any refund requests yet.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = refundRequests.map(request => {
+
+        const status = normalizeStatus(request.status);
+
+        return `
+            <tr>
+
+                <td>
+                    ${escapeHTML(String(request.id).slice(0, 8))}
+                </td>
+
+                <td>
+                    ${escapeHTML(
+                        String(request.order_id || "").slice(0, 8)
+                    )}
+                </td>
+
+                <td>
+                    ${escapeHTML(request.reason)}
+                </td>
+
+                <td>
+                    <strong>
+                        ${escapeHTML(formatMoney(request.refund_amount))}
+                    </strong>
+                </td>
+
+                <td>
+                    <span class="status ${statusClass(status)}">
+                        ${escapeHTML(status)}
+                    </span>
+                </td>
+
+                <td>
+                    ${escapeHTML(formatDate(request.created_at))}
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+}
+
+
+// =====================================
+// SUBMIT REFUND REQUEST
+// =====================================
+
+async function submitRefund(event) {
+
+    event.preventDefault();
+
+    hideError();
+    hideSuccess();
+
+    const orderId =
+        document.getElementById("orderSelect").value;
+
+    const amount =
+        Number(document.getElementById("refundAmount").value);
+
+    const reason =
+        document.getElementById("reason").value;
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    const order = customerOrders.find(item =>
+        String(item.id) === String(orderId)
+    );
+
+    if (!order) {
+        showError("Please select one of your orders.");
+        return;
+    }
+
+    const orderTotal = Number(order.total_amount || 0);
+
+    if (
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        amount > orderTotal
+    ) {
+        showError(
+            "Enter a valid refund amount that does not exceed the order total."
+        );
+        return;
+    }
+
+    if (!reason || description.length < 10) {
+        showError(
+            "Please select a reason and provide an explanation of at least 10 characters."
+        );
+        return;
+    }
+
+    const button = document.getElementById("submitButton");
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+
+        const { error } = await db
+            .from("refund_requests")
+            .insert({
+                order_id: order.id,
+                customer_id: currentUser.id,
+                reason: reason + ": " + description,
+                refund_amount: amount,
+                status: "pending"
+            });
+
+        if (error) {
+            throw new Error(error.message);
+        }
+
+        document.getElementById("refundForm").reset();
+
+        updateSelectedOrder();
+
+        showSuccess(
+            "Your refund request has been submitted successfully. It is now pending review."
+        );
+
+        await loadRefundHistory();
+
+    } catch (error) {
+
+        console.error("Refund submission error:", error);
+
+        showError(
+            "Unable to submit your refund request: " + error.message
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Submit Refund Request";
+    }
+}
+
+
+// =====================================
+// LOAD PAGE
+// =====================================
+
+async function loadPage() {
+
+    hideError();
+    hideSuccess();
+
+    try {
+
+        const authenticated = await checkCustomer();
+
+        if (!authenticated) return;
+
+        await loadOrders();
+
+        await loadRefundHistory();
+
+    } catch (error) {
+
+        console.error("Customer refunds error:", error);
+
+        showError(error.message);
+    }
+}
+
+
+// =====================================
+// EVENTS
+// =====================================
+
+document
+    .getElementById("orderSelect")
+    .addEventListener("change", updateSelectedOrder);
+
+document
+    .getElementById("refundForm")
+    .addEventListener("submit", submitRefund);
+
+
+// =====================================
+// START
+// =====================================
+
+loadPage();
+
+</script>
+
+</body>
+</html>

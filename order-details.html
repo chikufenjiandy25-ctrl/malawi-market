@@ -1,0 +1,1351 @@
+ <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Track Order | Malawi Market</title>
+
+    <style>
+        :root {
+            --dark-green: #063e32;
+            --green: #075c46;
+            --emerald: #087f5b;
+            --gold: #e5a93d;
+            --background: #f4f7f5;
+            --white: #ffffff;
+            --text: #172b25;
+            --muted: #718078;
+            --border: #e7ece9;
+            --shadow: 0 8px 30px rgba(6, 62, 50, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* TOP BAR */
+
+        .top-bar {
+            background: var(--dark-green);
+            color: white;
+            padding: 11px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .top-bar span:last-child {
+            color: #e9c477;
+        }
+
+        /* HEADER */
+
+        header {
+            background: white;
+            padding: 19px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--dark-green);
+            letter-spacing: -0.8px;
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #46564f;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--emerald);
+        }
+
+        /* MAIN */
+
+        .container {
+            width: 88%;
+            max-width: 1120px;
+            margin: 38px auto 65px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 27px;
+            color: var(--green);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .back-link:hover {
+            color: var(--gold);
+        }
+
+        .page-heading {
+            margin-bottom: 27px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: var(--emerald);
+            background: #e5f2ec;
+            padding: 7px 12px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 13px;
+        }
+
+        .page-heading h1 {
+            font-size: 32px;
+            color: var(--dark-green);
+            letter-spacing: -1px;
+            margin-bottom: 9px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* CARDS */
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 27px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            font-size: 17px;
+            color: var(--dark-green);
+            margin-bottom: 22px;
+            font-weight: 800;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .order-header h2 {
+            margin-bottom: 0;
+        }
+
+        .order-reference {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        /* STATUS BADGES */
+
+        .badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .status-pending,
+        .status-pending-payment {
+            background: #fff4d9;
+            color: #946000;
+        }
+
+        .status-confirmed,
+        .status-processing {
+            background: #e5efff;
+            color: #2457a7;
+        }
+
+        .status-shipped {
+            background: #eeebff;
+            color: #5c45a8;
+        }
+
+        .status-delivered,
+        .status-successful {
+            background: #e0f4e9;
+            color: #14643d;
+        }
+
+        .status-cancelled,
+        .status-failed {
+            background: #fde8e7;
+            color: #a12d2d;
+        }
+
+        .status-unpaid,
+        .status-refunded {
+            background: #edf0ef;
+            color: #4d5a54;
+        }
+
+        /* DETAILS */
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .detail-item small {
+            display: block;
+            color: var(--muted);
+            margin-bottom: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-item strong {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .delivery-address {
+            line-height: 1.8;
+        }
+
+        /* PRODUCTS */
+
+        .product {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product:last-child {
+            border-bottom: none;
+        }
+
+        .product-name {
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--dark-green);
+            margin-bottom: 9px;
+        }
+
+        .product-info {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .product-price {
+            font-weight: 800;
+            color: var(--dark-green);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .item-status {
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--dark-green);
+        }
+
+        /* TRACKING TIMELINE */
+
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 35px 0 20px;
+            gap: 5px;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            top: 13px;
+            left: 8%;
+            right: 8%;
+            height: 3px;
+            background: #e4eae6;
+            z-index: 0;
+        }
+
+        .timeline-step {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            flex: 1;
+        }
+
+        .timeline-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #dce4df;
+            margin: 0 auto 12px;
+            border: 4px solid white;
+            box-shadow: 0 0 0 1px #dce4df;
+        }
+
+        .timeline-step.active .timeline-circle {
+            background: var(--emerald);
+            box-shadow: 0 0 0 1px var(--emerald);
+        }
+
+        .timeline-step span {
+            font-size: 10px;
+            color: var(--muted);
+            display: block;
+            font-weight: 600;
+        }
+
+        .timeline-step.active span {
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .cancelled-notice {
+            padding: 18px;
+            background: #fff0ef;
+            color: #a12d2d;
+            border-left: 4px solid #d94b43;
+            border-radius: 5px;
+            line-height: 1.7;
+            font-size: 13px;
+        }
+
+        /* REFRESH */
+
+        .tracking-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .refresh-button {
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 12px 19px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .refresh-button:hover {
+            background: var(--dark-green);
+        }
+
+        .refresh-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .last-updated {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .tracking-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        /* MESSAGES */
+
+        .loading,
+        .message {
+            text-align: center;
+            padding: 45px 20px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .error {
+            color: #b91c1c;
+        }
+
+        .message h3 {
+            color: var(--dark-green);
+            margin-bottom: 8px;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: var(--green);
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .back-button:hover {
+            background: var(--dark-green);
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: var(--dark-green);
+            color: #dce9e3;
+            text-align: center;
+            padding: 27px 15px;
+            font-size: 12px;
+            margin-top: 55px;
+        }
+
+        footer span {
+            color: var(--gold);
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 650px) {
+
+            .top-bar {
+                padding: 11px 5%;
+                font-size: 10px;
+            }
+
+            header {
+                padding: 17px 5%;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            nav {
+                gap: 15px;
+            }
+
+            nav a {
+                font-size: 11px;
+            }
+
+            .container {
+                width: 92%;
+                margin-top: 27px;
+            }
+
+            .page-heading h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .timeline {
+                margin-top: 27px;
+            }
+
+            .timeline-step span {
+                font-size: 8px;
+            }
+
+            .timeline-circle {
+                width: 24px;
+                height: 24px;
+            }
+
+            .timeline::before {
+                top: 11px;
+            }
+
+            .product {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .tracking-controls {
+                align-items: flex-start;
+            }
+
+            .order-header {
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 380px) {
+            nav {
+                gap: 10px;
+            }
+
+            nav a {
+                font-size: 10px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <span>Nationwide Shopping Across Malawi</span>
+        <span>One marketplace. Every shop.</span>
+    </div>
+
+    <header>
+
+        <div class="logo">
+            Malawi <span>Market.</span>
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="shops.html">Shops</a>
+            <a href="cart.html">Cart</a>
+            <a href="my-orders.html" class="active">My Orders</a>
+        </nav>
+
+    </header>
+
+    <main class="container">
+
+        <a href="my-orders.html" class="back-link">
+            ← Back to My Orders
+        </a>
+
+        <div class="page-heading">
+
+            <span class="eyebrow">Order Management</span>
+
+            <h1>Track Your Order</h1>
+
+            <p>
+                Follow your order status and stay updated on your delivery progress.
+            </p>
+
+        </div>
+
+        <div id="orderContent">
+            <div class="loading">
+                Loading your order details...
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        © 2026 <span>Malawi Market.</span> All rights reserved.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        // =====================================
+        // SUPABASE CONFIGURATION
+        // =====================================
+
+        const SUPABASE_URL = "https://herakzhxduzvtxhkvbez.supabase.co";
+
+        const SUPABASE_KEY = "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+        const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+
+        // =====================================
+        // ELEMENTS AND SETTINGS
+        // =====================================
+
+        const orderContent = document.getElementById("orderContent");
+
+        const orderId = new URLSearchParams(
+            window.location.search
+        ).get("id");
+
+        const orderStages = [
+            "pending",
+            "confirmed",
+            "processing",
+            "shipped",
+            "delivered"
+        ];
+
+        let currentUser = null;
+        let refreshTimer = null;
+        let realtimeChannel = null;
+        let isLoading = false;
+        let lastUpdated = null;
+
+
+        // =====================================
+        // HELPER FUNCTIONS
+        // =====================================
+
+        function escapeHTML(value) {
+
+            return String(value ?? "").replace(/[&<>"']/g, function(character) {
+
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#039;"
+                }[character];
+
+            });
+
+        }
+
+
+        function formatText(value) {
+
+            if (!value) return "Not available";
+
+            return String(value)
+                .replaceAll("_", " ")
+                .replace(/\b\w/g, letter => letter.toUpperCase());
+
+        }
+
+
+        function formatMoney(value) {
+
+            return "MK " + Number(value || 0).toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+        }
+
+
+        function formatDate(value) {
+
+            if (!value) return "Not available";
+
+            return new Date(value).toLocaleString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        }
+
+
+        function statusBadge(status) {
+
+            const safeStatus = String(status || "pending").toLowerCase();
+
+            return `
+                <span class="badge status-${escapeHTML(safeStatus)}">
+                    ${escapeHTML(formatText(safeStatus))}
+                </span>
+            `;
+
+        }
+
+
+        // =====================================
+        // ORDER PROGRESS TIMELINE
+        // =====================================
+
+        function createTimeline(status) {
+
+            const currentStatus = String(status || "pending").toLowerCase();
+
+            if (currentStatus === "cancelled") {
+
+                return `
+                    <div class="cancelled-notice">
+                        <strong>Order Cancelled</strong>
+                        <p>This order has been cancelled.</p>
+                    </div>
+                `;
+
+            }
+
+            const currentIndex = orderStages.indexOf(currentStatus);
+
+            return `
+                <div class="timeline">
+
+                    ${orderStages.map((stage, index) => `
+
+                        <div class="timeline-step ${
+                            index <= currentIndex ? "active" : ""
+                        }">
+
+                            <div class="timeline-circle"></div>
+
+                            <span>${escapeHTML(formatText(stage))}</span>
+
+                        </div>
+
+                    `).join("")}
+
+                </div>
+            `;
+
+        }
+
+
+        // =====================================
+        // LOAD ORDER ITEMS
+        // =====================================
+
+        async function loadOrderItems(id) {
+
+            const { data, error } = await supabaseClient
+                .from("order_items")
+                .select("*")
+                .eq("order_id", id);
+
+            if (error) {
+                throw error;
+            }
+
+            return data || [];
+
+        }
+
+
+        // =====================================
+        // DISPLAY ORDER PRODUCTS
+        // =====================================
+
+        function displayProducts(items) {
+
+            if (!items.length) {
+                return "<p>No products found for this order.</p>";
+            }
+
+            let html = "";
+
+            items.forEach(item => {
+
+                const subtotal =
+                    Number(item.unit_price || 0) *
+                    Number(item.quantity || 0);
+
+                html += `
+
+                    <div class="product">
+
+                        <div>
+
+                            <div class="product-name">
+                                ${escapeHTML(item.product_name || "Product")}
+                            </div>
+
+                            <div class="product-info">
+                                Quantity: ${escapeHTML(item.quantity)}<br>
+                                Unit price: ${formatMoney(item.unit_price)}
+                            </div>
+
+                            <div class="item-status">
+                                Seller status:
+                                ${statusBadge(item.item_status)}
+                            </div>
+
+                        </div>
+
+                        <div class="product-price">
+                            ${formatMoney(subtotal)}
+                        </div>
+
+                    </div>
+
+                `;
+
+            });
+
+            return html;
+
+        }
+
+
+        // =====================================
+        // DISPLAY COMPLETE ORDER
+        // =====================================
+
+        function displayOrder(order, items) {
+
+            const deliveryAddress = [
+                order.delivery_address,
+                order.delivery_district,
+                order.delivery_region
+            ].filter(Boolean).join(", ");
+
+            orderContent.innerHTML = `
+
+                <section class="card">
+
+                    <div class="order-header">
+
+                        <div>
+
+                            <h2>Order Summary</h2>
+
+                            <div class="order-reference">
+                                Order ID: ${escapeHTML(order.id)}
+                            </div>
+
+                        </div>
+
+                        <div>
+                            ${statusBadge(order.order_status)}
+                        </div>
+
+                    </div>
+
+                    <br>
+
+                    <div class="details-grid">
+
+                        <div class="detail-item">
+
+                            <small>Order Date</small>
+
+                            <strong>
+                                ${escapeHTML(formatDate(order.created_at))}
+                            </strong>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <small>Order Total</small>
+
+                            <strong>
+                                ${formatMoney(order.total_amount)}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section class="card">
+
+                    <h2>Delivery Progress</h2>
+
+                    ${createTimeline(order.order_status)}
+
+                    <div class="tracking-controls">
+
+                        <button
+                            class="refresh-button"
+                            id="refreshOrderButton"
+                            onclick="refreshOrderDetails()"
+                        >
+                            ↻ Refresh Status
+                        </button>
+
+                        <span class="last-updated" id="lastUpdated">
+                            Last updated: ${escapeHTML(formatDate(lastUpdated))}
+                        </span>
+
+                    </div>
+
+                    <p class="tracking-note">
+                        Your order status refreshes automatically every 30 seconds.
+                    </p>
+
+                </section>
+
+
+                <section class="card">
+
+                    <h2>Delivery Information</h2>
+
+                    <div class="details-grid">
+
+                        <div class="detail-item">
+
+                            <small>Customer Name</small>
+
+                            <strong>
+                                ${escapeHTML(order.delivery_name)}
+                            </strong>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <small>Phone Number</small>
+
+                            <strong>
+                                ${escapeHTML(order.delivery_phone)}
+                            </strong>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <small>Region</small>
+
+                            <strong>
+                                ${escapeHTML(order.delivery_region)}
+                            </strong>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <small>District</small>
+
+                            <strong>
+                                ${escapeHTML(order.delivery_district)}
+                            </strong>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <small>Delivery Address</small>
+
+                            <strong class="delivery-address">
+                                ${escapeHTML(deliveryAddress || "Not available")}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section class="card">
+
+                    <h2>Ordered Products</h2>
+
+                    ${displayProducts(items)}
+
+                    <div class="total-row">
+
+                        <span>Total</span>
+
+                        <span>${formatMoney(order.total_amount)}</span>
+
+                    </div>
+
+                </section>
+
+
+                <section class="card">
+
+                    <h2>Payment Information</h2>
+
+                    <div class="details-grid">
+
+                        <div class="detail-item">
+
+                            <small>Payment Method</small>
+
+                            <strong>
+                                ${escapeHTML(formatText(order.payment_method))}
+                            </strong>
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <small>Payment Status</small>
+
+                            ${statusBadge(order.payment_status || "unpaid")}
+
+                        </div>
+
+                        <div class="detail-item">
+
+                            <small>Amount</small>
+
+                            <strong>
+                                ${formatMoney(order.total_amount)}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <p class="tracking-note">
+                        Payment information reflects the payment status recorded
+                        for this order.
+                    </p>
+
+                </section>
+
+
+                <a href="my-orders.html" class="back-button">
+                    Back to My Orders
+                </a>
+
+            `;
+
+        }
+
+
+        // =====================================
+        // LOAD ORDER DETAILS
+        // =====================================
+
+        async function loadOrderDetails() {
+
+            if (isLoading) return;
+
+            isLoading = true;
+
+            try {
+
+                if (!orderId) {
+
+                    orderContent.innerHTML = `
+                        <div class="message error">
+                            No order ID was provided.
+                        </div>
+                    `;
+
+                    return;
+
+                }
+
+
+                if (!currentUser) {
+
+                    const {
+                        data: { user },
+                        error: authError
+                    } = await supabaseClient.auth.getUser();
+
+                    if (authError || !user) {
+
+                        orderContent.innerHTML = `
+                            <div class="message error">
+                                <h3>Please log in to view your order.</h3>
+
+                                <a href="customer-login.html" class="back-button">
+                                    Go to Customer Login
+                                </a>
+                            </div>
+                        `;
+
+                        return;
+
+                    }
+
+                    currentUser = user;
+
+                }
+
+
+                const { data: order, error: orderError } =
+                    await supabaseClient
+                        .from("orders")
+                        .select("*")
+                        .eq("id", orderId)
+                        .eq("customer_id", currentUser.id)
+                        .maybeSingle();
+
+                if (orderError) {
+                    throw orderError;
+                }
+
+                if (!order) {
+
+                    orderContent.innerHTML = `
+                        <div class="message error">
+                            <h3>Order not found</h3>
+
+                            This order could not be found, or you do not have
+                            permission to view it.
+
+                            <br>
+
+                            <a href="my-orders.html" class="back-button">
+                                Back to My Orders
+                            </a>
+                        </div>
+                    `;
+
+                    return;
+
+                }
+
+
+                const items = await loadOrderItems(order.id);
+
+                lastUpdated = new Date();
+
+                displayOrder(order, items);
+
+
+            } catch (error) {
+
+                console.error("Order tracking error:", error);
+
+                if (!lastUpdated) {
+
+                    orderContent.innerHTML = `
+                        <div class="message error">
+
+                            <h3>Unable to load order details</h3>
+
+                            <p style="margin-top:10px;">
+                                ${escapeHTML(error.message || "Please try again.")}
+                            </p>
+
+                            <a href="my-orders.html" class="back-button">
+                                Back to My Orders
+                            </a>
+
+                        </div>
+                    `;
+
+                } else {
+
+                    const updatedElement = document.getElementById("lastUpdated");
+
+                    if (updatedElement) {
+                        updatedElement.textContent =
+                            "Refresh failed. Please try again.";
+                    }
+
+                }
+
+            } finally {
+
+                isLoading = false;
+
+                const button = document.getElementById("refreshOrderButton");
+
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = "↻ Refresh Status";
+                }
+
+            }
+
+        }
+
+
+        // =====================================
+        // MANUAL REFRESH
+        // =====================================
+
+        async function refreshOrderDetails() {
+
+            const button = document.getElementById("refreshOrderButton");
+
+            if (button) {
+                button.disabled = true;
+                button.textContent = "Refreshing...";
+            }
+
+            await loadOrderDetails();
+
+        }
+
+
+        // =====================================
+        // AUTOMATIC REFRESH
+        // =====================================
+
+        function startAutomaticRefresh() {
+
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+            }
+
+            refreshTimer = setInterval(() => {
+
+                if (!document.hidden) {
+                    loadOrderDetails();
+                }
+
+            }, 30000);
+
+        }
+
+
+        // =====================================
+        // SUPABASE REALTIME UPDATES
+        // =====================================
+
+        function startRealtimeTracking() {
+
+            if (!orderId) return;
+
+            realtimeChannel = supabaseClient
+                .channel("customer-order-" + orderId)
+
+                .on(
+                    "postgres_changes",
+                    {
+                        event: "*",
+                        schema: "public",
+                        table: "orders",
+                        filter: "id=eq." + orderId
+                    },
+                    () => {
+                        loadOrderDetails();
+                    }
+                )
+
+                .on(
+                    "postgres_changes",
+                    {
+                        event: "*",
+                        schema: "public",
+                        table: "order_items",
+                        filter: "order_id=eq." + orderId
+                    },
+                    () => {
+                        loadOrderDetails();
+                    }
+                )
+
+                .subscribe((status) => {
+
+                    console.log("Order tracking Realtime:", status);
+
+                });
+
+        }
+
+
+        // =====================================
+        // PAGE VISIBILITY REFRESH
+        // =====================================
+
+        document.addEventListener("visibilitychange", () => {
+
+            if (!document.hidden) {
+                loadOrderDetails();
+            }
+
+        });
+
+
+        // =====================================
+        // CLEAN UP WHEN LEAVING
+        // =====================================
+
+        window.addEventListener("beforeunload", () => {
+
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+            }
+
+            if (realtimeChannel) {
+                supabaseClient.removeChannel(realtimeChannel);
+            }
+
+        });
+
+
+        // =====================================
+        // START ORDER TRACKING
+        // =====================================
+
+        async function initializeOrderTracking() {
+
+            await loadOrderDetails();
+
+            startAutomaticRefresh();
+
+            startRealtimeTracking();
+
+        }
+
+        initializeOrderTracking();
+
+    </script>
+
+</body>
+</html>

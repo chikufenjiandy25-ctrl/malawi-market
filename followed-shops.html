@@ -1,0 +1,1053 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Followed Shops | Malawi Market</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --green: #075c46;
+    --green-dark: #063e32;
+    --green-light: #e9f5ef;
+    --gold: #e5a93d;
+    --dark: #17231f;
+    --muted: #718078;
+    --border: #e5ece7;
+    --background: #f6f8f7;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--dark);
+    font-family: 'DM Sans', sans-serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+}
+
+/* TOP BAR */
+
+.top-bar {
+    background: var(--green-dark);
+    color: white;
+    padding: 10px 4%;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* HEADER */
+
+.header {
+    background: white;
+    padding: 18px 4%;
+    min-height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-family: 'Manrope', sans-serif;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--green-dark);
+    letter-spacing: -1.5px;
+    white-space: nowrap;
+}
+
+.logo span {
+    color: var(--gold);
+}
+
+.header-actions {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.header-actions a {
+    color: var(--dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* NAVIGATION */
+
+.navigation {
+    display: flex;
+    gap: 30px;
+    padding: 15px 4%;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.navigation a {
+    color: #435149;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* HERO */
+
+.hero {
+    background:
+        radial-gradient(circle at 85% 15%, rgba(229,169,61,.2), transparent 25%),
+        linear-gradient(115deg, #052e25, #075c46 65%, #087b59);
+    color: white;
+    padding: 65px 4%;
+}
+
+.hero-content {
+    width: min(1200px, 100%);
+    margin: auto;
+}
+
+.hero-label {
+    color: #baf0d0;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.hero h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(30px, 5vw, 46px);
+    margin: 13px 0;
+}
+
+.hero p {
+    color: rgba(255,255,255,.85);
+    max-width: 600px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* MAIN */
+
+.main-container {
+    width: min(1200px, 92%);
+    margin: 35px auto 70px;
+}
+
+/* SUMMARY */
+
+.summary {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.summary-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.summary-number {
+    font-family: 'Manrope', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--green);
+    margin-top: 5px;
+}
+
+.summary-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--green-light);
+    font-size: 25px;
+}
+
+/* SECTION HEADING */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 23px;
+    margin: 0;
+}
+
+.section-heading p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0 0;
+}
+
+/* SHOP GRID */
+
+.shop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.shop-card {
+    background: white;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: .2s ease;
+}
+
+.shop-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,.07);
+}
+
+.shop-card-cover {
+    height: 110px;
+    background: linear-gradient(120deg, #063e32, #087b59);
+    background-size: cover;
+    background-position: center;
+}
+
+.shop-card-content {
+    padding: 0 18px 18px;
+}
+
+.shop-logo {
+    width: 75px;
+    height: 75px;
+    background: white;
+    border: 3px solid white;
+    margin-top: -38px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--green);
+    font-size: 30px;
+}
+
+.shop-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 5px;
+}
+
+.shop-name {
+    font-family: 'Manrope', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 13px 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.verified {
+    display: inline-block;
+    background: #e0f5e8;
+    color: #167044;
+    font-size: 10px;
+    padding: 5px 8px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.shop-location,
+.shop-category {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 7px 0;
+}
+
+.shop-description {
+    font-size: 12px;
+    color: #65736b;
+    line-height: 1.6;
+    margin: 12px 0 16px;
+    min-height: 38px;
+}
+
+.shop-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.view-shop {
+    background: var(--green);
+    color: white;
+    text-align: center;
+    padding: 11px 5px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.view-shop:hover {
+    background: var(--green-dark);
+}
+
+.unfollow-button {
+    background: white;
+    color: #b43c3c;
+    border: 1px solid #edcece;
+    padding: 10px 5px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.unfollow-button:hover {
+    background: #fff1f1;
+}
+
+.unfollow-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* EMPTY / LOADING */
+
+.empty-state {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 55px 20px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.empty-icon {
+    font-size: 45px;
+}
+
+.empty-state h3 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 20px;
+    margin: 15px 0 8px;
+}
+
+.empty-state p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 450px;
+    margin: 0 auto 20px;
+}
+
+.primary-button {
+    display: inline-block;
+    background: var(--green);
+    color: white;
+    padding: 13px 22px;
+    font-size: 12px;
+    font-weight: 800;
+    border: none;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background: var(--green-dark);
+}
+
+/* MESSAGE */
+
+#pageMessage {
+    font-size: 12px;
+    margin: 15px 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* FOOTER */
+
+.footer {
+    background: var(--green-dark);
+    color: white;
+    padding: 30px 15px;
+    text-align: center;
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 950px) {
+    .shop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .header {
+        flex-wrap: wrap;
+    }
+}
+
+@media(max-width: 600px) {
+    .top-bar {
+        flex-direction: column;
+        text-align: center;
+        gap: 5px;
+    }
+
+    .header {
+        justify-content: center;
+    }
+
+    .header-actions {
+        justify-content: center;
+    }
+
+    .navigation {
+        gap: 20px;
+    }
+
+    .hero {
+        padding: 45px 5%;
+        text-align: center;
+    }
+
+    .shop-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .main-container {
+        width: 94%;
+    }
+
+    .summary {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <span>📍 Nationwide Shopping Across Malawi 🇲🇼</span>
+    <span>One marketplace. Every shop. Smarter shopping.</span>
+</div>
+
+<header class="header">
+
+    <a href="index.html" class="logo">
+        MALAWI<span>MARKET</span>
+    </a>
+
+    <div class="header-actions">
+        <a href="customer-dashboard.html">Account</a>
+        <a href="wishlist.html">♡ Wishlist</a>
+        <a href="cart.html">🛒 Cart</a>
+    </div>
+
+</header>
+
+<nav class="navigation">
+    <a href="index.html">Home</a>
+    <a href="shops.html">Discover Shops</a>
+    <a href="followed-shops.html">Followed Shops</a>
+    <a href="compare.html">Compare Prices</a>
+    <a href="my-orders.html">My Orders</a>
+</nav>
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="hero-label">Your Shopping Community</span>
+
+        <h1>My Followed Shops</h1>
+
+        <p>
+            Keep your favourite Malawi Market shops close.
+            Discover their products and easily manage the shops
+            you choose to follow.
+        </p>
+
+    </div>
+
+</section>
+
+<main class="main-container">
+
+    <section class="summary">
+
+        <div>
+            <div class="summary-label">SHOPS YOU FOLLOW</div>
+
+            <div class="summary-number" id="totalFollowed">
+                0
+            </div>
+        </div>
+
+        <div class="summary-icon">♡</div>
+
+    </section>
+
+    <section>
+
+        <div class="section-heading">
+
+            <div>
+                <h2>Your Favourite Shops</h2>
+
+                <p>
+                    All your followed shops in one place.
+                </p>
+            </div>
+
+        </div>
+
+        <div id="pageMessage" role="status"></div>
+
+        <div class="shop-grid" id="followedShopsGrid">
+
+            <div class="empty-state">
+                <div class="empty-icon">⏳</div>
+                <h3>Loading your shops...</h3>
+                <p>Please wait while we retrieve your followed shops.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    © 2026 Malawi Market.
+    One marketplace. Every shop. Smarter shopping.
+</footer>
+
+<script>
+
+// ==========================================
+// SUPABASE CONNECTION
+// ==========================================
+
+const SUPABASE_URL =
+    "https://herakzhxduzvtxhkvbez.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_aSHkWH_ewviqkIsbPU5f7A_JDML5U6F";
+
+const followedSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+// ==========================================
+// PAGE ELEMENTS
+// ==========================================
+
+const followedShopsGrid =
+    document.getElementById("followedShopsGrid");
+
+const totalFollowed =
+    document.getElementById("totalFollowed");
+
+const pageMessage =
+    document.getElementById("pageMessage");
+
+
+// ==========================================
+// CURRENT CUSTOMER
+// ==========================================
+
+let currentCustomer = null;
+
+
+// ==========================================
+// SHOW EMPTY STATE
+// ==========================================
+
+function showEmptyState(title, message, buttonText, buttonLink) {
+
+    followedShopsGrid.innerHTML = "";
+
+    const container = document.createElement("div");
+
+    container.className = "empty-state";
+
+    const icon = document.createElement("div");
+    icon.className = "empty-icon";
+    icon.textContent = "♡";
+
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+
+    const description = document.createElement("p");
+    description.textContent = message;
+
+    container.append(icon, heading, description);
+
+    if (buttonText && buttonLink) {
+
+        const button = document.createElement("a");
+
+        button.className = "primary-button";
+        button.href = buttonLink;
+        button.textContent = buttonText;
+
+        container.appendChild(button);
+
+    }
+
+    followedShopsGrid.appendChild(container);
+
+}
+
+
+// ==========================================
+// CREATE SHOP CARD
+// ==========================================
+
+function createShopCard(shop, follow) {
+
+    const card = document.createElement("article");
+
+    card.className = "shop-card";
+
+
+    // COVER
+
+    const cover = document.createElement("div");
+
+    cover.className = "shop-card-cover";
+
+    if (shop.cover_image_url) {
+
+        cover.style.backgroundImage =
+            `url("${shop.cover_image_url.replace(/"/g, "%22")}")`;
+
+    }
+
+
+    // CONTENT
+
+    const content = document.createElement("div");
+
+    content.className = "shop-card-content";
+
+
+    // LOGO
+
+    const logo = document.createElement("div");
+
+    logo.className = "shop-logo";
+
+    if (shop.logo_url) {
+
+        const image = document.createElement("img");
+
+        image.src = shop.logo_url;
+        image.alt = "Shop logo";
+
+        image.onerror = function() {
+
+            this.onerror = null;
+            logo.textContent = "🏪";
+
+        };
+
+        logo.appendChild(image);
+
+    } else {
+
+        logo.textContent = "🏪";
+
+    }
+
+
+    // NAME
+
+    const name = document.createElement("h3");
+
+    name.className = "shop-name";
+
+    name.textContent =
+        shop.business_name || "Malawi Market Shop";
+
+
+    // VERIFIED BADGE
+
+    if (shop.is_verified === true) {
+
+        const badge = document.createElement("span");
+
+        badge.className = "verified";
+
+        badge.textContent = "✓ VERIFIED SHOP";
+
+        content.append(logo, name, badge);
+
+    } else {
+
+        content.append(logo, name);
+
+    }
+
+
+    // LOCATION
+
+    const location = document.createElement("p");
+
+    location.className = "shop-location";
+
+    location.textContent =
+        "📍 " +
+        [shop.district, shop.region]
+            .filter(Boolean)
+            .join(", ");
+
+    if (location.textContent === "📍 ") {
+        location.textContent = "📍 Malawi";
+    }
+
+
+    // CATEGORY
+
+    const category = document.createElement("p");
+
+    category.className = "shop-category";
+
+    category.textContent =
+        "🏷️ " + (shop.business_category || "General Shop");
+
+
+    // DESCRIPTION
+
+    const description = document.createElement("p");
+
+    description.className = "shop-description";
+
+    description.textContent =
+        shop.business_description ||
+        "Explore products available from this shop.";
+
+
+    // ACTIONS
+
+    const actions = document.createElement("div");
+
+    actions.className = "shop-actions";
+
+
+    // VIEW SHOP
+
+    const viewButton = document.createElement("a");
+
+    viewButton.className = "view-shop";
+
+    viewButton.href =
+        "shop-profile.html?seller_id=" +
+        encodeURIComponent(shop.seller_id);
+
+    viewButton.textContent = "Visit Shop →";
+
+
+    // UNFOLLOW
+
+    const unfollowButton = document.createElement("button");
+
+    unfollowButton.className = "unfollow-button";
+
+    unfollowButton.textContent = "Unfollow";
+
+    unfollowButton.type = "button";
+
+    unfollowButton.addEventListener("click", function() {
+
+        unfollowShop(follow.id, unfollowButton);
+
+    });
+
+
+    actions.append(viewButton, unfollowButton);
+
+    content.append(
+        location,
+        category,
+        description,
+        actions
+    );
+
+    card.append(cover, content);
+
+    return card;
+
+}
+
+
+// ==========================================
+// LOAD FOLLOWED SHOPS
+// ==========================================
+
+async function loadFollowedShops() {
+
+    followedShopsGrid.innerHTML = "";
+
+    pageMessage.textContent = "";
+
+    const { data: sessionData, error: sessionError } =
+        await followedSupabase.auth.getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    currentCustomer =
+        sessionData.session?.user || null;
+
+
+    // REQUIRE LOGIN
+
+    if (!currentCustomer) {
+
+        totalFollowed.textContent = "0";
+
+        showEmptyState(
+            "Login Required",
+            "Please log in to see the shops you follow.",
+            "Customer Login",
+            "customer-login.html"
+        );
+
+        return;
+
+    }
+
+
+    // LOAD CUSTOMER FOLLOWS
+
+    const { data: follows, error: followsError } =
+        await followedSupabase
+            .from("shop_followers")
+            .select("id, seller_id, created_at")
+            .eq("customer_id", currentCustomer.id)
+            .order("created_at", { ascending: false });
+
+
+    if (followsError) {
+
+        console.error("Followed shops error:", followsError);
+
+        throw followsError;
+
+    }
+
+
+    totalFollowed.textContent =
+        (follows || []).length;
+
+
+    if (!follows || follows.length === 0) {
+
+        showEmptyState(
+            "You haven't followed any shops yet",
+            "Visit Discover Shops and follow your favourite sellers. They will appear here.",
+            "Discover Shops",
+            "shops.html"
+        );
+
+        return;
+
+    }
+
+
+    // GET SELLER IDS
+
+    const sellerIds = [
+        ...new Set(follows.map(follow => follow.seller_id))
+    ];
+
+
+    // LOAD APPROVED SHOP INFORMATION
+
+    const { data: shops, error: shopsError } =
+        await followedSupabase
+            .from("approved_shops")
+            .select("*")
+            .in("seller_id", sellerIds);
+
+
+    if (shopsError) {
+
+        console.error("Shop information error:", shopsError);
+
+        throw shopsError;
+
+    }
+
+
+    // MAP FOLLOW RECORDS TO SHOPS
+
+    const shopMap = new Map();
+
+    (shops || []).forEach(shop => {
+
+        shopMap.set(shop.seller_id, shop);
+
+    });
+
+
+    let displayedCount = 0;
+
+
+    follows.forEach(follow => {
+
+        const shop = shopMap.get(follow.seller_id);
+
+        // Do not display shops that are no longer approved.
+
+        if (!shop) {
+            return;
+        }
+
+        const card = createShopCard(shop, follow);
+
+        followedShopsGrid.appendChild(card);
+
+        displayedCount++;
+
+    });
+
+
+    if (displayedCount === 0) {
+
+        showEmptyState(
+            "No available shops",
+            "The shops you followed may no longer be approved on Malawi Market.",
+            "Discover Shops",
+            "shops.html"
+        );
+
+        return;
+
+    }
+
+
+    pageMessage.textContent =
+        "Showing " + displayedCount +
+        " followed " +
+        (displayedCount === 1 ? "shop." : "shops.");
+
+}
+
+
+// ==========================================
+// UNFOLLOW SHOP
+// ==========================================
+
+async function unfollowShop(followId, button) {
+
+    if (!currentCustomer) {
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Are you sure you want to unfollow this shop?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    button.disabled = true;
+
+    button.textContent = "Removing...";
+
+
+    try {
+
+        const { error } =
+            await followedSupabase
+                .from("shop_followers")
+                .delete()
+                .eq("id", followId)
+                .eq("customer_id", currentCustomer.id);
+
+
+        if (error) {
+            throw error;
+        }
+
+
+        pageMessage.textContent =
+            "Shop successfully removed from your followed shops.";
+
+
+        await loadFollowedShops();
+
+    } catch (error) {
+
+        console.error("Unfollow error:", error);
+
+        pageMessage.textContent =
+            "Could not unfollow this shop. Please try again.";
+
+        button.disabled = false;
+
+        button.textContent = "Unfollow";
+
+    }
+
+}
+
+
+// ==========================================
+// INITIALIZE
+// ==========================================
+
+loadFollowedShops().catch(error => {
+
+    console.error("Page initialization error:", error);
+
+    showEmptyState(
+        "Something went wrong",
+        "We could not load your followed shops. Please refresh the page.",
+        "Try Again",
+        "followed-shops.html"
+    );
+
+});
+
+</script>
+
+</body>
+</html>
